@@ -256,7 +256,7 @@
         <span>↪ = atrasada, passou para o próximo dia útil</span>
       </div>
       <div class="hint">Clique num <b>dia</b> para lançar uma tarefa avulsa nele. Clique numa tarefa para editar, marcar como concluída ou criar no Google Agenda.<br>
-        Tarefa não concluída passa sozinha para o próximo dia útil até você marcar como concluída. Recorrente mensal/anual concluída = marcada no <b>Controle mensal</b> daquele mês; diária, de dia útil ou semanal é concluída só no dia.</div>
+        Tarefa não concluída passa sozinha para o próximo dia útil até você marcar como concluída. Concluir aqui vale só para aquele dia e não marca o <b>Controle mensal</b> (lá você marca à mão, por competência).</div>
     </div>
   </div>
 
@@ -542,6 +542,8 @@ function initFirebase(){
         render();
         applyingRemote=false;
         badge("sync","Sincronizado");
+        // a renderização pode ter ajustado dados (migração, tarefas atrasadas que andaram): sobe a versão ajustada
+        if(JSON.stringify(state)!==rjson){lastJSON=rjson;save();}
       },err=>badge("err","Sem conexão"));
     });
   }catch(e){badge("err","Erro Firebase");}
@@ -609,6 +611,7 @@ function render(){
     sel.innerHTML=MONTHS_FULL.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
 
   updateKPIs();
+  if(typeof migrarFeitos==="function")migrarFeitos();
   if(typeof rolarAvulsas==="function")rolarAvulsas();
   renderAgenda();
   if(typeof renderCal==="function")renderCal();
@@ -1261,22 +1264,29 @@ function rolarAvulsas(){
     if(!t.feito&&t.data<hoje){t.desde=t.desde||t.data;t.data=alvo;}
   });
 }
-// Recorrente concluída = marcada (✓ ou n/a) no Controle mensal do mês da ocorrência
-// Concluída: regras que se repetem várias vezes no mês (diária, dia útil, semanal) são concluídas POR DIA
-// (state.feitos["id|AAAA-MM-DD"]); as mensais/anuais/únicas usam a marca do Controle mensal daquele mês.
-const POR_DIA=["diario","uteis","semanal"];
-function porDia(rowId){return POR_DIA.includes(agGet(rowId).rep);}
-function recFeito(rowId,dt){
-  if(porDia(rowId))return !!(state.feitos||{})[rowId+"|"+isoD(dt)];
-  const st=state.marks[rowId+"|"+dt.getMonth()];return st===1||st===2;
-}
+// Recorrente concluída no Calendário = por ocorrência (state.feitos["id|AAAA-MM-DD"]).
+// NÃO mexe no Controle mensal: lá a marca é por competência e você marca à mão.
+function recFeito(rowId,dt){return !!(state.feitos||{})[rowId+"|"+isoD(dt)];}
 function recSetFeito(rowId,dt,ok){
-  if(porDia(rowId)){
-    state.feitos=state.feitos||{};
-    const k=rowId+"|"+isoD(dt); if(ok)state.feitos[k]=1; else delete state.feitos[k];
-  }else{
-    const k=rowId+"|"+dt.getMonth(); if(ok)state.marks[k]=1; else delete state.marks[k];
-  }
+  state.feitos=state.feitos||{};
+  const k=rowId+"|"+isoD(dt); if(ok)state.feitos[k]=1; else delete state.feitos[k];
+}
+// Uma vez só: antes, mensais/anuais usavam a marca do Controle mensal como "concluída".
+// Copia isso para state.feitos (ocorrências do mês passado até hoje) para nada virar "atrasada" de repente.
+function migrarFeitos(){
+  if(state.feitosV2)return;
+  state.feitos=state.feitos||{};
+  const hoje=new Date(), ini=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
+  if(ini.getFullYear()!==hoje.getFullYear())ini.setFullYear(hoje.getFullYear(),0,1);
+  state.rows.forEach(r=>{
+    if(r.t!=="act")return;
+    const a=agGet(r.id); if(!a.data||["diario","uteis","semanal"].includes(a.rep))return;
+    for(let d=new Date(ini);d<=hoje;d=addD(d,1)){
+      const st=state.marks[r.id+"|"+d.getMonth()];
+      if((st===1||st===2)&&occursOn(a,d))state.feitos[r.id+"|"+isoD(d)]=1;
+    }
+  });
+  state.feitosV2=true;
 }
 // Ocorrências recorrentes do mês passado até ontem que ainda não foram concluídas
 function recAtrasadas(hojeDt){
@@ -1301,7 +1311,7 @@ function recAbrir(rowId,iso){
   document.getElementById("recTitulo").textContent="🔁 "+row.name;
   document.getElementById("recInfo").innerHTML=`<b>Data:</b> ${br(iso)}${a.hora?" às "+a.hora:""}<br><b>Regra:</b> ${esc(agResumo(a))}`+
     (a.como?`<br><b>Como fazer:</b><br><span style="white-space:pre-wrap;color:var(--ink)">${esc(a.como)}</span>`:"")+
-    `<br><b>Situação ${porDia(rowId)?"neste dia":"em "+MONTHS_FULL[recSel.dt.getMonth()]}:</b> ${ok?"✓ concluída":"pendente"}`;
+    `<br><b>Situação neste dia:</b> ${ok?"✓ concluída":"pendente"}`;
   document.getElementById("recBtn").textContent=ok?"↺ Voltar para pendente":"✓ Marcar como concluída";
   document.getElementById("recBg").classList.add("on");
 }
