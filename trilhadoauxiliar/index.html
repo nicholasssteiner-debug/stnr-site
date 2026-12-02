@@ -156,32 +156,47 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);color:v
 
 </style>
 <style>
-/* Acréscimos da trilha: mapa de materiais, cadeado, resultado do simulado */
+/* Acréscimos da trilha: mapa de materiais, login, painel do professor */
 .flow{grid-template-columns:repeat(var(--cols,5),minmax(0,1fr))}
 @media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}}
-.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:20px 0 6px}
+.topbar .who{color:var(--muted);font-size:.92rem}
+.topbar .who b{color:var(--ink)}
 .parte{display:grid;gap:12px;margin-top:30px}
 .parte h2{font-size:1.25rem}
 .parte .why{color:var(--muted);max-width:65ch}
 .mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.mat{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0;position:relative}
+.mat{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
 .mat .num{font-family:var(--f-display);font-weight:800;font-size:2.2rem;line-height:1;color:var(--ledger)}
 .mat.locked .num{color:var(--muted)}
 .mat h3{margin:0;font-size:1.1rem}
 .mat p{font-size:.92rem;color:var(--muted)}
 .mat .st{display:flex;flex-wrap:wrap;gap:6px}
 .mat .act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
-.mat input{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);width:150px;text-transform:uppercase}
-.mat .err{color:var(--cred);font-size:.85rem}
 .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media (max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
 .how div{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:12px;font-size:.9rem;display:grid;gap:4px}
 .how b{font-family:var(--f-display)}
 .how span{font-family:var(--f-mono);font-size:.75rem;color:var(--ledger)}
 .result{background:var(--sheet);border:2px solid var(--ledger);border-radius:8px;padding:18px;display:grid;gap:10px}
-.result .code{font-family:var(--f-mono);font-size:1.35rem;font-weight:600;letter-spacing:.04em;color:var(--ledger);word-break:break-all;user-select:all}
 .result p{max-width:65ch}
 .muted{color:var(--muted)}
+.err{color:var(--cred);font-size:.9rem}
+.okmsg{color:var(--ledger);font-size:.9rem}
+.form{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:20px;display:grid;gap:10px;max-width:420px}
+.form.wide{max-width:none}
+.form label{display:grid;gap:4px;font-size:.88rem;color:var(--muted)}
+.form input,.form select,.form textarea,.pedido textarea{font:inherit;font-size:.95rem;padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);width:100%}
+.form .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.pedidos{display:grid;gap:12px}
+.pedido{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--warn);border-radius:6px;padding:14px 16px;display:grid;gap:8px}
+.pedido h3{margin:0}
+.convite{background:var(--ledger-soft);border:1px solid var(--ledger);border-radius:8px;padding:14px;display:grid;gap:8px}
+.convite textarea{font-family:var(--f-mono);font-size:.85rem;min-height:130px;padding:10px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink);width:100%;resize:vertical}
+.mini{font-size:.8rem;padding:5px 10px}
+.btn.danger{color:var(--cred);border-color:var(--cred)}
+td .acoes{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
@@ -189,10 +204,10 @@ footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);color:v
   <header class="head">
     <span class="eyebrow">ANP Educação · Entidade 1622 · Contabilidade</span>
     <h1>Trilha do Auxiliar Contábil</h1>
-    <p class="lede">Do básico à rotina diária. Cada material tem estudo, flashcards e um simulado. Ao terminar o simulado você gera um <b>código de resultado</b> e envia ao seu supervisor. Ele avalia e, se estiver tudo certo, devolve o <b>código de liberação</b> do próximo material.</p>
+    <p class="lede">Do básico à rotina diária. Cada material tem estudo, flashcards e um simulado. Ao terminar o simulado, você pede ao seu professor a liberação do próximo material.</p>
   </header>
-  <div id="app"></div>
-  <footer>Material 0 baseado no Laboratório Contábil II (FAP, 2026). Materiais 1 a 7 baseados na rotina real de lotes da ANP Educação (2026). O progresso fica salvo neste navegador.</footer>
+  <div id="app"><p class="muted" style="margin-top:24px">Conectando…</p></div>
+  <footer>Material 0 baseado no Laboratório Contábil II (FAP, 2026). Materiais 1 a 7 baseados na rotina real de lotes da ANP Educação (2026). O progresso fica salvo na nuvem, no seu usuário.</footer>
 </div>
 
 <script>
@@ -1393,181 +1408,394 @@ checklist:["Sei analisar um aviso: documento, conta, depto","Escolho entre 11360
 }
 ];
 
-const CHAVES={"pepper": "7e1c4f3e9d9ce890acad2b5e41782eac", "lib": {"1": "dd06b2a556fcf0cb1fd41c4f00c4d34480ff13db80c5dfdb04129e7069385d3b", "2": "5493d611eafe345edc958cd6882be575ac1f9db9aa0448ec5c5e1a037f1f2317", "3": "01b2b0e09f9a1b0bdab6e75843e3f5bff7e5802df4764c6b3d802f47667d36c5", "4": "ff2f15610be6dfe793a5d26a8e75abafe8c3108f8d707b7ea1a42888254bbe34", "5": "40bad2e28405fbe04ee184acc2427ed6cf7666fbc1448e85b07a0dabafa725b0", "6": "b30c83a039c0c5788a8e454aeacce323177562489e1757dc2456701557b54b3b", "7": "aeafde84752b6fe493c7576fc84de70dd2e2dfdbc63661e3e003ca12ba228223"}};
-(function(){
-  const MATS=[MATERIAL0,...MATERIAIS_NOVOS];
-  const KEY="trilha-aux-v1";
-  const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
-  let S=store.get(); S.lib=S.lib||{}; S.sim=S.sim||{}; S.ck=S.ck||{};
-  const save=()=>store.set(S);
-  const app=document.getElementById("app");
-  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+</script>
+<script type="module">
+/* ================= NUVEM (Firebase do site, coleções trilha_*) ================= */
+const BASE="https://www.gstatic.com/firebasejs/11.6.1/";
+const CFG={apiKey:"AIzaSyDlHIgR3kuTpsugpMjbI1uxLN2G4JlLoTQ",authDomain:"relatorio-cartao-corporativo.firebaseapp.com",projectId:"relatorio-cartao-corporativo",storageBucket:"relatorio-cartao-corporativo.firebasestorage.app",messagingSenderId:"235689060585",appId:"1:235689060585:web:cf07dfd53552bdf6f42878"};
+const C_U="trilha_usuarios", C_P="trilha_progresso";
+const LINK="https://stnr.com.br/trilhadoauxiliar/";
+const MATS=[MATERIAL0,...MATERIAIS_NOVOS];
+const PAPEL={admin:"Administrador",professor:"Professor",aluno:"Aluno"};
+const app=document.getElementById("app");
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const idDoc=s=>String(s).trim().toLowerCase().replace(/[^\w.-]/g,"_");
+const dataBR=iso=>{if(!iso)return"";const d=new Date(iso);return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
+let db,F;
+const uRef=l=>F.doc(db,C_U,idDoc(l)), pRef=l=>F.doc(db,C_P,idDoc(l));
 
-  async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-  const B32="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  async function chk(payload){const h=await sha(CHAVES.pepper+"|"+payload);let s="";for(let i=0;i<4;i++)s+=B32[parseInt(h.substr(i*2,2),16)%B32.length];return s}
-  const liberado=n=>n===0||!!S.lib[n];
-  function simState(n){return S.sim[n]=S.sim[n]||{tent:1,resp:{},final:null,primeira:null}}
+/* ================= SENHAS (PBKDF2; a senha não fica gravada) ================= */
+const ALFA="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const b64=u=>btoa(String.fromCharCode(...u)), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashSenha(senha,saltB64){
+  const salt=saltB64?unb64(saltB64):crypto.getRandomValues(new Uint8Array(16));
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(senha),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},k,256);
+  return {salt:b64(salt),hash:b64(new Uint8Array(bits))};
+}
+const senhaInicial=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>ALFA[x%ALFA.length]).join("");
+const loginDeNome=n=>{const p=n.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z\s]/g,"").trim().split(/\s+/);return p.length>1?p[0]+"."+p[p.length-1]:(p[0]||"")};
 
-  /* ---------- MAPA (início) ---------- */
-  function home(){
-    window.scrollTo(0,0);
-    const partes=[["Base","Material 0 · A base","O conteúdo do Laboratório Contábil II: estrutura da IASD, plano de contas, cartões, avisos e Dracma."],
-                  ["Saber","Parte 1 · O que você precisa saber","Como a ANP Educação está organizada no AASI e como os lançamentos se amarram."],
-                  ["Fazer","Parte 2 · O que você vai fazer","Os lotes da rotina diária, um material por tipo de lote."]];
-    let h=`<div class="parte"><div class="how">
-      <div><span>1</span><b>Estude</b>Leia os módulos do material.</div>
-      <div><span>2</span><b>Revise</b>Passe pelos flashcards até saber sem olhar.</div>
-      <div><span>3</span><b>Faça o simulado</b>Responda tudo e gere o código de resultado.</div>
-      <div><span>4</span><b>Envie o código</b>Seu supervisor avalia e devolve o código do próximo material.</div></div></div>`;
-    partes.forEach(([p,t,w])=>{
-      h+=`<div class="parte"><h2>${t}</h2><p class="why">${w}</p><div class="mats">`;
-      MATS.filter(m=>m.parte===p).forEach(m=>{
-        const lib=liberado(m.n), st=S.sim[m.n], fin=st&&st.final;
-        let chips="";
-        if(!lib)chips+=`<span class="chip">🔒 Bloqueado</span>`;
-        else if(fin)chips+=`<span class="chip k">Simulado: ${fin.ok}/${fin.tot}</span>`;
-        else chips+=`<span class="chip d">Liberado</span>`;
-        h+=`<div class="mat${lib?"":" locked"}"><span class="num">${m.n}</span><h3>${esc(m.titulo)}</h3><p>${esc(m.resumo)}</p><div class="st">${chips}</div><div class="act">`;
-        if(lib)h+=`<button class="btn primary" data-open="${m.n}" type="button">${fin?"Revisar":"Estudar"}</button>`;
-        else h+=`<input id="cod${m.n}" placeholder="ANP-${m.n}-XXXXX" aria-label="Código de liberação do Material ${m.n}" autocomplete="off"><button class="btn" data-unlock="${m.n}" type="button">Liberar</button><span class="err" id="err${m.n}"></span>`;
-        h+=`</div></div>`;
-      });
-      h+=`</div></div>`;
+/* ================= SESSÃO E ESTADO ================= */
+let EU=null, PROG=null, tela="home", unsub=[], USERS=[], PROGS={}, aba="pedidos";
+const limparEscutas=()=>{unsub.forEach(f=>f());unsub=[];painel.ligado=false};
+const sessao={get(){return localStorage.getItem("trilha_sessao")||sessionStorage.getItem("trilha_sessao")},
+  set(l,manter){(manter?localStorage:sessionStorage).setItem("trilha_sessao",l)},
+  sair(){localStorage.removeItem("trilha_sessao");sessionStorage.removeItem("trilha_sessao")}};
+const ehAluno=()=>EU&&EU.papel==="aluno";
+const liberado=n=>n===0||!ehAluno()||!!(PROG&&PROG.lib&&PROG.lib[n]);
+const salvar=campos=>F.updateDoc(pRef(EU.login),campos).catch(e=>alerta("Não foi possível salvar na nuvem: "+e.message));
+function alerta(t){const d=document.createElement("div");d.className="check";d.style.cssText="position:fixed;bottom:16px;left:16px;right:16px;z-index:9;max-width:none";d.innerHTML="<b>Atenção</b>"+esc(t);document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+
+function barra(){
+  const prof=!ehAluno();
+  return `<div class="topbar"><span class="who">Olá, <b>${esc(EU.nome)}</b> · ${PAPEL[EU.papel]}</span><span class="deck-bar">
+    ${prof?`<button class="btn${tela==="painel"?" on":""}" data-ir="painel" type="button">Painel</button><button class="btn${tela!=="painel"?" on":""}" data-ir="home" type="button">Materiais</button>`:""}
+    <button class="btn" data-ir="senha" type="button">Minha senha</button><button class="btn" data-ir="sair" type="button">Sair</button></span></div>`;
+}
+function ligarBarra(){
+  app.querySelectorAll("[data-ir]").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.ir;
+    if(v==="sair"){sessao.sair();limparEscutas();EU=null;PROG=null;telaLogin();return}
+    if(v==="senha"){telaSenha(false);return}
+    if(v==="painel"){painel();return}
+    home();
+  });
+}
+
+/* ================= ENTRADA ================= */
+async function iniciar(){
+  try{
+    const [{initializeApp},{getAuth,signInAnonymously},fs]=await Promise.all([import(BASE+"firebase-app.js"),import(BASE+"firebase-auth.js"),import(BASE+"firebase-firestore.js")]);
+    const a=initializeApp(CFG);await signInAnonymously(getAuth(a));db=fs.getFirestore(a);F=fs;
+  }catch(e){app.innerHTML=`<p class="check" style="margin-top:20px"><b>Sem conexão</b>Não foi possível conectar à nuvem. Verifique a internet e recarregue a página.</p>`;return}
+  const vazio=(await F.getDocs(F.query(F.collection(db,C_U),F.limit(1)))).empty;
+  if(vazio){telaPrimeiroAdmin();return}
+  const l=sessao.get();
+  if(l){const s=await F.getDoc(uRef(l));if(s.exists()){await entrar(s.data());return}sessao.sair()}
+  telaLogin();
+}
+
+function telaPrimeiroAdmin(){
+  app.innerHTML=`<div class="parte"><h2>Primeiro acesso: criar o administrador</h2><p class="why">Ainda não existe nenhum usuário. Quem criar agora será o administrador: o único que cadastra professores.</p>
+   <div class="form"><label>Nome<input id="an" autocomplete="name"></label><label>Usuário<input id="al" autocomplete="username"></label>
+   <label>Senha<input id="as" type="password" autocomplete="new-password"></label><label>Repita a senha<input id="as2" type="password" autocomplete="new-password"></label>
+   <button class="btn primary" id="ac" type="button">Criar administrador</button><span class="err" id="ae"></span></div></div>`;
+  document.getElementById("an").oninput=e=>{document.getElementById("al").value=loginDeNome(e.target.value)};
+  document.getElementById("ac").onclick=async()=>{
+    const n=v("an"),l=idDoc(v("al")),s=v("as"),er=document.getElementById("ae");
+    if(!n||!l)return er.textContent="Preencha nome e usuário.";
+    if(s.length<6)return er.textContent="A senha precisa de pelo menos 6 caracteres.";
+    if(s!==v("as2"))return er.textContent="As senhas não conferem.";
+    if(!(await F.getDocs(F.query(F.collection(db,C_U),F.limit(1)))).empty)return er.textContent="Outro administrador já foi criado. Recarregue a página.";
+    const u={login:l,nome:n,papel:"admin",professor:null,...await hashSenha(s),trocar:false,criadoEm:new Date().toISOString(),criadoPor:l};
+    await F.setDoc(uRef(l),u);await F.setDoc(pRef(l),{login:l,lib:{},sim:{},ck:{},pedidos:{}});
+    sessao.set(l,true);await entrar(u);
+  };
+}
+const v=id=>document.getElementById(id).value.trim();
+
+function telaLogin(){
+  tela="login";
+  app.innerHTML=`<div class="parte"><h2>Entrar</h2><div class="form"><label>Usuário<input id="lu" autocomplete="username"></label><label>Senha<input id="ls" type="password" autocomplete="current-password"></label>
+   <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="lm" type="checkbox" style="width:auto"> Manter conectado neste computador</label>
+   <button class="btn primary" id="lb" type="button">Entrar</button><span class="err" id="le"></span>
+   <p class="muted" style="font-size:.85rem">Esqueceu a senha? Peça ao seu professor uma senha nova.</p></div></div>`;
+  const go=async()=>{
+    const er=document.getElementById("le");er.textContent="";
+    const s=await F.getDoc(uRef(v("lu")));
+    if(!s.exists()){er.textContent="Usuário ou senha incorretos.";return}
+    const u=s.data();
+    if((await hashSenha(document.getElementById("ls").value,u.salt)).hash!==u.hash){er.textContent="Usuário ou senha incorretos.";return}
+    sessao.set(u.login,document.getElementById("lm").checked);await entrar(u);
+  };
+  document.getElementById("lb").onclick=go;document.getElementById("ls").onkeydown=e=>{if(e.key==="Enter")go()};
+  document.getElementById("lu").focus();
+}
+
+async function entrar(u){aba="pedidos";
+  EU=u;limparEscutas();
+  const ref=pRef(u.login);
+  if(!(await F.getDoc(ref)).exists())await F.setDoc(ref,{login:u.login,lib:{},sim:{},ck:{},pedidos:{}});
+  await new Promise(res=>{let primeiro=true;unsub.push(F.onSnapshot(ref,s=>{PROG=s.data()||{};PROG.lib=PROG.lib||{};PROG.sim=PROG.sim||{};PROG.ck=PROG.ck||{};PROG.pedidos=PROG.pedidos||{};
+    if(primeiro){primeiro=false;res()}else if(tela==="home")home();else if(tela==="mat")atualizarResultado&&atualizarResultado()}))});
+  unsub.push(F.onSnapshot(uRef(u.login),s=>{if(!s.exists()){sessao.sair();limparEscutas();EU=null;telaLogin();return}EU=s.data()}));
+  if(u.trocar){telaSenha(true);return}
+  ehAluno()?home():painel();
+}
+
+function telaSenha(obrigatoria){
+  tela="senha";
+  app.innerHTML=(obrigatoria?"":barra())+`<div class="parte"><h2>${obrigatoria?"Crie sua senha":"Trocar minha senha"}</h2>
+   ${obrigatoria?`<p class="why">Este é seu primeiro acesso (ou sua senha foi redefinida). Crie uma senha só sua.</p>`:""}
+   <div class="form">${obrigatoria?"":`<label>Senha atual<input id="sa" type="password" autocomplete="current-password"></label>`}
+   <label>Nova senha<input id="sn" type="password" autocomplete="new-password"></label><label>Repita a nova senha<input id="sn2" type="password" autocomplete="new-password"></label>
+   <button class="btn primary" id="sb" type="button">Salvar senha</button><span class="err" id="se"></span></div></div>`;
+  if(!obrigatoria)ligarBarra();
+  document.getElementById("sb").onclick=async()=>{
+    const er=document.getElementById("se"),n=document.getElementById("sn").value;
+    if(!obrigatoria&&(await hashSenha(document.getElementById("sa").value,EU.salt)).hash!==EU.hash)return er.textContent="Senha atual incorreta.";
+    if(n.length<6)return er.textContent="A senha precisa de pelo menos 6 caracteres.";
+    if(n!==document.getElementById("sn2").value)return er.textContent="As senhas não conferem.";
+    const h=await hashSenha(n);await F.updateDoc(uRef(EU.login),{...h,trocar:false});EU={...EU,...h,trocar:false};
+    ehAluno()?home():painel();
+  };
+}
+
+/* ================= MATERIAIS (mapa) ================= */
+function statusBloqueado(n){
+  const ped=PROG.pedidos[n], ant=PROG.sim[n-1];
+  if(ped&&ped.status==="pendente")return{chip:`<span class="chip w">⏳ Pedido enviado</span>`,txt:`Pedido enviado em ${dataBR(ped.quando)}. Aguardando o professor.`,pode:false};
+  if(ped&&ped.status==="refazer")return{chip:`<span class="chip c">↺ Refazer o Material ${n-1}</span>`,txt:`O professor pediu para refazer o simulado do Material ${n-1}${ped.obs?": “"+ped.obs+"”":"."}`,pode:false};
+  if(ant&&ant.final&&liberado(n-1))return{chip:`<span class="chip">🔒 Bloqueado</span>`,txt:`Simulado do Material ${n-1} concluído. Peça a liberação.`,pode:true};
+  return{chip:`<span class="chip">🔒 Bloqueado</span>`,txt:`Conclua o simulado do Material ${n-1} para pedir a liberação.`,pode:false};
+}
+function pedir(n){
+  const f=PROG.sim[n-1].final;
+  return salvar({["pedidos."+n]:{status:"pendente",de:n-1,ok:f.ok,tot:f.tot,tent:f.tent,primeira:PROG.sim[n-1].primeira,quando:new Date().toISOString()}});
+}
+function home(){
+  tela="home";window.scrollTo(0,0);
+  const partes=[["Base","Material 0 · A base","O conteúdo do Laboratório Contábil II: estrutura da IASD, plano de contas, cartões, avisos e Dracma."],
+                ["Saber","Parte 1 · O que você precisa saber","Como a ANP Educação está organizada no AASI e como os lançamentos se amarram."],
+                ["Fazer","Parte 2 · O que você vai fazer","Os lotes da rotina diária, um material por tipo de lote."]];
+  let h=barra()+`<div class="parte"><div class="how">
+    <div><span>1</span><b>Estude</b>Leia os módulos do material.</div>
+    <div><span>2</span><b>Revise</b>Passe pelos flashcards até saber sem olhar.</div>
+    <div><span>3</span><b>Faça o simulado</b>Responda todas as questões.</div>
+    <div><span>4</span><b>Peça a liberação</b>Seu professor vê a nota e libera o próximo material.</div></div></div>`;
+  if(!ehAluno())h+=`<p class="check" style="margin-top:16px"><b>Modo professor</b>Você vê todos os materiais liberados. Seu simulado fica salvo no seu usuário, mas não gera pedido.</p>`;
+  partes.forEach(([p,t,w])=>{
+    h+=`<div class="parte"><h2>${t}</h2><p class="why">${w}</p><div class="mats">`;
+    MATS.filter(m=>m.parte===p).forEach(m=>{
+      const lib=liberado(m.n), st=PROG.sim[m.n], fin=st&&st.final;
+      let chips="",extra="",act="";
+      if(lib){chips=fin?`<span class="chip k">Simulado: ${fin.ok}/${fin.tot}</span>`:`<span class="chip d">Liberado</span>`;act=`<button class="btn primary" data-open="${m.n}" type="button">${fin?"Revisar":"Estudar"}</button>`}
+      else{const s=statusBloqueado(m.n);chips=s.chip;extra=`<p>${esc(s.txt)}</p>`;if(s.pode)act=`<button class="btn primary" data-pedir="${m.n}" type="button">Pedir liberação</button>`}
+      h+=`<div class="mat${lib?"":" locked"}"><span class="num">${m.n}</span><h3>${esc(m.titulo)}</h3><p>${esc(m.resumo)}</p><div class="st">${chips}</div>${extra}<div class="act">${act}</div></div>`;
     });
-    app.innerHTML=h;
-    app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openMat(+b.dataset.open));
-    app.querySelectorAll("[data-unlock]").forEach(b=>{
-      const n=+b.dataset.unlock, inp=document.getElementById("cod"+n);
-      const go=async()=>{
-        const v=inp.value.trim().toUpperCase().replace(/\s/g,"");
-        const ok=(await sha("lib|"+v))===CHAVES.lib[n];
-        if(ok){S.lib[n]=true;save();home()}else document.getElementById("err"+n).textContent="Código inválido.";
+    h+=`</div></div>`;
+  });
+  app.innerHTML=h;ligarBarra();
+  app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openMat(+b.dataset.open));
+  app.querySelectorAll("[data-pedir]").forEach(b=>b.onclick=async()=>{b.disabled=true;await pedir(+b.dataset.pedir)});
+}
+
+/* ================= MATERIAL ================= */
+let cleanup=null, atualizarResultado=null;
+function openMat(n){
+  if(cleanup){cleanup();cleanup=null}
+  tela="mat";
+  const m=MATS.find(x=>x.n===n);
+  app.innerHTML=barra()+`<div class="topbar"><button class="btn" id="voltar" type="button">← Voltar aos materiais</button><span class="eyebrow">Material ${m.n} · ${esc(m.titulo)}</span></div>
+    <div class="grid"><nav class="toc" aria-label="Índice" id="toc"></nav><main id="main">${m.html}
+    <section id="cartoes"><div class="sec-head"><span class="eyebrow">Revisão rápida</span><h2>Flashcards</h2><p class="why">Toque no cartão para ver a resposta. Setas do teclado passam.</p></div>
+      <div class="deck-bar" role="group" aria-label="Filtrar cartões" id="deckFilter"></div>
+      <button class="card" id="card" type="button" aria-live="polite"><span class="side" id="cardSide"></span><span class="q" id="cardQ"></span><span class="a" id="cardA" hidden></span></button>
+      <div class="deck-bar"><button class="btn" id="prev" type="button">← Anterior</button><button class="btn primary" id="flip" type="button">Virar</button><button class="btn" id="next" type="button">Próximo →</button><button class="btn" id="shuffle" type="button">Embaralhar</button><span class="counter" id="counter"></span></div></section>
+    <section id="simulado"><div class="sec-head"><span class="eyebrow">Avaliação</span><h2>Simulado</h2><p class="why">Responda todas as questões. Ao escolher, aparece a correção. No fim, conclua o simulado e peça a liberação do próximo material. Refazer é permitido, mas o professor vê a tentativa e a nota da primeira vez.</p></div>
+      <div class="quiz" id="quiz"></div><div id="resbox"></div>
+      <div class="score"><span>Acertos: <b id="sc">0</b> de <b id="tot">0</b> · respondidas <b id="ans">0</b> · tentativa <b id="tn">1</b></span><div class="bar" aria-hidden="true"><i id="scbar"></i></div></div></section>
+    <section id="vespera"><div class="sec-head"><span class="eyebrow">Checklist</span><h2>Já sei fazer</h2><p class="why">Marque o que você já sabe sem olhar. O que ficar em branco é o que revisar.</p></div><div class="list-check" id="checklist"></div></section>
+    </main></div>`;
+  window.scrollTo(0,0);ligarBarra();
+  document.getElementById("voltar").onclick=()=>{if(cleanup){cleanup();cleanup=null}home()};
+  const toc=document.getElementById("toc");let i=0;
+  [...document.querySelectorAll("#main > section")].forEach(s=>{
+    if(!s.id)s.id="s"+(++i);
+    if(["cartoes","simulado","vespera"].includes(s.id))return;
+    const h2=s.querySelector("h2"),a=document.createElement("a");a.href="#"+s.id;a.innerHTML="<span>"+(toc.children.length+1)+"</span>";a.appendChild(document.createTextNode(h2?h2.textContent:s.id));toc.appendChild(a);
+  });
+  toc.insertAdjacentHTML("beforeend",'<div class="sep"></div><a href="#cartoes"><span>★</span>Flashcards</a><a href="#simulado"><span>✓</span>Simulado</a><a href="#vespera"><span>→</span>Já sei fazer</a>');
+  toc.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({behavior:"smooth"})});
+  cleanup=flash(m);quiz(m);checklist(m);
+}
+
+function flash(m){
+  const CARDS=m.cards,cats=["Todos",...new Set(CARDS.map(c=>c[0]))];
+  let cat="Todos",order=[],idx=0,flipped=false;
+  const fEl=document.getElementById("deckFilter");
+  function build(){order=CARDS.map((c,i)=>i).filter(i=>cat==="Todos"||CARDS[i][0]===cat);idx=0;flipped=false;draw()}
+  function draw(){
+    fEl.innerHTML="";cats.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="btn"+(c===cat?" on":"");b.textContent=c;b.setAttribute("aria-pressed",c===cat);b.onclick=()=>{cat=c;build()};fEl.appendChild(b)});
+    const c=CARDS[order[idx]];
+    document.getElementById("cardQ").textContent=c[1];
+    const a=document.getElementById("cardA");a.textContent=c[2];a.hidden=!flipped;
+    document.getElementById("cardSide").textContent=(flipped?"Resposta · ":"Pergunta · ")+c[0];
+    document.getElementById("card").classList.toggle("flipped",flipped);
+    document.getElementById("counter").textContent=(idx+1)+" / "+order.length;
+  }
+  const flip=()=>{flipped=!flipped;draw()},move=d=>{idx=(idx+d+order.length)%order.length;flipped=false;draw()};
+  document.getElementById("card").onclick=flip;document.getElementById("flip").onclick=flip;
+  document.getElementById("prev").onclick=()=>move(-1);document.getElementById("next").onclick=()=>move(1);
+  document.getElementById("shuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}idx=0;flipped=false;draw()};
+  const key=e=>{const el=document.getElementById("cartoes");if(!el)return;const r=el.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowRight")move(1);else if(e.key==="ArrowLeft")move(-1)};
+  document.addEventListener("keydown",key);build();
+  return()=>document.removeEventListener("keydown",key);
+}
+
+function perm(len,seed){const a=[...Array(len).keys()];let s=seed>>>0;for(let i=len-1;i>0;i--){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function quiz(m){
+  const Q=m.questoes,qEl=document.getElementById("quiz");
+  const st=()=>PROG.sim[m.n]=PROG.sim[m.n]||{tent:1,resp:{},final:null,primeira:null};
+  const grava=()=>salvar({["sim."+m.n]:st()});
+  function render(){
+    const S=st();qEl.innerHTML="";
+    Q.forEach((q,i)=>{
+      const d=document.createElement("div");d.className="qitem";
+      d.innerHTML='<span class="qn">Questão '+String(i+1).padStart(2,"0")+'</span><div class="qt"></div><div class="opts"></div>';
+      d.querySelector(".qt").textContent=q[0];
+      const opts=d.querySelector(".opts"),picked=S.resp[i],ord=perm(q[1].length,m.n*1000+S.tent*97+i*13+7);
+      ord.forEach((j,pos)=>{
+        const b=document.createElement("button");b.type="button";b.className="opt";
+        b.innerHTML='<span class="l">'+"abcd"[pos]+')</span><span></span>';b.lastChild.textContent=q[1][j];
+        if(picked!==undefined||S.final){b.disabled=true;if(picked!==undefined){if(j===q[2])b.classList.add("right");else if(j===picked)b.classList.add("wrong")}}
+        b.onclick=()=>{if(S.final)return;S.resp[i]=j;grava();render()};
+        opts.appendChild(b);
+      });
+      if(picked!==undefined){const e=document.createElement("p");e.className="expl";e.textContent=(picked===q[2]?"Correto. ":"Resposta certa: "+q[1][q[2]]+". ")+q[3];d.appendChild(e)}
+      qEl.appendChild(d);
+    });
+    const done=Object.keys(S.resp).length,ok=Object.keys(S.resp).filter(k=>S.resp[k]===Q[k][2]).length;
+    document.getElementById("sc").textContent=ok;document.getElementById("tot").textContent=Q.length;
+    document.getElementById("ans").textContent=done;document.getElementById("tn").textContent=S.tent;
+    document.getElementById("scbar").style.width=(ok/Q.length*100)+"%";
+    resultado(done,ok);
+  }
+  function resultado(done,ok){
+    const S=st(),box=document.getElementById("resbox");if(!box)return;const tot=Q.length;
+    if(S.final){
+      const f=S.final,prox=MATS[m.n+1];let ped="",podeRefazer=true;
+      if(!prox)ped=`<p>Este é o último material da trilha. Parabéns!</p>`;
+      else if(!ehAluno())ped=`<p class="muted">Modo professor: sem pedido de liberação.</p>`;
+      else if(liberado(prox.n))ped=`<p class="okmsg">O Material ${prox.n} está liberado.</p>`;
+      else{const s=statusBloqueado(prox.n);ped=`<p>${esc(s.txt)}</p>`;if(PROG.pedidos[prox.n]&&PROG.pedidos[prox.n].status==="pendente")podeRefazer=false;if(s.pode)ped+=`<div class="deck-bar"><button class="btn primary" id="pedir" type="button">Pedir liberação do Material ${prox.n}</button></div>`}
+      box.innerHTML=`<div class="result"><span class="eyebrow">Simulado concluído · Material ${m.n}</span>
+        <p>Nota: <b>${f.ok} de ${f.tot}</b> (${Math.round(f.ok/f.tot*100)}%) · tentativa ${f.tent}${f.tent>1?" · 1ª tentativa: "+S.primeira+"/"+f.tot:""} · ${esc(f.data)}</p>${ped}
+        ${podeRefazer?`<div class="deck-bar"><button class="btn" id="refazer" type="button">Refazer simulado</button></div>`:`<p class="muted" style="font-size:.85rem">Enquanto o pedido estiver aguardando o professor, o simulado não pode ser refeito.</p>`}</div>`;
+      const bp=document.getElementById("pedir");if(bp)bp.onclick=async()=>{bp.disabled=true;await pedir(prox.n)};
+      const br=document.getElementById("refazer");if(br)br.onclick=()=>{S.tent++;S.resp={};S.final=null;grava();render();document.getElementById("simulado").scrollIntoView({behavior:"smooth"})};
+    }else if(done===tot){
+      box.innerHTML=`<div class="result"><span class="eyebrow">Simulado completo</span><p>Você acertou <b>${ok} de ${tot}</b>. Ao concluir, as respostas desta tentativa ficam travadas.</p><div class="deck-bar"><button class="btn primary" id="gerar" type="button">Concluir simulado</button></div></div>`;
+      document.getElementById("gerar").onclick=()=>{
+        if(S.primeira===null||S.primeira===undefined)S.primeira=ok;
+        S.final={ok,tot,tent:S.tent,data:new Date().toLocaleDateString("pt-BR"),quando:new Date().toISOString()};
+        grava();render();
       };
-      b.onclick=go; inp.onkeydown=e=>{if(e.key==="Enter")go()};
+    }else box.innerHTML="";
+  }
+  atualizarResultado=()=>{const S=st();resultado(Object.keys(S.resp).length,Object.keys(S.resp).filter(k=>S.resp[k]===Q[k][2]).length)};
+  render();
+}
+
+function checklist(m){
+  const ck=PROG.ck[m.n]=PROG.ck[m.n]||{},el=document.getElementById("checklist");
+  m.checklist.forEach((t,i)=>{const l=document.createElement("label");l.innerHTML='<input type="checkbox"><span></span>';l.lastChild.textContent=t;const inp=l.firstChild;inp.checked=!!ck[i];inp.onchange=()=>{ck[i]=inp.checked;salvar({["ck."+m.n]:ck})};el.appendChild(l)});
+}
+
+/* ================= PAINEL (professor e administrador) ================= */
+function painel(){
+  if(cleanup){cleanup();cleanup=null}
+  tela="painel";
+  if(!painel.ligado){
+    painel.ligado=true;
+    unsub.push(F.onSnapshot(F.collection(db,C_U),s=>{USERS=[];s.forEach(d=>USERS.push(d.data()));if(tela==="painel")desenharPainel()}));
+    unsub.push(F.onSnapshot(F.collection(db,C_P),s=>{PROGS={};s.forEach(d=>PROGS[d.id]=d.data());if(tela==="painel")desenharPainel()}));
+  }
+  desenharPainel();
+}
+function meusAlunos(){return USERS.filter(u=>u.papel==="aluno"&&(EU.papel==="admin"||u.professor===EU.login)).sort((a,b)=>a.nome.localeCompare(b.nome))}
+function nomeDe(l){const u=USERS.find(x=>x.login===l);return u?u.nome:l}
+function andamento(l){
+  const p=PROGS[idDoc(l)]||{},lib=p.lib||{},sim=p.sim||{};
+  let atual=0;for(let n=1;n<MATS.length;n++)if(lib[n])atual=n;
+  const f=sim[atual]&&sim[atual].final;
+  return `Material ${atual}${f?` · simulado ${f.ok}/${f.tot}`:sim[atual]&&Object.keys(sim[atual].resp||{}).length?" · simulado em andamento":" · estudando"}`;
+}
+let conviteAtual="";
+function desenharPainel(){
+  const alunos=meusAlunos(),pend=[];
+  alunos.forEach(a=>{const p=PROGS[idDoc(a.login)]||{};Object.entries(p.pedidos||{}).forEach(([n,pd])=>{if(pd.status==="pendente")pend.push({a,n:+n,pd})})});
+  pend.sort((x,y)=>String(x.pd.quando).localeCompare(String(y.pd.quando)));
+  const admin=EU.papel==="admin";
+  const abas=[["pedidos",`Pedidos${pend.length?" ("+pend.length+")":""}`],["alunos","Alunos"],...(admin?[["professores","Professores"]]:[]),["links","Links"]];
+  if(!abas.some(x=>x[0]===aba))aba="pedidos";
+  let h=barra()+`<div class="tabs">${abas.map(([k,t])=>`<button class="btn${aba===k?" on":""}" data-aba="${k}" type="button">${t}</button>`).join("")}</div>`;
+  if(conviteAtual)h+=`<div class="convite" style="margin-bottom:18px"><b>Convite pronto para enviar</b><textarea id="cvt" readonly>${esc(conviteAtual)}</textarea><div class="deck-bar"><button class="btn primary" id="cvc" type="button">Copiar convite</button><button class="btn" id="cvf" type="button">Fechar</button></div><span class="muted" style="font-size:.85rem">A senha inicial só aparece agora. Se perder, use "Nova senha" na lista.</span></div>`;
+  if(aba==="pedidos"){
+    h+=`<div class="parte" style="margin-top:0"><h2>Pedidos de liberação</h2><p class="why">${pend.length?"Confira a nota e decida. Liberar abre o próximo material na hora para o aluno.":"Nenhum pedido aguardando."}</p><div class="pedidos">`;
+    pend.forEach(({a,n,pd},i)=>{
+      const pct=Math.round(pd.ok/pd.tot*100),p1=pd.primeira!=null?Math.round(pd.primeira/pd.tot*100):null;
+      h+=`<div class="pedido"><h3>${esc(a.nome)} pede o Material ${n} · ${esc(MATS[n].titulo)}</h3>
+        <span>Simulado do Material ${pd.de}: <b>${pd.ok}/${pd.tot} (${pct}%)</b> · tentativa ${pd.tent}${p1!=null?` · 1ª tentativa ${pd.primeira}/${pd.tot} (${p1}%)`:""} · pedido em ${dataBR(pd.quando)}${admin?` · professor: ${esc(nomeDe(a.professor))}`:""}</span>
+        <textarea id="obs${i}" rows="2" placeholder="Observação para o aluno (opcional; aparece se pedir para refazer)"></textarea>
+        <div class="deck-bar"><button class="btn primary" data-lib="${i}" type="button">Liberar Material ${n}</button><button class="btn" data-ref="${i}" type="button">Pedir para refazer</button></div></div>`;
     });
+    h+=`</div></div>`;
   }
-
-  /* ---------- MATERIAL ---------- */
-  let cleanup=null;
-  function openMat(n){
-    if(cleanup){cleanup();cleanup=null}
-    const m=MATS.find(x=>x.n===n);
-    app.innerHTML=`<div class="topbar" style="margin-top:20px"><button class="btn" id="voltar" type="button">← Voltar à trilha</button><span class="eyebrow">Material ${m.n} · ${esc(m.titulo)}</span></div>
-      <div class="grid"><nav class="toc" aria-label="Índice" id="toc"></nav><main id="main">${m.html}
-      <section id="cartoes"><div class="sec-head"><span class="eyebrow">Revisão rápida</span><h2>Flashcards</h2><p class="why">Toque no cartão para ver a resposta. Setas do teclado passam.</p></div>
-        <div class="deck-bar" role="group" aria-label="Filtrar cartões" id="deckFilter"></div>
-        <button class="card" id="card" type="button" aria-live="polite"><span class="side" id="cardSide"></span><span class="q" id="cardQ"></span><span class="a" id="cardA" hidden></span></button>
-        <div class="deck-bar"><button class="btn" id="prev" type="button">← Anterior</button><button class="btn primary" id="flip" type="button">Virar</button><button class="btn" id="next" type="button">Próximo →</button><button class="btn" id="shuffle" type="button">Embaralhar</button><span class="counter" id="counter"></span></div></section>
-      <section id="simulado"><div class="sec-head"><span class="eyebrow">Avaliação</span><h2>Simulado</h2><p class="why">Responda todas as questões. Ao escolher, aparece a correção. No fim, gere o código de resultado e envie ao supervisor. Refazer é permitido, mas o código mostra a tentativa e a nota da primeira vez.</p></div>
-        <div class="quiz" id="quiz"></div><div id="resbox"></div>
-        <div class="score"><span>Acertos: <b id="sc">0</b> de <b id="tot">0</b> · respondidas <b id="ans">0</b> · tentativa <b id="tn">1</b></span><div class="bar" aria-hidden="true"><i id="scbar"></i></div></div></section>
-      <section id="vespera"><div class="sec-head"><span class="eyebrow">Checklist</span><h2>Já sei fazer</h2><p class="why">Marque o que você já sabe sem olhar. O que ficar em branco é o que revisar.</p></div><div class="list-check" id="checklist"></div></section>
-      </main></div>`;
-    window.scrollTo(0,0);
-    document.getElementById("voltar").onclick=()=>{if(cleanup){cleanup();cleanup=null}home()};
-    /* índice */
-    const toc=document.getElementById("toc");
-    const secs=[...document.querySelectorAll("#main > section")];
-    let i=0;
-    secs.forEach(s=>{
-      if(!s.id)s.id="s"+(++i);
-      const h2=s.querySelector("h2");
-      if(["cartoes","simulado","vespera"].includes(s.id))return;
-      const a=document.createElement("a");a.href="#"+s.id;a.innerHTML="<span>"+(toc.children.length+1)+"</span>";a.appendChild(document.createTextNode(h2?h2.textContent:s.id));toc.appendChild(a);
-    });
-    toc.insertAdjacentHTML("beforeend",'<div class="sep"></div><a href="#cartoes"><span>★</span>Flashcards</a><a href="#simulado"><span>✓</span>Simulado</a><a href="#vespera"><span>→</span>Já sei fazer</a>');
-    toc.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({behavior:"smooth"})});
-    cleanup=flash(m);
-    quiz(m);
-    checklist(m);
+  if(aba==="alunos"||aba==="professores"){
+    const prof=aba==="professores",lista=prof?USERS.filter(u=>u.papel!=="aluno").sort((a,b)=>a.nome.localeCompare(b.nome)):alunos;
+    const profs=USERS.filter(u=>u.papel!=="aluno");
+    h+=`<div class="parte" style="margin-top:0"><h2>${prof?"Professores":"Alunos"}</h2>
+      <div class="form wide"><b>${prof?"Cadastrar professor":"Cadastrar aluno"}</b><div class="row">
+        <label>Nome completo<input id="nn"></label><label>Usuário<input id="nl"></label>
+        ${!prof&&admin?`<label>Professor<select id="np">${profs.map(p=>`<option value="${esc(p.login)}"${p.login===EU.login?" selected":""}>${esc(p.nome)}</option>`).join("")}</select></label>`:""}
+        <button class="btn primary" id="nc" type="button">Cadastrar e gerar convite</button></div><span class="err" id="ne"></span></div>
+      <div class="tw" style="margin-top:14px"><table><thead><tr><th>Nome</th><th>Usuário</th>${prof?"<th>Papel</th><th>Alunos</th>":(admin?"<th>Professor</th>":"")+"<th>Andamento</th>"}<th>Ações</th></tr></thead><tbody>
+      ${lista.map(u=>`<tr><td>${esc(u.nome)}${u.trocar?` <span class="chip">ainda não entrou</span>`:""}</td><td class="code">${esc(u.login)}</td>
+        ${prof?`<td>${PAPEL[u.papel]}</td><td>${USERS.filter(x=>x.professor===u.login).length}</td>`:(admin?`<td>${esc(nomeDe(u.professor))}</td>`:"")+`<td>${esc(andamento(u.login))}</td>`}
+        <td><div class="acoes">${u.login===EU.login?"":`<button class="btn mini" data-nova="${esc(u.login)}" type="button">Nova senha</button><button class="btn mini danger" data-del="${esc(u.login)}" type="button">Remover</button>`}</div></td></tr>`).join("")||`<tr><td colspan="6" class="muted">Ninguém cadastrado ainda.</td></tr>`}
+      </tbody></table></div></div>`;
   }
-
-  function flash(m){
-    const CARDS=m.cards, cats=["Todos",...new Set(CARDS.map(c=>c[0]))];
-    let cat="Todos",order=[],idx=0,flipped=false;
-    const fEl=document.getElementById("deckFilter");
-    function build(){order=CARDS.map((c,i)=>i).filter(i=>cat==="Todos"||CARDS[i][0]===cat);idx=0;flipped=false;draw()}
-    function draw(){
-      fEl.innerHTML="";cats.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="btn"+(c===cat?" on":"");b.textContent=c;b.setAttribute("aria-pressed",c===cat);b.onclick=()=>{cat=c;build()};fEl.appendChild(b)});
-      const c=CARDS[order[idx]];
-      document.getElementById("cardQ").textContent=c[1];
-      const a=document.getElementById("cardA");a.textContent=c[2];a.hidden=!flipped;
-      document.getElementById("cardSide").textContent=(flipped?"Resposta · ":"Pergunta · ")+c[0];
-      document.getElementById("card").classList.toggle("flipped",flipped);
-      document.getElementById("counter").textContent=(idx+1)+" / "+order.length;
-    }
-    const flip=()=>{flipped=!flipped;draw()};
-    const move=d=>{idx=(idx+d+order.length)%order.length;flipped=false;draw()};
-    document.getElementById("card").onclick=flip;document.getElementById("flip").onclick=flip;
-    document.getElementById("prev").onclick=()=>move(-1);document.getElementById("next").onclick=()=>move(1);
-    document.getElementById("shuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}idx=0;flipped=false;draw()};
-    const key=e=>{const el=document.getElementById("cartoes");if(!el)return;const r=el.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")move(1);else if(e.key==="ArrowLeft")move(-1)};
-    document.addEventListener("keydown",key);
-    build();
-    return ()=>document.removeEventListener("keydown",key);
+  if(aba==="links"){
+    h+=`<div class="parte" style="margin-top:0"><h2>Links para enviar</h2>
+      <div class="form wide"><label>Link da trilha (alunos e professores entram pelo mesmo endereço)<input readonly value="${LINK}"></label><div class="deck-bar"><button class="btn primary" data-copiar="${LINK}" type="button">Copiar link</button></div>
+      <p class="muted">Cada pessoa entra com o próprio usuário e senha. O convite com a senha inicial aparece quando você cadastra alguém ou clica em "Nova senha". No primeiro acesso, a pessoa cria a senha dela.</p>
+      <p class="muted">${admin?"Você é o administrador: só você cadastra professores. Professores cadastram alunos e veem só os alunos deles.":"Você cadastra seus alunos e libera os materiais deles."}</p></div></div>`;
   }
-
-  /* embaralha as alternativas de forma fixa por material/tentativa/questão */
-  function perm(len,seed){const a=[...Array(len).keys()];let s=seed>>>0;for(let i=len-1;i>0;i--){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-
-  function quiz(m){
-    const Q=m.questoes, st=simState(m.n), qEl=document.getElementById("quiz");
-    function render(){
-      qEl.innerHTML="";
-      Q.forEach((q,i)=>{
-        const d=document.createElement("div");d.className="qitem";
-        d.innerHTML='<span class="qn">Questão '+String(i+1).padStart(2,"0")+'</span><div class="qt"></div><div class="opts"></div>';
-        d.querySelector(".qt").textContent=q[0];
-        const opts=d.querySelector(".opts"), picked=st.resp[i], ord=perm(q[1].length,m.n*1000+st.tent*97+i*13+7);
-        ord.forEach((j,pos)=>{
-          const b=document.createElement("button");b.type="button";b.className="opt";
-          b.innerHTML='<span class="l">'+"abcd"[pos]+')</span><span></span>';b.lastChild.textContent=q[1][j];
-          if(picked!==undefined||st.final){b.disabled=true;if(picked!==undefined){if(j===q[2])b.classList.add("right");else if(j===picked)b.classList.add("wrong")}}
-          b.onclick=()=>{if(st.final)return;st.resp[i]=j;save();render()};
-          opts.appendChild(b);
-        });
-        if(picked!==undefined){const e=document.createElement("p");e.className="expl";e.textContent=(picked===q[2]?"Correto. ":"Resposta certa: "+q[1][q[2]]+". ")+q[3];d.appendChild(e)}
-        qEl.appendChild(d);
-      });
-      const done=Object.keys(st.resp).length, ok=Object.keys(st.resp).filter(k=>st.resp[k]===Q[k][2]).length;
-      document.getElementById("sc").textContent=ok;document.getElementById("tot").textContent=Q.length;
-      document.getElementById("ans").textContent=done;document.getElementById("tn").textContent=st.tent;
-      document.getElementById("scbar").style.width=(ok/Q.length*100)+"%";
-      result(done,ok);
-    }
-    function result(done,ok){
-      const box=document.getElementById("resbox"), tot=Q.length;
-      if(st.final){
-        const f=st.final, prox=m.n+1<MATS.length?MATS[m.n+1]:null;
-        box.innerHTML=`<div class="result"><span class="eyebrow">Código de resultado · Material ${m.n}</span><span class="code" id="rcode">${esc(f.code)}</span>
-          <p>Nota: <b>${f.ok} de ${f.tot}</b> (${Math.round(f.ok/f.tot*100)}%) · tentativa ${f.tent}${f.tent>1?" · 1ª tentativa: "+st.primeira+"/"+f.tot:""} · ${esc(f.data)}</p>
-          <p>Envie este código ao seu supervisor. ${prox?(liberado(prox.n)?"O Material "+prox.n+" já está liberado.":"Ele vai devolver o código de liberação do <b>Material "+prox.n+"</b>; digite-o no cartão do material, na tela inicial."):"Este é o último material da trilha."}</p>
-          <div class="deck-bar"><button class="btn primary" id="copiar" type="button">Copiar código</button><button class="btn" id="refazer" type="button">Refazer simulado</button></div></div>`;
-        document.getElementById("copiar").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(f.code).then(()=>{document.getElementById("copiar").textContent="Copiado ✓"})};
-        document.getElementById("refazer").onclick=()=>{st.tent++;st.resp={};st.final=null;save();render();document.getElementById("simulado").scrollIntoView({behavior:"smooth"})};
-      }else if(done===tot){
-        box.innerHTML=`<div class="result"><span class="eyebrow">Simulado completo</span><p>Você acertou <b>${ok} de ${tot}</b>. Ao gerar o código, as respostas desta tentativa ficam travadas.</p><div class="deck-bar"><button class="btn primary" id="gerar" type="button">Gerar código de resultado</button></div></div>`;
-        document.getElementById("gerar").onclick=async()=>{
-          const dt=new Date(), dd=String(dt.getDate()).padStart(2,"0"), mm=String(dt.getMonth()+1).padStart(2,"0");
-          if(st.primeira===null)st.primeira=ok;
-          const payload=`M${m.n}-${ok}-${tot}-T${st.tent}-P${st.primeira}-${dd}${mm}`;
-          st.final={code:payload+"-"+await chk(payload),ok,tot,tent:st.tent,data:dd+"/"+mm+"/"+dt.getFullYear()};
-          save();render();
-        };
-      }else box.innerHTML="";
-    }
-    render();
+  app.innerHTML=h;ligarBarra();
+  app.querySelectorAll("[data-aba]").forEach(b=>b.onclick=()=>{aba=b.dataset.aba;desenharPainel()});
+  const cvc=document.getElementById("cvc");if(cvc){cvc.onclick=()=>navigator.clipboard.writeText(conviteAtual).then(()=>cvc.textContent="Copiado ✓");document.getElementById("cvf").onclick=()=>{conviteAtual="";desenharPainel()}}
+  app.querySelectorAll("[data-copiar]").forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.copiar).then(()=>b.textContent="Copiado ✓"));
+  app.querySelectorAll("[data-lib],[data-ref]").forEach(b=>b.onclick=async()=>{
+    const i=+(b.dataset.lib??b.dataset.ref),{a,n}=pend[i],lib=b.dataset.lib!==undefined,obs=document.getElementById("obs"+i).value.trim(),agora=new Date().toISOString();
+    b.disabled=true;
+    const c={["pedidos."+n+".status"]:lib?"liberado":"refazer",["pedidos."+n+".por"]:EU.login,["pedidos."+n+".resposta"]:agora,["pedidos."+n+".obs"]:obs};
+    if(lib)c["lib."+n]=true;
+    await F.updateDoc(pRef(a.login),c).catch(e=>alerta(e.message));
+  });
+  const nn=document.getElementById("nn");
+  if(nn){
+    nn.oninput=()=>{document.getElementById("nl").value=loginDeNome(nn.value)};
+    document.getElementById("nc").onclick=async()=>{
+      const er=document.getElementById("ne"),nome=v("nn"),login=idDoc(v("nl")),prof=aba==="professores";er.textContent="";
+      if(!nome||!login)return er.textContent="Preencha nome e usuário.";
+      if((await F.getDoc(uRef(login))).exists())return er.textContent="Esse usuário já existe. Escolha outro.";
+      const senha=senhaInicial(),np=document.getElementById("np");
+      const u={login,nome,papel:prof?"professor":"aluno",professor:prof?null:(np?np.value:EU.login),...await hashSenha(senha),trocar:true,criadoEm:new Date().toISOString(),criadoPor:EU.login};
+      await F.setDoc(uRef(login),u);await F.setDoc(pRef(login),{login,lib:{},sim:{},ck:{},pedidos:{}});
+      conviteAtual=convite(u,senha);desenharPainel();
+    };
   }
+  app.querySelectorAll("[data-nova]").forEach(b=>b.onclick=async()=>{
+    const u=USERS.find(x=>x.login===b.dataset.nova),senha=senhaInicial();
+    await F.updateDoc(uRef(u.login),{...await hashSenha(senha),trocar:true});
+    conviteAtual=convite(u,senha,true);desenharPainel();
+  });
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Confirmar remoção";return}
+    const l=b.dataset.del;
+    if(USERS.some(x=>x.professor===l))return alerta("Esse professor ainda tem alunos. Remova ou transfira os alunos antes.");
+    await F.deleteDoc(uRef(l));await F.deleteDoc(pRef(l));
+  });
+}
+function convite(u,senha,nova){
+  return `Olá, ${u.nome.split(" ")[0]}!\n\n${nova?"Sua senha da Trilha do Auxiliar Contábil foi redefinida.":"Seu acesso à Trilha do Auxiliar Contábil (ANP Educação) está pronto"+(u.papel==="professor"?", como professor.":".")}\n\nLink: ${LINK}\nUsuário: ${u.login}\nSenha inicial: ${senha}\n\nNo primeiro acesso você vai criar sua própria senha.`;
+}
 
-  function checklist(m){
-    const ck=S.ck[m.n]=S.ck[m.n]||{}, el=document.getElementById("checklist");
-    m.checklist.forEach((t,i)=>{const l=document.createElement("label");l.innerHTML='<input type="checkbox"><span></span>';l.lastChild.textContent=t;const inp=l.firstChild;inp.checked=!!ck[i];inp.onchange=()=>{ck[i]=inp.checked;save()};el.appendChild(l)});
-  }
-
-  if(!window.crypto||!crypto.subtle){app.innerHTML='<p class="check" style="margin-top:20px"><b>Atenção</b>Abra esta página no Chrome ou no Edge atualizados (o navegador precisa de criptografia para validar os códigos).</p>';return}
-  home();
-})();
+if(!window.crypto||!crypto.subtle){app.innerHTML='<p class="check" style="margin-top:20px"><b>Atenção</b>Abra esta página no Chrome ou no Edge atualizados.</p>'}
+else iniciar();
 </script>
 </body>
 </html>
