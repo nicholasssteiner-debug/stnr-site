@@ -1,0 +1,1573 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Trilha do Auxiliar Contábil · ANP Educação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+
+/* Layout: livro-razão — coluna de leitura com índice fixo; códigos em mono como no AASI; D em azul-tinta, C em vermelho-carimbo */
+:root{
+  --paper:#f5f7f6; --sheet:#ffffff; --ink:#15231d; --muted:#5a6b63; --rule:#d5e0da; --rule2:#e9efec;
+  --ledger:#1f6b4f; --ledger-soft:#e3f1ea; --deb:#1d4f91; --deb-soft:#e6eef9; --cred:#b3372b; --cred-soft:#fbe9e6;
+  --warn:#8a6100; --warn-soft:#fff4d6;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0f1613; --sheet:#16201b; --ink:#e3ece7; --muted:#9bb0a6; --rule:#2b3a33; --rule2:#202c26;
+  --ledger:#5cc79b; --ledger-soft:#173327; --deb:#8db7f2; --deb-soft:#172638; --cred:#f08a7e; --cred-soft:#3a1d1a;
+  --warn:#f0c35a; --warn-soft:#34290e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1613; --sheet:#16201b; --ink:#e3ece7; --muted:#9bb0a6; --rule:#2b3a33; --rule2:#202c26;
+  --ledger:#5cc79b; --ledger-soft:#173327; --deb:#8db7f2; --deb-soft:#172638; --cred:#f08a7e; --cred-soft:#3a1d1a;
+  --warn:#f0c35a; --warn-soft:#34290e; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.7rem;font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.12rem;font-weight:600;margin-top:6px}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.92em;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ledger);font-weight:600}
+
+/* cabeçalho */
+.head{display:grid;gap:14px;padding-bottom:24px;border-bottom:2px solid var(--ink)}
+.head .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:.92rem}
+.head .lede{max-width:65ch;font-size:1.05rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);background:var(--sheet)}
+.chip.d{color:var(--deb);background:var(--deb-soft);border-color:transparent}
+.chip.c{color:var(--cred);background:var(--cred-soft);border-color:transparent}
+.chip.w{color:var(--warn);background:var(--warn-soft);border-color:transparent}
+.chip.k{color:var(--ledger);background:var(--ledger-soft);border-color:transparent}
+
+/* grade com índice */
+.grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;margin-top:28px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;display:grid;gap:2px;font-size:.92rem}
+nav.toc a{color:var(--muted);text-decoration:none;padding:6px 10px;border-left:2px solid var(--rule);display:flex;gap:8px}
+nav.toc a span{font-family:var(--f-mono);font-size:.8rem;color:var(--ledger);min-width:1.6em}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--ink);border-left-color:var(--ledger);outline:none}
+nav.toc .sep{height:10px}
+@media (max-width:860px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:20px}
+  nav.toc{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}
+  nav.toc a{border:1px solid var(--rule);border-radius:999px;white-space:nowrap;background:var(--sheet)}
+  nav.toc .sep{display:none}
+}
+main{display:grid;gap:56px;min-width:0}
+section{display:grid;gap:18px;scroll-margin-top:16px;min-width:0}
+.sec-head{display:grid;gap:6px}
+.sec-head .why{color:var(--muted);max-width:65ch}
+.prose{display:grid;gap:12px;max-width:68ch}
+
+/* tabelas */
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--sheet)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule2);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td.code{font-family:var(--f-mono);font-weight:600;color:var(--ledger);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nat-d{color:var(--deb);font-weight:600}.nat-c{color:var(--cred);font-weight:600}
+
+/* blocos */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;display:grid;gap:6px;min-width:0}
+.box h3{margin:0}
+.box .k{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tip{border-left:3px solid var(--ledger);background:var(--ledger-soft);padding:10px 14px;border-radius:0 6px 6px 0;max-width:68ch}
+.tip b:first-child{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ledger);display:block}
+.check{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 6px 6px 0;max-width:68ch;font-size:.94rem}
+.check b:first-child{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--warn);display:block}
+ul.clean{margin:0;padding-left:1.2em;display:grid;gap:4px}
+
+/* fluxo DRACMA */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;counter-reset:st}
+.flow .st{background:var(--sheet);border:1px solid var(--rule);border-right:0;padding:12px 12px 14px;display:grid;gap:4px;align-content:start;position:relative;min-width:0}
+.flow .st:last-child{border-right:1px solid var(--rule);border-radius:0 6px 6px 0}
+.flow .st:first-child{border-radius:6px 0 0 6px}
+.flow .st .n{font-family:var(--f-mono);font-size:.75rem;color:var(--ledger);font-weight:600}
+.flow .st b{font-family:var(--f-display);font-size:1rem}
+.flow .st p{font-size:.86rem;color:var(--muted);line-height:1.45}
+@media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow .st{border-right:1px solid var(--rule);border-bottom:0;border-radius:0!important}.flow .st:first-child{border-radius:6px 6px 0 0!important}.flow .st:last-child{border-bottom:1px solid var(--rule);border-radius:0 0 6px 6px!important}}
+
+/* razonetes */
+.ts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:700px){.ts{grid-template-columns:minmax(0,1fr)}}
+.t{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:10px 12px 12px}
+.t .tn{font-weight:600;font-size:.9rem;text-align:center;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.t .tn code{display:block;color:var(--ledger)}
+.t .tb{display:grid;grid-template-columns:1fr 1fr;min-height:46px}
+.t .tb div{padding:6px 8px;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:.92rem}
+.t .tb div:first-child{border-right:2px solid var(--ink);text-align:right;color:var(--deb)}
+.t .tb div:last-child{color:var(--cred)}
+.t .tl{display:grid;grid-template-columns:1fr 1fr;font-family:var(--f-mono);font-size:.68rem;color:var(--muted);letter-spacing:.08em}
+.t .tl span:first-child{text-align:right;padding-right:8px}.t .tl span:last-child{padding-left:8px}
+
+/* flashcards */
+.deck-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ledger)}
+.btn:focus-visible,.opt:focus-visible,.card:focus-visible{outline:2px solid var(--ledger);outline-offset:2px}
+.btn.primary{background:var(--ledger);border-color:var(--ledger);color:var(--sheet)}
+.btn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;min-height:210px;padding:22px;display:grid;align-content:center;gap:10px;cursor:pointer;text-align:center;width:100%;font:inherit;color:inherit}
+.card .side{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card .q{font-family:var(--f-display);font-size:1.45rem;font-weight:600;text-wrap:balance}
+.card .a{font-size:1.05rem;max-width:52ch;margin:0 auto}
+.card.flipped{background:var(--ledger-soft);border-color:var(--ledger)}
+.counter{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* simulado */
+.quiz{display:grid;gap:14px}
+.qitem{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:16px;display:grid;gap:10px;min-width:0}
+.qitem .qn{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.qitem .qt{font-weight:600}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font:inherit;font-size:.95rem;padding:9px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;gap:10px}
+.opt .l{font-family:var(--f-mono);font-weight:600;color:var(--muted)}
+.opt:hover:not([disabled]){border-color:var(--ledger)}
+.opt[disabled]{cursor:default}
+.opt.right{background:var(--ledger-soft);border-color:var(--ledger)}
+.opt.right .l{color:var(--ledger)}
+.opt.wrong{background:var(--cred-soft);border-color:var(--cred)}
+.opt.wrong .l{color:var(--cred)}
+.expl{font-size:.92rem;color:var(--muted);border-top:1px dashed var(--rule);padding-top:8px}
+.score{position:sticky;bottom:0;background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:env(safe-area-inset-bottom,0px)}
+.score b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--rule2);border-radius:99px;overflow:hidden;flex:1;min-width:120px}
+.bar i{display:block;height:100%;background:var(--ledger);width:0;transition:width .3s}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* checklist final */
+.list-check{display:grid;gap:6px;max-width:68ch}
+.list-check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.list-check input{margin-top:5px;accent-color:var(--ledger)}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+
+</style>
+<style>
+/* Acréscimos da trilha: mapa de materiais, cadeado, resultado do simulado */
+.flow{grid-template-columns:repeat(var(--cols,5),minmax(0,1fr))}
+@media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}}
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.parte{display:grid;gap:12px;margin-top:30px}
+.parte h2{font-size:1.25rem}
+.parte .why{color:var(--muted);max-width:65ch}
+.mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.mat{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0;position:relative}
+.mat .num{font-family:var(--f-display);font-weight:800;font-size:2.2rem;line-height:1;color:var(--ledger)}
+.mat.locked .num{color:var(--muted)}
+.mat h3{margin:0;font-size:1.1rem}
+.mat p{font-size:.92rem;color:var(--muted)}
+.mat .st{display:flex;flex-wrap:wrap;gap:6px}
+.mat .act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.mat input{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper);color:var(--ink);width:150px;text-transform:uppercase}
+.mat .err{color:var(--cred);font-size:.85rem}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:12px;font-size:.9rem;display:grid;gap:4px}
+.how b{font-family:var(--f-display)}
+.how span{font-family:var(--f-mono);font-size:.75rem;color:var(--ledger)}
+.result{background:var(--sheet);border:2px solid var(--ledger);border-radius:8px;padding:18px;display:grid;gap:10px}
+.result .code{font-family:var(--f-mono);font-size:1.35rem;font-weight:600;letter-spacing:.04em;color:var(--ledger);word-break:break-all;user-select:all}
+.result p{max-width:65ch}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <span class="eyebrow">ANP Educação · Entidade 1622 · Contabilidade</span>
+    <h1>Trilha do Auxiliar Contábil</h1>
+    <p class="lede">Do básico à rotina diária. Cada material tem estudo, flashcards e um simulado. Ao terminar o simulado você gera um <b>código de resultado</b> e envia ao seu supervisor. Ele avalia e, se estiver tudo certo, devolve o <b>código de liberação</b> do próximo material.</p>
+  </header>
+  <div id="app"></div>
+  <footer>Material 0 baseado no Laboratório Contábil II (FAP, 2026). Materiais 1 a 7 baseados na rotina real de lotes da ANP Educação (2026). O progresso fica salvo neste navegador.</footer>
+</div>
+
+<script>
+const MATERIAL0={n:0,parte:"Base",titulo:"Laboratório Contábil II",resumo:"Estrutura da IASD, plano de contas, departamentos, imobilizado, cartões, avisos e Dracma. A base de tudo.",html:`<!-- MÓDULO 1 -->
+      <section id="m1">
+        <div class="sec-head">
+          <span class="eyebrow">Módulo 1 · Atividade 1</span>
+          <h2>Estrutura da IASD: campos, áreas e sistemas</h2>
+          <p class="why">A base de tudo: quem são as entidades, em que áreas a igreja atua e quais sistemas todas elas usam.</p>
+        </div>
+
+        <h3>Os 9 campos da União Sul Brasileira (USB)</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Código</th><th>Sigla</th><th>Campo</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td class="code">15</td><td><b>ASP</b></td><td>Associação Sul Paranaense</td><td>PR</td></tr>
+            <tr><td class="code">16</td><td><b>ANP</b></td><td>Associação Norte Paranaense</td><td>PR</td></tr>
+            <tr><td class="code">19</td><td><b>ACP</b></td><td>Associação Central Paranaense</td><td>PR</td></tr>
+            <tr><td class="code">20</td><td><b>AOP</b></td><td>Associação Oeste Paranaense</td><td>PR</td></tr>
+            <tr><td class="code">10</td><td><b>ANC</b></td><td>Associação Norte Catarinense</td><td>SC</td></tr>
+            <tr><td class="code">14</td><td><b>ASC</b></td><td>Associação Sul Catarinense</td><td>SC</td></tr>
+            <tr><td class="code">12</td><td><b>ASRS</b></td><td>Associação Sul-Rio-Grandense</td><td>RS</td></tr>
+            <tr><td class="code">13</td><td><b>ANRS</b></td><td>Associação Norte Sul-Rio-Grandense</td><td>RS</td></tr>
+            <tr><td class="code">18</td><td><b>ACRS</b></td><td>Associação Central Sul-Rio-Grandense</td><td>RS</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip"><b>Para decorar</b>Agrupe por estado. <b>Paraná tem 4</b> (15, 16, 19, 20), <b>Santa Catarina tem 2</b> (10, 14), <b>Rio Grande do Sul tem 3</b> (12, 13, 18). Siglas: A = Associação, depois a posição (Norte, Sul, Central, Oeste) e o estado (P = Paranaense, C = Catarinense, RS = Sul-Rio-Grandense).</div>
+
+        <h3>As 9 áreas de atuação da IASD</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Código</th><th>Área</th></tr></thead>
+          <tbody>
+            <tr><td class="code">11</td><td>Religiosa</td></tr>
+            <tr><td class="code">12 / 15</td><td>Lojas</td></tr>
+            <tr><td class="code">13</td><td>SELS (Serviço Educacional Lar e Saúde)</td></tr>
+            <tr><td class="code">22</td><td>Educação</td></tr>
+            <tr><td class="code">24</td><td>Internatos</td></tr>
+            <tr><td class="code">25</td><td>CATRE</td></tr>
+            <tr><td class="code">41</td><td>Clínicas</td></tr>
+            <tr><td class="code">51</td><td>ADRA</td></tr>
+            <tr><td class="code">93</td><td>Igrejas</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip"><b>Pegadinha</b>Lojas é a única área com <b>dois códigos</b> (12 e 15). E não confunda: o 12 da área Lojas não tem relação com o 12 da ASRS. São listas diferentes.</div>
+
+        <h3>Os 4 sistemas usados por todas as entidades</h3>
+        <div class="pair">
+          <div class="box"><span class="k">Contábil</span><h3>AASI</h3><p>Sistema de contabilidade. É onde ficam o plano de contas, os lançamentos e os balanços.</p></div>
+          <div class="box"><span class="k">Financeiro / pagamentos</span><h3>DRACMA</h3><p>Cadastro de documentos e pagamentos (contas a pagar). Detalhado no Módulo 7.</p></div>
+          <div class="box"><span class="k">Entre entidades</span><h3>AANS</h3><p>Avisos entre entidades: valores que uma entidade envia ou recebe de outra. Detalhado no Módulo 6.</p></div>
+          <div class="box"><span class="k">Pessoal</span><h3>APS</h3><p>Folha de pagamento e Departamento Pessoal (DP).</p></div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 2 -->
+      <section id="m2">
+        <div class="sec-head">
+          <span class="eyebrow">Módulo 2 · Atividades 2 e 3</span>
+          <h2>Plano de contas</h2>
+          <p class="why">Como as contas são organizadas, a natureza de cada grupo e os códigos de restrição usados pela IASD.</p>
+        </div>
+        <div class="prose">
+          <p><b>O que é:</b> uma lista organizada de todas as contas que a entidade usa para registrar suas movimentações. Cada conta tem um código, um nome, uma natureza e uma restrição.</p>
+          <p><b>Para que serve:</b> padronizar os registros, para que todos lancem do mesmo jeito e os relatórios (balanço, resultado) saiam corretos e comparáveis.</p>
+          <p><b>Pode ser o mesmo em todas as áreas?</b> Não. Existe uma estrutura básica padrão, mas o plano precisa ser adaptado à realidade de cada área. Uma escola, uma loja e uma clínica têm receitas e despesas diferentes.</p>
+        </div>
+
+        <h3>Os 4 grupos de contas</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Começa com</th><th>Grupo</th><th>Natureza</th><th>Restrição</th><th>Tipo</th></tr></thead>
+          <tbody>
+            <tr><td class="code">1</td><td><b>Ativo</b> (bens e direitos)</td><td class="nat-d">Devedora</td><td class="code">0A</td><td>Patrimonial</td></tr>
+            <tr><td class="code">2</td><td><b>Passivo</b> (obrigações e patrimônio social)</td><td class="nat-c">Credora</td><td class="code">0A</td><td>Patrimonial</td></tr>
+            <tr><td class="code">3</td><td><b>Receita</b></td><td class="nat-c">Credora</td><td class="code">1 ou 2</td><td>Resultado</td></tr>
+            <tr><td class="code">4</td><td><b>Despesa</b></td><td class="nat-d">Devedora</td><td class="code">0E</td><td>Resultado</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Códigos de restrição</h3>
+        <div class="pair">
+          <div class="box"><span class="k">Restrição 0A</span><h3>Ativo e Passivo</h3><p>Usada nas contas patrimoniais (grupos 1 e 2).</p></div>
+          <div class="box"><span class="k">Restrição 0E</span><h3>Despesas</h3><p>Usada nas contas de despesa (grupo 4).</p></div>
+          <div class="box"><span class="k">Restrição 1</span><h3>Receita de dízimo</h3><p>Receita (grupo 3) que vem de dízimo.</p></div>
+          <div class="box"><span class="k">Restrição 2</span><h3>Receita não dízimo</h3><p>Qualquer outra receita (grupo 3): vendas, mensalidades, rendimentos.</p></div>
+        </div>
+        <div class="tip"><b>Para decorar</b><span class="mono">0A</span> = <b>A</b>tivo e P<b>a</b>ssivo · <span class="mono">0E</span> = d<b>E</b>spesa · Receita é a única com número puro: <span class="mono">1</span> é dízimo (o primeiro, o mais importante), <span class="mono">2</span> é todo o resto.</div>
+        <div class="tip"><b>Natureza em uma frase</b>Ativo e Despesa aumentam a <b>débito</b>. Passivo e Receita aumentam a <b>crédito</b>. Pense no par "A-D" (Ativo/Despesa = Devedora).</div>
+
+        <h3>Patrimoniais × Resultado</h3>
+        <div class="pair">
+          <div class="box"><span class="k">Grupos 1 e 2</span><h3>Contas patrimoniais</h3><p>Mostram a situação da entidade num momento: bens, direitos e obrigações. Formam o <b>Balanço Patrimonial</b> e o saldo passa de um ano para o outro.</p></div>
+          <div class="box"><span class="k">Grupos 3 e 4</span><h3>Contas de resultado</h3><p>Mostram o desempenho do período: receitas e despesas. Formam a <b>demonstração do resultado</b> (superávit ou déficit) e são zeradas no encerramento do exercício.</p></div>
+        </div>
+
+        <h3>Sintéticas × Analíticas</h3>
+        <div class="pair">
+          <div class="box"><span class="k">Agrupam</span><h3>Contas sintéticas</h3><p>Contas "mãe", de nível superior, que somam o saldo das contas abaixo delas. <b>Não recebem lançamentos</b>. Ex.: Ativo Circulante.</p></div>
+          <div class="box"><span class="k">Recebem lançamentos</span><h3>Contas analíticas</h3><p>Contas do último nível, onde os lançamentos são feitos de fato. Ex.: <span class="mono">1139008</span> Cartões de Crédito/Débito a Receber.</p></div>
+        </div>
+      </section>
+
+      <!-- MÓDULO 3 -->
+      <section id="m3">
+        <div class="sec-head">
+          <span class="eyebrow">Módulo 3 · Atividade 3</span>
+          <h2>Departamentos e subcontas</h2>
+          <p class="why">Duas formas de detalhar a informação: departamento diz <i>onde</i> o dinheiro foi usado; subconta diz <i>com quem</i> ou <i>do quê</i>.</p>
+        </div>
+        <div class="prose">
+          <p><b>Departamento:</b> divide os lançamentos por setor, para que o balanço se aproxime ao máximo da realidade da entidade. Mostra onde a entidade está gastando mais e qual área traz mais retorno. Também é a base do controle de orçamento.</p>
+          <p><b>Subconta:</b> uma subdivisão dentro de uma conta do plano. Em vez de juntar tudo num valor só, cada fornecedor, cliente ou item ganha sua subconta. Assim dá para ver rapidamente a quem pertence cada valor.</p>
+        </div>
+
+        <h3>Raízes de departamento por diretoria (exemplo da FAP)</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Raiz</th><th>Diretoria</th><th>Departamento de exemplo</th></tr></thead>
+          <tbody>
+            <tr><td class="code">1240</td><td>Diretoria Geral</td><td><span class="mono">1240001</span> Lavanderia</td></tr>
+            <tr><td class="code">1241</td><td>Diretoria Administrativa Financeira</td><td><span class="mono">1241001</span> Almoxarifado</td></tr>
+            <tr><td class="code">1242</td><td>Diretoria Acadêmica</td><td><span class="mono">1242001</span> Coordenação da FAP</td></tr>
+            <tr><td class="code">1243</td><td>Diretoria Pós-Graduação</td><td><span class="mono">1243001</span> Identidade Adventista</td></tr>
+            <tr><td class="code">1244</td><td>Diretoria SALT</td><td><span class="mono">1244001</span> Coordenação do SALT</td></tr>
+            <tr><td class="code">1245</td><td>Diretoria Educação Básica</td><td><span class="mono">1245001</span> Coordenação Educação Básica</td></tr>
+            <tr><td class="code">1246</td><td>Diretoria Assuntos Estudantis</td><td><span class="mono">1246001</span> Residencial Masculino</td></tr>
+            <tr><td class="code">1247</td><td>Diretoria ESARTE</td><td><span class="mono">1247001</span> ESARTE Salas de Aula</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip"><b>Como ler o código</b><span class="mono">1246</span> é a raiz (Diretoria Assuntos Estudantis) e <span class="mono">001</span> é o número do departamento dentro dela. Então <span class="mono">1246001</span> = 1º departamento da Diretoria Assuntos Estudantis.</div>
+
+        <h3>Contas que usam subconta</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Grupo</th><th>Conta</th><th>A subconta separa por</th></tr></thead>
+          <tbody>
+            <tr><td>Ativo</td><td>Adiantamento a Fornecedores / Clientes a Receber</td><td>Cada fornecedor ou cliente</td></tr>
+            <tr><td>Passivo</td><td>Fornecedores a Pagar</td><td>Cada fornecedor</td></tr>
+            <tr><td>Receita</td><td>Rendimentos sobre Aplicações</td><td>Cada aplicação / banco</td></tr>
+            <tr><td>Despesa</td><td>Material de Consumo</td><td>Cada tipo de material</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- MÓDULO 4 -->
+      <section id="m4">
+        <div class="sec-head">
+          <span class="eyebrow">Módulo 4 · Atividade 4</span>
+          <h2>Ativo imobilizado</h2>
+          <p class="why">Quando uma compra vira patrimônio em vez de despesa.</p>
+        </div>
+        <div class="prose">
+          <p><b>O que é:</b> o conjunto de bens físicos e duráveis que a entidade usa para realizar sua operação, com vida útil maior que um período (mais de um exercício). Ex.: prédios, veículos, computadores, móveis.</p>
+        </div>
+        <h3>Quando imobilizar um bem: 3 critérios</h3>
+        <div class="pair">
+          <div class="box"><span class="k">1</span><h3>Valor considerável</h3><p>O bem tem valor relevante. Itens baratos vão direto para despesa.</p></div>
+          <div class="box"><span class="k">2</span><h3>Uso na atividade</h3><p>É usado para realizar as atividades da entidade, não para revenda.</p></div>
+          <div class="box"><span class="k">3</span><h3>Controle</h3><p>A entidade precisa controlar o bem (patrimônio, plaqueta, localização).</p></div>
+          <div class="box"><span class="k">+</span><h3>Vida útil</h3><p>Dura mais de um exercício. Por isso perde valor aos poucos pela <b>depreciação</b>.</p></div>
+        </div>
+        <div class="tip"><b>Na prova</b>Se perguntarem "imobilizado ou despesa?", passe pelos critérios: é durável (mais de 1 ano)? Tem valor relevante? É usado na operação? A entidade controla? Se sim para todos, é imobilizado.</div>
+      </section>
+
+      <!-- MÓDULO 5 -->
+      <section id="m5">
+        <div class="sec-head">
+          <span class="eyebrow">Módulo 5 · Atividade 5</span>
+          <h2>Movimentação de cartão</h2>
+          <p class="why">Toda venda no cartão se divide em três valores: bruto, taxa e líquido. Cada um vai para uma conta.</p>
+        </div>
+        <div class="tw"><table>
+          <thead><tr><th>Valor</th><th>O que é</th><th>Conta</th></tr></thead>
+          <tbody>
+            <tr><td><b>Bruto</b></td><td>O valor total da venda ou do serviço, que o cliente pagou.</td><td><span class="mono">2139090</span> Prestação de Contas a Pagar</td></tr>
+            <tr><td><b>Taxa</b> (despesa)</td><td>A comissão da operadora (Cielo, Vero…) pela intermediação do recebimento.</td><td><span class="mono">4121089</span> Comissão Operadoras Cartão de Crédito</td></tr>
+            <tr><td><b>Líquido</b></td><td>O que a entidade realmente vai receber: bruto menos a taxa.</td><td><span class="mono">1139008</span> Cartões de Crédito/Débito a Receber</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Exemplo: venda de R$ 200,00 com taxa de 3%</h3>
+        <div class="ts">
+          <div class="t"><div class="tn"><code>1139008</code>Cartões a Receber</div><div class="tb"><div>194,00</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+          <div class="t"><div class="tn"><code>4121089</code>Comissão Operadoras</div><div class="tb"><div>6,00</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+          <div class="t"><div class="tn"><code>2139090</code>Prestação de Contas a Pagar</div><div class="tb"><div></div><div>200,00</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+        </div>
+        <div class="tip"><b>Confira a soma</b>Débitos 194,00 + 6,00 = 200,00 = Crédito. Líquido + taxa sempre fecha com o bruto.</div>
+        <div class="tip"><b>Para controlar o "a receber"</b>Cada valor líquido precisa de 3 informações: <b>data da venda</b>, <b>Doc/NSU</b> (número do comprovante) e <b>data de vencimento</b> (quando a operadora vai pagar).</div>
+      </section>
+
+      <!-- MÓDULO 6 -->
+      <section id="m6">
+        <div class="sec-head">
+          <span class="eyebrow">Módulo 6 · Atividade 6</span>
+          <h2>Avisos entre entidades (AANS)</h2>
+          <p class="why">Quando um lançamento envolve duas entidades da igreja, uma parte fica em cada uma. O aviso leva essa parte de uma para a outra.</p>
+        </div>
+        <div class="prose">
+          <p><b>Transitar um aviso:</b> concluir uma operação contábil transferindo uma das partidas (o débito ou o crédito) para outra entidade. A operação começa numa entidade e termina na outra.</p>
+          <p><b>Sistema:</b> <b>AANS</b>.</p>
+        </div>
+        <h3>As duas contas dos avisos</h3>
+        <div class="pair">
+          <div class="box"><span class="k mono">1136001</span><h3>Entidades Internas a Receber</h3><p>Valores com entidades que têm a <b>mesma raiz do CNPJ</b>.</p></div>
+          <div class="box"><span class="k mono">1136010</span><h3>Entidades Congêneres a Receber</h3><p>Valores com entidades que têm <b>raiz do CNPJ diferente</b>.</p></div>
+        </div>
+        <div class="tip"><b>Como saber qual usar</b>A raiz do CNPJ são os 8 primeiros dígitos (antes da barra). Raiz igual = <b>Internas</b> (<span class="mono">1136001</span>). Raiz diferente = <b>Congêneres</b> (<span class="mono">1136010</span>).</div>
+
+        <h3>Enviar × Receber</h3>
+        <div class="pair">
+          <div class="box"><span class="k">Origem</span><h3>Aviso a enviar</h3><p>A operação parte da <b>minha</b> entidade e vai para outra.</p></div>
+          <div class="box"><span class="k">Destino</span><h3>Aviso a receber</h3><p>A operação vem de outra entidade e a <b>minha</b> é o destino.</p></div>
+        </div>
+        <h3>Os 2 tipos de aviso a receber</h3>
+        <div class="pair">
+          <div class="box"><h3>Transitório</h3><p>O valor só passa pela entidade e segue para outra.</p></div>
+          <div class="box"><h3>Não transitório</h3><p>A própria entidade é o destino final do valor.</p></div>
+        </div>
+
+        <h3>Avisos pendentes: quem faz o quê</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Função</th><th>Responsabilidade</th></tr></thead>
+          <tbody>
+            <tr><td><b>Contador</b></td><td>Revisar as informações fiscais dos documentos recebidos e conferir se batem com os valores enviados.</td></tr>
+            <tr><td><b>Tesoureiro</b></td><td>Cuidar da parte orçamentária: definir o departamento de destino do aviso, quando aplicável.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip"><b>Para decorar</b>Contador = <b>documento</b> (fiscal). Tesoureiro = <b>orçamento</b> (departamento).</div>
+      </section>
+
+      <!-- MÓDULO 7 -->
+      <section id="m7">
+        <div class="sec-head">
+          <span class="eyebrow">Módulo 7 · Atividades 7 e 8</span>
+          <h2>DRACMA: do documento ao pagamento</h2>
+          <p class="why">O sistema de pagamentos usado por todas as entidades. A prova costuma cobrar a ordem do fluxo e o significado de cada campo do cadastro.</p>
+        </div>
+        <h3>O fluxo, em ordem</h3>
+        <div class="flow">
+          <div class="st"><span class="n">1</span><b>Registro</b><p>Cadastra o documento: tipo, emitente, data, valor, finalidade, anexo em PDF, rateio e forma de pagamento.</p></div>
+          <div class="st"><span class="n">2</span><b>Aprovação</b><p>O responsável autoriza a despesa.</p></div>
+          <div class="st"><span class="n">3</span><b>Análise Fiscal</b><p>Confere os dados da nota e aplica as retenções de impostos.</p></div>
+          <div class="st"><span class="n">4</span><b>Análise Contábil</b><p>Define as contas de débito e crédito e confere se o lançamento fecha.</p></div>
+          <div class="st"><span class="n">5</span><b>Pagamento</b><p>Paga o beneficiário e dá baixa: débito no fornecedor, crédito no banco.</p></div>
+        </div>
+        <div class="tip"><b>Para decorar</b><b>R-A-F-C-P</b>: "<b>R</b>egistrei, <b>A</b>provaram, o <b>F</b>iscal e o <b>C</b>ontador conferiram, <b>P</b>aguei."</div>
+
+        <h3>Campos do cadastro de documento</h3>
+        <div class="tw"><table>
+          <thead><tr><th>Campo</th><th>O que é / regra</th></tr></thead>
+          <tbody>
+            <tr><td><b>Tipo de documento</b></td><td>NF-e (nota de produto), NFS-e (nota de serviço), NFC-e (nota ao consumidor). Também há boletos, faturas, recibos.</td></tr>
+            <tr><td><b>Emitente</b></td><td>Quem emitiu o documento, ou seja, o <b>fornecedor</b>.</td></tr>
+            <tr><td><b>Data de emissão</b></td><td>A data que <b>consta no documento fiscal</b>. Não é a data da compra nem a do dia do lançamento.</td></tr>
+            <tr><td><b>Valor</b></td><td>Sempre o <b>valor total da nota</b>, mesmo que o pagamento seja maior ou menor (juros, desconto).</td></tr>
+            <tr><td><b>Finalidade</b></td><td>Complementa a informação: diz o que foi comprado, para quê e para quem. Ajuda o fiscal, o contador e o auditor a entender a despesa.</td></tr>
+            <tr><td><b>Anexo</b></td><td>Sempre em <b>PDF</b>. É o comprovante da despesa perante a <b>auditoria</b>.</td></tr>
+            <tr><td><b>Categoria de gasto</b></td><td>A natureza da despesa (material, serviço, viagem…). Direciona em que conta ela será registrada.</td></tr>
+            <tr><td><b>Centro de custo / função / departamento</b></td><td>Organiza a contabilidade pelo orçamento: mostra quanto cada departamento gastou.</td></tr>
+            <tr><td><b>Beneficiário</b></td><td>Quem <b>recebe o dinheiro</b>. Nem sempre é o emitente: se um funcionário pagou a despesa do próprio bolso, o beneficiário é ele (reembolso), não o fornecedor.</td></tr>
+            <tr><td><b>Forma de pagamento</b></td><td>PIX, TED, boleto (também depósito, cartão, entre outros).</td></tr>
+          </tbody>
+        </table></div>
+        <div class="tip"><b>Exemplo de finalidade bem escrita</b>"Locação – Condomínio – Tesouraria": o quê, a referência e o setor ou pessoa.</div>
+        <div class="tip"><b>Pegadinha clássica</b>Emitente ≠ Beneficiário. O emitente é sempre quem emitiu a nota; o beneficiário é quem recebe o pagamento. Na maioria das vezes são o mesmo, mas não automaticamente.</div>
+      </section>`,cards:[
+    ["Estrutura","Código da ASP","15 – Associação Sul Paranaense"],
+    ["Estrutura","Código da ANP","16 – Associação Norte Paranaense"],
+    ["Estrutura","Código da ACP","19 – Associação Central Paranaense"],
+    ["Estrutura","Código da AOP","20 – Associação Oeste Paranaense"],
+    ["Estrutura","Código da ANC","10 – Associação Norte Catarinense"],
+    ["Estrutura","Código da ASC","14 – Associação Sul Catarinense"],
+    ["Estrutura","Código da ASRS","12 – Associação Sul-Rio-Grandense"],
+    ["Estrutura","Código da ANRS","13 – Associação Norte Sul-Rio-Grandense"],
+    ["Estrutura","Código da ACRS","18 – Associação Central Sul-Rio-Grandense"],
+    ["Estrutura","Área 22","Educação"],["Estrutura","Área 11","Religiosa"],["Estrutura","Áreas 12 / 15","Lojas"],
+    ["Estrutura","Área 93","Igrejas"],["Estrutura","Área 24","Internatos"],["Estrutura","Área 51","ADRA"],
+    ["Estrutura","Área 25","CATRE"],["Estrutura","Área 13","SELS"],["Estrutura","Área 41","Clínicas"],
+    ["Estrutura","APS","Folha de pagamento e Departamento Pessoal"],
+    ["Estrutura","DRACMA","Financeiro / pagamentos (contas a pagar)"],
+    ["Estrutura","AANS","Avisos entre entidades"],
+    ["Estrutura","AASI","Sistema contábil"],
+    ["Plano de contas","Grupo 1","Ativo · natureza devedora · restrição 0A"],
+    ["Plano de contas","Grupo 2","Passivo · natureza credora · restrição 0A"],
+    ["Plano de contas","Grupo 3","Receita · natureza credora · restrição 1 (dízimo) ou 2 (não dízimo)"],
+    ["Plano de contas","Grupo 4","Despesa · natureza devedora · restrição 0E"],
+    ["Plano de contas","Restrição 0E","Contas de despesa"],
+    ["Plano de contas","Restrição 1","Receita de dízimo"],
+    ["Plano de contas","Restrição 2","Receita que não é dízimo"],
+    ["Plano de contas","Conta sintética","Agrupa outras contas e soma seus saldos. Não recebe lançamento."],
+    ["Plano de contas","Conta analítica","Último nível do plano. É onde se faz o lançamento."],
+    ["Plano de contas","Raiz 1246","Diretoria Assuntos Estudantis (ex.: 1246001 Residencial Masculino)"],
+    ["Plano de contas","Raiz 1241","Diretoria Administrativa Financeira (ex.: 1241001 Almoxarifado)"],
+    ["Operações","2139090","Prestação de Contas a Pagar (valor bruto do cartão)"],
+    ["Operações","4121089","Comissão Operadoras Cartão de Crédito (taxa)"],
+    ["Operações","1139008","Cartões de Crédito/Débito a Receber (valor líquido)"],
+    ["Operações","3 dados para controlar cartão a receber","Data da venda, Doc/NSU e data de vencimento"],
+    ["Operações","1136001","Entidades Internas a Receber – mesma raiz do CNPJ"],
+    ["Operações","1136010","Entidades Congêneres a Receber – raiz do CNPJ diferente"],
+    ["Operações","Transitar um aviso","Concluir uma operação transferindo uma das partidas para outra entidade"],
+    ["Operações","Tipos de aviso a receber","Transitório e não transitório"],
+    ["DRACMA","Fluxo do DRACMA","Registro → Aprovação → Análise Fiscal → Análise Contábil → Pagamento"],
+    ["DRACMA","Emitente","O fornecedor, quem emitiu o documento"],
+    ["DRACMA","Data de emissão","A que consta no documento fiscal"],
+    ["DRACMA","Valor a cadastrar","Sempre o valor total da nota"],
+    ["DRACMA","Formato do anexo","PDF – comprova a despesa perante a auditoria"],
+    ["DRACMA","Beneficiário","Quem recebe o dinheiro. Pode ser diferente do emitente (ex.: reembolso a quem pagou antes)"],
+    ["DRACMA","Centro de custo","Mostra quanto cada departamento gastou (orçamento)"]],questoes:[
+    ["Qual é o código da Associação Norte Paranaense (ANP)?",["15","16","19","20"],1,"ANP = 16. No Paraná: ASP 15, ANP 16, ACP 19, AOP 20."],
+    ["Quantos campos da USB ficam no Rio Grande do Sul?",["2","3","4","9"],1,"Três: ASRS (12), ANRS (13) e ACRS (18)."],
+    ["Qual área da IASD tem dois códigos?",["Educação","ADRA","Lojas","Igrejas"],2,"Lojas usa 12 e 15."],
+    ["Qual sistema cuida da folha de pagamento?",["AASI","APS","AANS","DRACMA"],1,"APS = folha de pagamento e Departamento Pessoal."],
+    ["Uma conta que começa com 3 é:",["Ativo, devedora","Passivo, credora","Receita, credora","Despesa, devedora"],2,"Grupo 3 = Receita, natureza credora."],
+    ["A restrição 0E é usada em contas de:",["Ativo e Passivo","Receita de dízimo","Receita não dízimo","Despesa"],3,"0E = despesas. 0A = ativo e passivo. 1 e 2 = receitas."],
+    ["Uma mensalidade escolar recebida (receita que não é dízimo) usa qual restrição?",["0A","1","2","0E"],2,"Restrição 2 = receita não dízimo. A 1 é só para dízimo."],
+    ["Sobre contas sintéticas, é correto afirmar:",["Recebem os lançamentos do dia a dia","Agrupam contas e não recebem lançamentos","São sempre de despesa","São o mesmo que subcontas"],1,"Sintéticas somam as contas abaixo delas. Quem recebe lançamento é a analítica."],
+    ["As contas de resultado:",["Compõem o Balanço e passam de um ano para outro","São receitas e despesas, zeradas no encerramento do exercício","São só as contas do Ativo","Não têm natureza"],1,"Resultado = grupos 3 e 4. Patrimoniais = grupos 1 e 2."],
+    ["O mesmo plano de contas deve ser usado igualzinho em todas as áreas?",["Sim, é obrigatório","Não, a base é padrão mas é adaptada a cada área","Sim, só muda o nome da entidade","Não existe plano padrão"],1,"Existe estrutura básica padrão, adaptada à realidade de cada área."],
+    ["O departamento 1246001 pertence a qual diretoria?",["Diretoria Geral","Diretoria Acadêmica","Diretoria Assuntos Estudantis","Diretoria SALT"],2,"Raiz 1246 = Diretoria Assuntos Estudantis (ex.: Residencial Masculino)."],
+    ["Qual é a principal finalidade de uma subconta?",["Substituir o departamento","Detalhar a conta (ex.: um fornecedor por subconta)","Zerar o saldo no fim do ano","Definir a restrição"],1,"A subconta detalha a conta principal para saber a quem pertence cada valor."],
+    ["Qual destes NÃO é critério para imobilizar um bem?",["Valor considerável","Uso nas atividades da entidade","Controle","Ser comprado para revenda"],3,"Bem para revenda é estoque, não imobilizado."],
+    ["Numa venda de R$ 200,00 no cartão com taxa de 3%, quanto vai para 1139008?",["R$ 200,00","R$ 206,00","R$ 194,00","R$ 6,00"],2,"1139008 recebe o líquido: 200 − 6 = 194."],
+    ["A taxa da operadora de cartão é registrada em:",["2139090 Prestação de Contas a Pagar","4121089 Comissão Operadoras Cartão de Crédito","1139008 Cartões a Receber","1136001 Entidades Internas a Receber"],1,"Taxa é despesa: 4121089."],
+    ["Para controlar o cartão a receber, são necessários:",["CNPJ e endereço da operadora","Data da venda, Doc/NSU e data de vencimento","Só o valor bruto","Nome do cliente e telefone"],1,"Data da venda, Doc/NSU e vencimento."],
+    ["\"Transitar um aviso\" significa:",["Cancelar um pagamento","Concluir a operação transferindo uma das partidas para outra entidade","Mudar a conta de despesa","Aprovar um documento no DRACMA"],1,"Uma partida fica na minha entidade, a outra vai para a entidade de destino."],
+    ["Um aviso a receber de uma entidade com raiz do CNPJ diferente da minha vai para qual conta?",["1136001 Entidades Internas a Receber","1136010 Entidades Congêneres a Receber","1139008 Cartões a Receber","2139090 Prestação de Contas a Pagar"],1,"Raiz diferente = Congêneres (1136010). Mesma raiz = Internas (1136001)."],
+    ["Qual sistema movimenta os avisos entre entidades?",["AANS","APS","AASI","DRACMA"],0,"AANS = avisos entre entidades."],
+    ["Nos avisos pendentes, cabe ao tesoureiro:",["Revisar as informações fiscais","A parte orçamentária e o departamento de destino","Emitir a nota fiscal","Fazer a folha"],1,"Tesoureiro = orçamento/departamento. Contador = parte fiscal."],
+    ["Qual é a ordem correta do fluxo do DRACMA?",["Registro → Análise Fiscal → Aprovação → Pagamento → Análise Contábil","Registro → Aprovação → Análise Fiscal → Análise Contábil → Pagamento","Aprovação → Registro → Análise Contábil → Análise Fiscal → Pagamento","Registro → Pagamento → Aprovação → Análise Contábil → Análise Fiscal"],1,"R-A-F-C-P: Registro, Aprovação, Fiscal, Contábil, Pagamento."],
+    ["No DRACMA, a data de emissão a cadastrar é:",["A data em que estou lançando","A data da compra","A data que consta no documento fiscal","A data do pagamento"],2,"Sempre a data impressa no documento fiscal."],
+    ["A nota é de R$ 1.000,00, mas vou pagar R$ 980,00 com desconto. Qual valor cadastro no DRACMA?",["R$ 980,00","R$ 1.000,00","R$ 20,00","Tanto faz"],1,"Sempre o valor total da nota."],
+    ["Um professor pagou um material do próprio bolso e pediu reembolso. Quem é o beneficiário?",["A loja que emitiu a nota","O professor","A operadora do cartão","A Associação"],1,"Beneficiário é quem recebe o dinheiro. Aqui, o professor. O emitente continua sendo a loja."],
+    ["Em que formato deve estar o anexo no DRACMA e para que serve?",["JPG, para o tesoureiro","PDF, para comprovar a despesa perante a auditoria","Word, para editar depois","Qualquer formato, só como registro"],1,"PDF, como comprovante para a auditoria."],
+    ["NFS-e é a nota fiscal de:",["Produto","Serviço","Consumidor","Importação"],1,"NF-e = produto, NFS-e = serviço, NFC-e = consumidor."]],checklist:["Sei os 9 campos da USB com os códigos","Sei as 9 áreas da IASD com os códigos","Sei para que serve cada sistema: APS, DRACMA, AANS, AASI","Sei grupo, natureza e restrição das contas 1, 2, 3 e 4","Explico patrimoniais × resultado e sintéticas × analíticas","Sei o que é departamento e subconta, com exemplos","Sei os critérios para imobilizar um bem","Monto o lançamento de cartão (bruto, taxa, líquido) com as 3 contas","Explico o que é transitar um aviso e quando usar 1136001 (mesma raiz de CNPJ) ou 1136010 (raiz diferente)","Sei a ordem do fluxo do DRACMA","Sei a regra de cada campo do cadastro no DRACMA (emitente, data, valor, finalidade, anexo, beneficiário)"]};
+/* Trilha do Auxiliar — conteúdo dos Materiais 1 a 7.
+   O Material 0 (Laboratório Contábil II) é lido do site/materialdeestudo pelo build.py.
+   Cada material: n, parte, titulo, resumo, html (seções), cards [cat, frente, verso],
+   questoes [pergunta, [a,b,c,d], índice certo, explicação], checklist [...].
+   Para mudar o conteúdo: edite aqui e rode "Gerar Trilha.bat". */
+
+const MATERIAIS_NOVOS = [
+
+/* ======================================================================
+   MATERIAL 1 — A ANP EDUCAÇÃO NO AASI
+   ====================================================================== */
+{
+n:1, parte:"Saber", titulo:"A ANP Educação no AASI",
+resumo:"Entidade 1622, escolas e departamentos, como uma linha de lançamento é montada, os tipos de lote e o formato do CSV.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.1</span><h2>Quem é a entidade 1622</h2>
+  <p class="why">Tudo o que você vai lançar acontece dentro de uma entidade só. Saber o que tem dentro dela evita metade dos erros.</p></div>
+  <div class="prose">
+    <p><b>1622 = ANP Educação.</b> O código junta o campo (<span class="mono">16</span> = ANP, Associação Norte Paranaense) com a área (<span class="mono">22</span> = Educação), exatamente como você estudou no Material 0.</p>
+    <p>A 1622 é a <b>rede de escolas</b> da ANP. A Sede administra; cada escola tem seus departamentos. No AASI tudo fica na mesma entidade, separado por <b>departamento</b>.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Raiz do depto</th><th>Sigla</th><th>Cidade</th><th>Conta bancária própria</th></tr></thead>
+    <tbody>
+      <tr><td class="code">3310</td><td><b>Sede</b></td><td>Sede administrativa</td><td>Bradesco 3822, 16063, 1437348 · Santander 130053327 · Itaú</td></tr>
+      <tr><td class="code">3311</td><td><b>CAL</b></td><td>Londrina</td><td>Bradesco 53619</td></tr>
+      <tr><td class="code">3312</td><td><b>CAM</b></td><td>Maringá</td><td>Bradesco 38040</td></tr>
+      <tr><td class="code">3313</td><td><b>EAM</b></td><td>Maringá</td><td>Bradesco 38059</td></tr>
+      <tr><td class="code">3314</td><td><b>EAC</b></td><td>Cianorte</td><td>Bradesco 37915</td></tr>
+      <tr><td class="code">3315</td><td><b>EAA</b></td><td>Apucarana</td><td>Bradesco 50725</td></tr>
+      <tr><td class="code">3316 / 3317</td><td><b>CALGP / CAME</b></td><td>Unidades novas (construção / em implantação)</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Para decorar</b>O 4º dígito é a escola, na ordem <b>L-M-M-C-A</b>: 1 Londrina, 2 CAM, 3 EAM, 4 Cianorte, 5 Apucarana. O 0 é a Sede.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.2</span><h2>Como ler um departamento</h2>
+  <p class="why">O departamento tem 7 dígitos: <span class="mono">331</span> + escola + 3 dígitos do setor.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Final</th><th>Setor</th><th>Exemplo</th><th>O que vai nele</th></tr></thead>
+    <tbody>
+      <tr><td class="code">0000</td><td>Departamento Sede</td><td class="mono">3310000</td><td>Bancos da Sede, 2162001, passivos do Dracma, cartões (1139008), e-Class</td></tr>
+      <tr><td class="code">001</td><td>Sede Escola</td><td class="mono">3312001</td><td>Contas a receber dos alunos (1132011), banco da escola, despesas gerais da escola</td></tr>
+      <tr><td class="code">002</td><td>Caixa Escola (Caixa Fixo)</td><td class="mono">3311002</td><td>Receitas do caixa da escola (cantina, eventos pequenos)</td></tr>
+      <tr><td class="code">1xx</td><td>Níveis de ensino</td><td class="mono">3311103</td><td>Receita de mensalidade, juros e descontos: 101 Ed. Infantil, 102 Fund. I, 103 Fund. II, 104 Médio, 105 Contraturno, 109 Bolsas Confessionais</td></tr>
+      <tr><td class="code">7xx / 8xx</td><td>Atividades</td><td class="mono">3311705</td><td>705 Formaturas, 802 Viagens, 807 Jogos, 808 Atividades pedagógicas</td></tr>
+      <tr><td class="code">9xx</td><td>Taxas</td><td class="mono">3312910</td><td>900 Eventos extracurriculares, 906 Dia das Crianças, 909 Capelania, 910 Coordenação, 911 Orientação</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Regra prática</b>Dinheiro "da Sede" (bancos da Sede, 2162001, Cielo, fornecedores a pagar) fica no <span class="mono">3310000</span>. O que é do aluno fica na <b>Sede Escola</b> (<span class="mono">331X001</span>). Receita, juros e desconto vão para o <b>nível de ensino</b> do aluno (<span class="mono">331X1xx</span>).</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.3</span><h2>As 5 partes de uma linha de lançamento</h2>
+  <p class="why">No AASI, uma linha não é só "conta e valor". São cinco campos, e cada um precisa estar certo.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Campo</th><th>O que é</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Conta</b></td><td>Conta analítica do plano (7 dígitos)</td><td class="mono">2162001</td></tr>
+      <tr><td><b>Subconta</b></td><td>Detalhe dentro da conta (banco, ano, CNPJ, matrícula…)</td><td class="mono">3822</td></tr>
+      <tr><td><b>Fundo</b></td><td>Na 1622 é quase sempre o <b>10 – Fundo Operativo</b></td><td class="mono">10</td></tr>
+      <tr><td><b>Departamento</b></td><td>Onde (Módulo 1.2)</td><td class="mono">3310000</td></tr>
+      <tr><td><b>Restrição</b></td><td>0A ativo/passivo · 0E despesa · 2 receita não dízimo</td><td class="mono">0A</td></tr>
+    </tbody>
+  </table></div>
+  <h3>O que a subconta guarda, conta por conta</h3>
+  <div class="tw"><table>
+    <thead><tr><th>A subconta é…</th><th>Contas</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td><b>a conta bancária</b></td><td>1112001, 1112015, 2162001</td><td>3822 = Bradesco 3509-38229 Sede</td></tr>
+      <tr><td><b>o ano letivo</b></td><td>1132011, 1132099</td><td>2026, 2027</td></tr>
+      <tr><td><b>o CNPJ</b> do fornecedor</td><td>2130101, 1161090</td><td>77557635000119</td></tr>
+      <tr><td><b>a matrícula</b> do funcionário</td><td>1135001, 1135005, 2135005</td><td>4197</td></tr>
+      <tr><td><b>um código fixo</b></td><td>1139008, 2139090, 1132001, 2161016</td><td>11 Cielo · 253 Cielo escolas · 1001 Cobradora · 10001 Formaturas</td></tr>
+      <tr><td><b>sem subconta</b></td><td>Tarifas 4121088, comissão 4121089, juros 3181010, retenções</td><td>(vazio)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>Cuidado</b>Na 2162001 a subconta é <b>o banco</b> em que o dinheiro entrou, não a pessoa que depositou. O nome do depositante fica no <b>histórico</b>.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.4</span><h2>Os tipos de lote</h2>
+  <p class="why">Todo lançamento entra no AASI dentro de um lote. A sigla do lote diz de onde ele veio e quem cuida dele.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Lote</th><th>Origem</th><th>Exemplo de descrição</th><th>Você vai fazer?</th></tr></thead>
+    <tbody>
+      <tr><td class="code">MB</td><td>Extrato bancário</td><td>Atualização Bancária - 02/12/2026</td><td><span class="chip k">Sim · diário</span></td></tr>
+      <tr><td class="code">ED</td><td>Exportação do 7Edu (recebimentos dos alunos)</td><td>7Edu - Recebimento - Pix</td><td><span class="chip k">Sim · diário</span></td></tr>
+      <tr><td class="code">MI</td><td>Movimento interno: provisão de cartões, avisos, ajustes</td><td>Provisão Cartões - 08/10/2026 · Avisos</td><td><span class="chip k">Sim</span> (os de ajuste são do contador)</td></tr>
+      <tr><td class="code">MR</td><td>Recebimentos: repasse Cielo, EasySchool</td><td>Baixa Cartões · Recebimentos - EasySchool</td><td><span class="chip k">Sim</span></td></tr>
+      <tr><td class="code">PG</td><td>Dracma (contas a pagar)</td><td>Dracma - Provisionamento / Pagamento / Estorno</td><td><span class="chip k">Sim</span></td></tr>
+      <tr><td class="code">ME</td><td>Lote manual dos tesoureiros das escolas</td><td>3312 - Recebimentos</td><td>Confere</td></tr>
+      <tr><td class="code">IN</td><td>Folha do APS e integração do imobilizado</td><td>Folha 10/2026</td><td>Não (conhece)</td></tr>
+      <tr><td class="code">RE</td><td>Espelho dos recibos do ME</td><td>(sem histórico)</td><td>Ignorar</td></tr>
+      <tr><td class="code">AJ</td><td>Ajuste de contas fora da natureza no fechamento</td><td>Ajuste Saldo Contas fora da Natureza</td><td><b>Ignorar sempre</b></td></tr>
+      <tr><td class="code">EA</td><td>Encerramento do exercício</td><td>EA1 / EA2</td><td>Não</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Meta da equipe</b>Lote criado tem de ser <b>atualizado</b> (confirmado) rápido. A meta é acompanhada no Controle de Lotes: a maioria dos lotes atualizada em até <b>48 horas</b> da criação. Lote parado aberto conta contra a equipe.</div>
+  <div class="check"><b>AJ não existe para você</b>O AJ só reclassifica saldo fora de natureza para o balancete. Nunca use um AJ como par de alocação, nunca some AJ em conferência de saldo e nunca lance algo para "desfazer" um AJ.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.5</span><h2>O CSV de importação</h2>
+  <p class="why">Lote com muitas linhas não se digita: monta-se um CSV e importa no AASI. O formato é rígido; um detalhe errado e o arquivo é recusado ou entra trocado.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Regra</th><th>Como é</th></tr></thead>
+    <tbody>
+      <tr><td><b>1ª linha</b></td><td><span class="mono">1622;;;;;;;;</span> (só a entidade). Não tem linha de cabeçalho.</td></tr>
+      <tr><td><b>9 campos</b></td><td><span class="mono">Conta;Subconta;Fundo;Departamento;Restrição;Valor;Aviso;Histórico;Data</span></td></tr>
+      <tr><td><b>Valor</b></td><td>Em <b>centavos</b>, sem vírgula. <b>Débito positivo, crédito negativo.</b> R$ 150,00 a débito = <span class="mono">15000</span>.</td></tr>
+      <tr><td><b>Aviso</b></td><td><span class="mono">N</span></td></tr>
+      <tr><td><b>Data</b></td><td>Vencimento <span class="mono">dd/mm/aaaa</span> quando a conta exige (ex.: 1135005, parcelas Cielo). Sem vencimento: vazio, e a linha termina em <span class="mono">;</span></td></tr>
+      <tr><td><b>Codificação</b></td><td><b>ANSI (cp1252)</b>, não UTF-8. Em UTF-8 os acentos quebram.</td></tr>
+      <tr><td><b>Soma</b></td><td>A soma de todos os valores tem de dar <b>zero</b>.</td></tr>
+      <tr><td><b>Ponto e vírgula</b></td><td>Histórico com <span class="mono">;</span> quebra o arquivo. Troque por vírgula.</td></tr>
+      <tr><td><b>Onde salvar</b></td><td>Na pasta <b>Downloads</b>. As pastas de Lotes do OneDrive são o arquivo do que foi lançado; quem move para lá é o contador.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Exemplo: tarifa bancária de R$ 12,50</h3>
+  <div class="tw"><table><tbody>
+    <tr><td class="mono">1622;;;;;;;;</td></tr>
+    <tr><td class="mono">4121088;;10;3310000;0E;1250;N;Tarifa Pix Enviado - 02/12/2026;</td></tr>
+    <tr><td class="mono">1112001;3822;10;3310000;0A;-1250;N;Tarifa Pix Enviado - 02/12/2026;</td></tr>
+  </tbody></table></div>
+  <div class="check"><b>Pegadinha de sinal</b>No banco de dados do AASI e no arquivo exportado pelo 7Edu o sinal é o <b>contrário</b>: lá, débito é negativo. Só o CSV que <b>você monta para importar</b> usa débito positivo.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.6</span><h2>Regras da casa</h2>
+  <p class="why">Regras que o contador já definiu. Não são opinião: siga sempre.</p></div>
+  <div class="pair">
+    <div class="box"><span class="k">1</span><h3>Histórico igual ao par</h3><p>A linha que vai ser alocada contra outra repete o histórico dela <b>letra por letra</b>. Não invente texto explicativo.</p></div>
+    <div class="box"><span class="k">2</span><h3>Nada fora de natureza</h3><p>Nenhum lançamento pode deixar conta ou subconta com saldo contra a natureza (ativo credor, passivo devedor). Confira o saldo antes.</p></div>
+    <div class="box"><span class="k">3</span><h3>Prova antes de mexer</h3><p>Reclassificar exige comprovante (anexo do lote, extrato, 7Edu). Histórico parecido não é prova.</p></div>
+    <div class="box"><span class="k">4</span><h3>Dúvida vai para o contador</h3><p>Melhor um item pendente explicado do que um lançamento "para fechar" que esconde o problema.</p></div>
+  </div>
+</section>
+`,
+cards:[
+  ["Entidade","1622","ANP Educação (16 = ANP, 22 = Educação)"],
+  ["Entidade","Raiz 3311","CAL – Londrina"],
+  ["Entidade","Raiz 3312","CAM – Maringá"],
+  ["Entidade","Raiz 3313","EAM – Maringá"],
+  ["Entidade","Raiz 3314","EAC – Cianorte"],
+  ["Entidade","Raiz 3315","EAA – Apucarana"],
+  ["Entidade","3310000","Departamento Sede"],
+  ["Departamento","Final 001","Sede Escola (contas a receber do aluno, banco da escola)"],
+  ["Departamento","Final 002","Caixa Escola / Caixa Fixo"],
+  ["Departamento","Finais 101 a 104","Ed. Infantil, Fund. I, Fund. II, Ensino Médio"],
+  ["Departamento","Final 705","Formaturas"],
+  ["Linha","5 campos de uma linha","Conta, subconta, fundo, departamento, restrição"],
+  ["Linha","Fundo 10","Fundo Operativo"],
+  ["Linha","Subconta da 2162001","A conta bancária onde o dinheiro entrou (ex.: 3822)"],
+  ["Linha","Subconta da 1132011","O ano letivo (2026, 2027…)"],
+  ["Linha","Subconta da 2130101","O CNPJ do fornecedor"],
+  ["Linha","Subconta da 2135005","A matrícula do funcionário"],
+  ["Lotes","MB","Extrato bancário (Atualização Bancária)"],
+  ["Lotes","ED","Exportação do 7Edu"],
+  ["Lotes","PG","Dracma (contas a pagar)"],
+  ["Lotes","AJ","Ajuste de natureza do fechamento – ignorar sempre"],
+  ["Lotes","RE","Espelho dos recibos do ME – ignorar"],
+  ["CSV","1ª linha do CSV","1622;;;;;;;;"],
+  ["CSV","Sinal no CSV de importação","Débito positivo, crédito negativo, em centavos"],
+  ["CSV","Codificação do CSV","ANSI / cp1252"],
+  ["CSV","Onde salvar o CSV","Pasta Downloads"]
+],
+questoes:[
+  ["O que significa o código 1622?",["Campo 16 (ANP), área 22 (Educação)","Ano 2016, mês 22","Escola 16 do departamento 22","Conta 1622 do plano"],0,"16 = ANP e 22 = Educação, a mesma lógica do Material 0."],
+  ["O departamento 3313102 é:",["CAM – Fundamental I","EAM – Fundamental I","EAC – Sede Escola","EAM – Caixa Escola"],1,"3313 = EAM; final 102 = Fundamental I."],
+  ["Em que departamento fica o saldo da 2162001 da conta Bradesco 3822?",["3311001","No nível de ensino do aluno","3310000 – Departamento Sede","3312002"],2,"Bancos da Sede e a 2162001 dessas contas ficam no 3310000."],
+  ["O recebimento de mensalidade de um aluno do Fund. II do CAL credita a 1132011 em qual departamento?",["3311103","3311001","3310000","3311002"],1,"Contas a receber do aluno ficam na Sede Escola (331X001). O nível de ensino recebe juros, desconto e receita."],
+  ["E os juros desse recebimento (3181010)?",["3311001","3310000","3311103","Sem departamento"],2,"Juros, desconto e receita vão para o nível de ensino do aluno: CAL Fund. II = 3311103."],
+  ["Na 2162001, a subconta representa:",["O CPF de quem depositou","O ano letivo","A conta bancária onde o dinheiro entrou","A escola do aluno"],2,"O depositante fica no histórico; a subconta é o banco."],
+  ["Qual lote você deve sempre ignorar em conferências e alocações?",["MB","ED","AJ","PG"],2,"AJ só reclassifica saldo fora de natureza no fechamento."],
+  ["Um débito de R$ 150,00 no CSV que você vai importar fica:",["-15000","150,00","15000","-150"],2,"Centavos, débito positivo."],
+  ["Qual é a primeira linha do CSV de lote da ANP Educação?",["Conta;Subconta;Fundo;…","1622;;;;;;;;","Lote MI","A primeira linha de débito"],1,"Só a entidade, sem cabeçalho."],
+  ["O CSV foi salvo em UTF-8 e os acentos apareceram quebrados no AASI. O certo era:",["Salvar em ANSI (cp1252)","Tirar todos os acentos à mão","Salvar em PDF","Importar duas vezes"],0,"O AASI lê cp1252."],
+  ["Onde você salva o CSV que gerou?",["Na pasta Lotes\\MI do OneDrive","Em Downloads","Na área de trabalho do servidor","No e-mail"],1,"As pastas de Lotes são o arquivo do que foi lançado; quem move é o contador."],
+  ["O histórico de uma linha que vai ser alocada contra um Pix deve:",["Explicar o motivo do ajuste","Repetir exatamente o histórico do Pix","Ter só o valor","Ser sempre 'Ajuste'"],1,"Histórico igual ao par, letra por letra."],
+  ["Lotes ED são gerados por qual sistema?",["Dracma","APS","7Edu","AANS"],2,"ED = exportação do 7Edu."],
+  ["Qual é o fundo usado em quase todos os lançamentos da 1622?",["01","10 – Fundo Operativo","22","0A"],1,"Fundo 10. 0A é restrição, não fundo."]
+],
+checklist:["Sei a raiz de departamento de cada escola","Leio um departamento de 7 dígitos (escola + setor)","Sei o que a subconta guarda em cada conta principal","Sei para que serve cada tipo de lote e quais ignoro","Monto um CSV de 2 linhas no formato certo","Sei as regras da casa"]
+},
+
+/* ======================================================================
+   MATERIAL 2 — ALOCAÇÃO E CONCILIAÇÃO
+   ====================================================================== */
+{
+n:2, parte:"Saber", titulo:"Alocação e conciliação",
+resumo:"Como os débitos e créditos se casam no AASI, a ordem certa para escolher o par e os erros que já custaram horas de correção.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.1</span><h2>O que é alocar</h2>
+  <p class="why">Metade do trabalho do auxiliar é lançar; a outra metade é amarrar o que foi lançado. É a alocação que diz que um item está resolvido.</p></div>
+  <div class="prose">
+    <p>Várias contas funcionam como <b>"ponte"</b>: um valor entra a crédito por um lote e sai a débito por outro. Exemplo: o Pix do aluno entra na 2162001 pelo <b>MB</b> (crédito) e sai pelo <b>ED</b> do 7Edu (débito).</p>
+    <p><b>Alocar</b> é dizer ao AASI: "este débito baixa este crédito". Os itens alocados formam um <b>conjunto</b>.</p>
+    <p><b>Pendente de um item</b> = valor do item + o que já foi alocado a ele. Pendente <b>zero</b> = item resolvido.</p>
+  </div>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>2162001 / 3822</code>MB – Pix entra</div><div class="tb"><div></div><div>850,00</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>2162001 / 3822</code>ED – recibo do 7Edu</div><div class="tb"><div>850,00</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>Conjunto</code>Alocado</div><div class="tb"><div>850,00</div><div>850,00</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <h3>Contas que vivem de alocação</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Conta</th><th>Entra (um lado)</th><th>Sai (outro lado)</th></tr></thead>
+    <tbody>
+      <tr><td class="code">2162001</td><td>Pix / depósito no extrato (MB, crédito)</td><td>Recibo do 7Edu (ED) ou repasse Cielo (MR) (débito)</td></tr>
+      <tr><td class="code">2139090</td><td>Venda Cielo (MI Provisão Cartões, crédito)</td><td>Recibo pago com cartão no 7Edu (ED, débito)</td></tr>
+      <tr><td class="code">1139008</td><td>Parcela a receber da Cielo (MI, débito)</td><td>Repasse da Cielo (MR Baixa Cartões, crédito)</td></tr>
+      <tr><td class="code">2130101</td><td>Nota provisionada no Dracma (PG, crédito)</td><td>Pagamento no Dracma (PG, débito)</td></tr>
+      <tr><td class="code">1132001 / 1001</td><td>Boleto enviado à cobradora (ED, débito)</td><td>Depósito da cobradora identificado (crédito)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.2</span><h2>As regras do AASI</h2>
+  <p class="why">O sistema tem limites. Conhecê-los evita lançamento inútil.</p></div>
+  <div class="pair">
+    <div class="box"><span class="k">Mesma conta e subconta</span><h3>Não cruza subconta</h3><p>Só aloca itens da <b>mesma conta e da mesma subconta</b>. Pix que caiu na 38040 não aloca com recibo lançado na 3822: primeiro transfere entre subcontas (D/C na própria 2162001).</p></div>
+    <div class="box"><span class="k">Mesmo departamento</span><h3>Não cruza depto</h3><p>Na prática, nenhum conjunto mistura departamentos. Par em depto diferente precisa de um lançamento D/C na própria conta para levar ao depto certo.</p></div>
+    <div class="box"><span class="k">Parcial</span><h3>Pode alocar parte</h3><p>Alocação parcial é permitida. Muda só o "em aberto"; o razão (saldo) não muda.</p></div>
+    <div class="box"><span class="k">Período</span><h3>A data da alocação conta</h3><p>Alocar em novembro um par de setembro <b>não</b> conserta o relatório de 30/09. Para mês fechado, aloque no período do relatório.</p></div>
+    <div class="box"><span class="k">Tela</span><h3>Busca pelo valor original</h3><p>A tela de Alocação localiza o item pelo <b>valor original</b>, não pelo saldo em aberto. Anote sempre os dois.</p></div>
+    <div class="box"><span class="k">Excluir</span><h3>Desfaz o conjunto inteiro</h3><p>Não dá para tirar um par só. Excluir apaga o conjunto todo. Conjunto com muitos pares: <b>não exclua</b>, avise o contador.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.3</span><h2>Como escolher o par certo</h2>
+  <p class="why">O erro mais caro da rotina é casar por valor. Duas famílias pagam R$ 850,00 no mesmo dia; casou trocado, e as duas ficam erradas.</p></div>
+  <div class="flow" style="--cols:4">
+    <div class="st"><span class="n">1</span><b>Comprovante</b><p>DOC/NSU do cartão, nome no comprovante do Pix, anexo do lote. É a prova.</p></div>
+    <div class="st"><span class="n">2</span><b>Mesmo pagador</b><p>O histórico dos dois lados traz o mesmo nome (pai, mãe, empresa).</p></div>
+    <div class="st"><span class="n">3</span><b>Sobrenome / palavra-chave</b><p>Pagador é a mãe, aluno é o filho: o sobrenome liga os dois.</p></div>
+    <div class="st"><span class="n">4</span><b>Valor, por último</b><p>Só sem nada acima, e contra créditos genéricos (depósito sem nome). Nunca em massa.</p></div>
+  </div>
+  <div class="check"><b>Erro já visto na ANP</b>Alocações em lote "por valor" trocaram Pix de mesmo valor entre pagadores diferentes. A correção levou semanas: foi preciso seguir o Pix de cada pagador até o conjunto que o consumiu. <b>Nunca aloque em massa só pelo valor.</b></div>
+  <div class="tip"><b>Técnica para destravar</b>Débito sem par? Siga o Pix do pagador: ache em que conjunto ele foi parar. O débito "intruso" daquele conjunto deixou livre o Pix de outra pessoa. A cadeia pode ter 2 saltos.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.4</span><h2>Sintomas e o que fazer</h2>
+  <p class="why">Como reconhecer cada problema olhando o pendente.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Sintoma</th><th>O que é</th><th>O que fazer</th></tr></thead>
+    <tbody>
+      <tr><td>Crédito pendente na 2162001</td><td>Dinheiro entrou e ninguém identificou</td><td>Procurar o recibo no 7Edu / perguntar à escola. Depois do prazo vira receita (DNI), decisão do contador.</td></tr>
+      <tr><td>Débito pendente na 2162001</td><td>Recibo lançado sem amarrar no dinheiro</td><td>Achar o Pix e alocar. Se o Pix não existe no extrato: <b>fica pendente</b> para a escola.</td></tr>
+      <tr><td>Pendência com sinal invertido</td><td>Item alocado <b>duas vezes</b> (em dois conjuntos)</td><td>Não aparece na tela. Avisar o contador com o item e os conjuntos.</td></tr>
+      <tr><td>Mesmo Pix baixado por ME e por ED</td><td>Duplicidade (recibo manual + recibo do 7Edu)</td><td>Estorna-se a <b>origem manual</b>. Nunca mandar para despesa, nunca "devolver para o caixa".</td></tr>
+      <tr><td>Diferença pequena real de valor</td><td>Troco, centavos</td><td>D <span class="mono">4121899</span> sub 1004 (0E, depto da escola) ou C <span class="mono">3182090</span> sub 1003 (restr. 2). Só com o contador.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>Três frases para não esquecer</b>"Nós só reclassificamos, nunca cancelamos nada de ED." · "Pix que não entrou no banco prova falta de dinheiro, não duplicidade." · "Dinheiro sem depósito fica pendente na 2162001, não vai para o caixa."</div>
+</section>
+`,
+cards:[
+  ["Conceito","Alocar","Dizer ao AASI que um débito baixa um crédito da mesma conta"],
+  ["Conceito","Pendente de um item","Valor + soma do que foi alocado; zero = resolvido"],
+  ["Conceito","Conjunto","O grupo de itens alocados juntos"],
+  ["Regras","Aloca entre subcontas diferentes?","Não. Só mesma conta e mesma subconta"],
+  ["Regras","Aloca entre departamentos diferentes?","Na prática não; leve ao depto certo com D/C na própria conta"],
+  ["Regras","Alocação parcial muda o saldo?","Não. Muda só o em aberto"],
+  ["Regras","Excluir um conjunto","Desfaz o conjunto inteiro, não só um par"],
+  ["Regras","A tela localiza pelo…","Valor original do item"],
+  ["Par","Ordem para escolher o par","Comprovante → mesmo pagador → sobrenome/palavra-chave → valor"],
+  ["Par","Alocar em massa por valor","Proibido: troca pagadores"],
+  ["Sintoma","Pendência de sinal invertido","Alocação em dobro"],
+  ["Sintoma","Duplicidade ME × ED","Estorna a origem manual; nunca vai para despesa"],
+  ["Sintoma","Pix não está no extrato","Falta de dinheiro: fica pendente para a escola"],
+  ["Sintoma","Diferença de caixa real","D 4121899/1004 ou C 3182090/1003, com o contador"]
+],
+questoes:[
+  ["O pendente de um item é:",["Só o valor do item","Valor do item + soma do que já foi alocado","O saldo da conta","O valor do conjunto"],1,"Zero significa resolvido."],
+  ["Um Pix entrou na 2162001 sub 38040 e o recibo do ED foi lançado na sub 3822. Para alocar:",["Aloca direto, o AASI aceita","Primeiro transfere entre subcontas com D/C na 2162001","Lança o Pix como receita","Exclui o recibo"],1,"Alocação não cruza subcontas."],
+  ["Você precisa alocar um par de setembro e já é dezembro. O que importa?",["Nada, alocação não tem data","O período da alocação: para o relatório de set, aloque no período de set","Alocar em dezembro e lançar de novo em setembro","Esperar o fechamento do ano"],1,"Alocação em outro período não conserta o relatório do mês fechado."],
+  ["Qual é a ordem correta para escolher o par?",["Valor → nome → comprovante","Comprovante → mesmo pagador → sobrenome → valor","Data → valor → escola","O primeiro que aparecer na tela"],1,"Valor só por último, e nunca em massa."],
+  ["Um conjunto tem 7 pares e só 1 está errado. Você:",["Exclui o conjunto","Exclui só o par errado","Não exclui; leva ao contador com os dados","Lança o valor como despesa"],2,"Excluir desfaz os 7 pares."],
+  ["Um item aparece com pendência de sinal contrário à natureza. Isso indica:",["Item normal","Alocação em dobro","Lote AJ","Erro de departamento"],1,"Foi alocado em dois conjuntos."],
+  ["O mesmo Pix foi baixado por um recibo manual (ME) e por um recibo do 7Edu (ED). O acerto é:",["Lançar a diferença em Outras Despesas","Estornar o lado ME (origem manual)","Cancelar o recibo do ED","Devolver para o caixa"],1,"Estorna a origem manual; ED nunca se cancela."],
+  ["O recibo diz Pix, mas o Pix não está no extrato. Conclusão:",["É duplicidade","Falta dinheiro: fica pendente para a escola","Lança como receita","Manda para o caixa 1111015"],1,"Falta de Pix prova falta de dinheiro, não duplicidade."],
+  ["Alocação parcial:",["É proibida","Muda o saldo da conta","Muda só o valor em aberto","Exige lote AJ"],2,"O razão não muda."],
+  ["Na tela de Alocação você não acha o item pelo saldo aberto de R$ 120,00. Por quê?",["Ele foi excluído","A tela busca pelo valor original do item","Só aparece no mês seguinte","Está no AJ"],1,"Procure pelo valor original."],
+  ["Duas famílias pagaram R$ 850,00 no mesmo dia, sem comprovante no anexo. O mais seguro é:",["Casar na ordem da tela","Procurar nome/sobrenome nos históricos e, sem prova, perguntar à escola","Alocar as duas de uma vez","Lançar as duas como receita"],1,"Valor igual não prova nada."]
+],
+checklist:["Explico o que é alocar e o que é o pendente","Sei as 6 regras do AASI (subconta, depto, parcial, período, valor original, excluir)","Sigo a ordem comprovante → pagador → sobrenome → valor","Reconheço alocação em dobro e duplicidade","Sei o que fica pendente e o que vai para o contador"]
+},
+
+/* ======================================================================
+   MATERIAL 3 — MB: MOVIMENTO BANCÁRIO
+   ====================================================================== */
+{
+n:3, parte:"Fazer", titulo:"MB – Atualização Bancária",
+resumo:"O lote diário do extrato: contas bancárias, cada tipo de linha do extrato e para onde vai, aplicações automáticas e o lote mensal de rendimentos.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.1</span><h2>A rotina diária</h2>
+  <p class="why">Todo dia útil o extrato do dia anterior vira um lote MB. Sem MB em dia, nada mais se aloca: o Pix do aluno só existe no AASI depois do MB.</p></div>
+  <div class="flow" style="--cols:5">
+    <div class="st"><span class="n">1</span><b>Baixar</b><p>OFX de cada conta, pasta <i>0 - Auxiliares\\MB\\Extratos</i>.</p></div>
+    <div class="st"><span class="n">2</span><b>Classificar</b><p>Cada linha do extrato recebe conta, subconta e depto (tabela 3.3).</p></div>
+    <div class="st"><span class="n">3</span><b>Quebrar Pix</b><p>Crédito agregado de Pix vira uma linha por pagador.</p></div>
+    <div class="st"><span class="n">4</span><b>Importar</b><p>Lote "Atualização Bancária - dd/mm/aaaa".</p></div>
+    <div class="st"><span class="n">5</span><b>Conferir</b><p>Saldo do banco no AASI = saldo do extrato.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.2</span><h2>As contas bancárias</h2>
+  <p class="why">A conta do AASI muda se o banco é da Sede ou da escola. A subconta é sempre o número da conta.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Conta</th><th>Subconta</th><th>Banco</th><th>Depto</th></tr></thead>
+    <tbody>
+      <tr><td class="code">1112001</td><td class="mono">3822</td><td>Bradesco 3509-38229 – Sede (a principal)</td><td class="mono">3310000</td></tr>
+      <tr><td class="code">1112001</td><td class="mono">16063</td><td>Bradesco 3509-16063 – Sede</td><td class="mono">3310000</td></tr>
+      <tr><td class="code">1112001</td><td class="mono">1437348</td><td>Bradesco 3509-1437348 – cobrança (Advex)</td><td class="mono">3310000</td></tr>
+      <tr><td class="code">1112001</td><td class="mono">130053327</td><td>Santander – pagamentos do Dracma</td><td class="mono">3310000</td></tr>
+      <tr><td class="code">1112001</td><td class="mono">3837-184740</td><td>Itaú (lote "Extrato Bancário")</td><td class="mono">3310000</td></tr>
+      <tr><td class="code">1112015</td><td class="mono">53619 · 38040 · 38059 · 37915 · 50725</td><td>Bradesco das escolas: CAL · CAM · EAM · EAC · EAA</td><td class="mono">331X001</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Aplicação automática</b>O saldo parado vai sozinho para a aplicação (Invest Fácil / Contamax). Conta <span class="mono">1113001</span>, subconta = <b>número do banco + dígito</b>: 382291, 160631, 536191, 14373481 · Santander Contamax 1300533271 · fundo 1300533278.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.3</span><h2>Cada linha do extrato, para onde vai</h2>
+  <p class="why">A contrapartida do banco depende do que é a linha. Esta tabela é o coração do MB.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Linha no extrato</th><th>Débito</th><th>Crédito</th><th>Detalhe</th></tr></thead>
+    <tbody>
+      <tr><td>Pix recebido, depósito, TED recebida</td><td>Banco</td><td class="mono">2162001</td><td>Sub = mesma do banco; histórico com o nome do pagador</td></tr>
+      <tr><td>Liquidação de Cobrança (boletos)</td><td>Banco</td><td class="mono">2162001</td><td>3822 = boletos do 7Edu · 1437348 = Advex</td></tr>
+      <tr><td>Venda Cartão de Crédito (repasse Cielo)</td><td>Banco</td><td class="mono">2162001</td><td>Depois sai pelo MR Baixa Cartões (Material 4)</td></tr>
+      <tr><td>Tarifa bancária</td><td class="mono">4121088</td><td>Banco</td><td>Sem subconta, restr. 0E, depto da conta</td></tr>
+      <tr><td>Aplicação automática</td><td class="mono">1113001</td><td>Banco</td><td>Sub = banco + dígito</td></tr>
+      <tr><td>Resgate automático</td><td>Banco</td><td class="mono">1113001</td><td>Mesma subconta da aplicação</td></tr>
+      <tr><td>Transferência entre contas próprias</td><td>Banco que recebe</td><td>Banco que envia</td><td><b>Um lançamento só</b>, na data em que entra</td></tr>
+      <tr><td>Fatura do cartão corporativo</td><td class="mono">2139009</td><td>Banco</td><td>Sub = final do cartão</td></tr>
+      <tr><td>Pagamento a fornecedor / conta de consumo</td><td colspan="2"><b>Não entra no MB</b></td><td>Vai no PG do Dracma (Material 6)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Pix agregado</h3>
+  <div class="prose"><p>Às vezes o banco junta vários Pix numa linha só ("CRED PIX QR CODE", "TRANSFERENCIAS PIX DIVS"). No AASI ela é <b>quebrada uma linha por pagador</b>, com o histórico <span class="mono">Transferência Pix: Nome - dd/mm/aaaa</span>, usando o relatório de Pix recebidos. Sem isso, ninguém consegue alocar.</p></div>
+  <div class="check"><b>Por que a 2162001</b>Todo dinheiro que entra fica na 2162001 (Depósitos Não Identificados) até o lote que diz <b>de quem</b> é (ED do 7Edu, MR, acerto da cobradora). O MB não tenta adivinhar o aluno.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.4</span><h2>Lote mensal: Aplicações Financeiras</h2>
+  <p class="why">Uma vez por mês, o rendimento das aplicações entra como receita, dividido entre as escolas.</p></div>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>1113001</code>Aplicação (sub do banco)</div><div class="tb"><div>rendimento</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>3181001</code>Rendimentos s/ Aplicações</div><div class="tb"><div></div><div>rateado</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>Restrição 2</code>Receita não dízimo</div><div class="tb"><div></div><div>por escola</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <div class="prose"><p>Lote <b>MB "Aplicações Financeiras - mm/aaaa"</b>. A receita 3181001 é rateada por escola (Sede Escola de cada uma), restrição <b>2</b>. O Itaú vem no lote "Extrato Bancário", com rendimento e tarifa de manutenção.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.5</span><h2>Conferência antes de atualizar</h2></div>
+  <ul class="clean">
+    <li>O saldo final de cada banco no AASI bate com o extrato do dia.</li>
+    <li>Toda entrada está na 2162001 com a <b>subconta do mesmo banco</b>.</li>
+    <li>Nenhum Pix agregado ficou sem quebrar.</li>
+    <li>Nenhum pagamento de fornecedor entrou no MB (seria lançado duas vezes com o PG).</li>
+    <li>Tarifas sem subconta, restrição 0E.</li>
+    <li>Lote atualizado no mesmo dia (meta de 48 h).</li>
+  </ul>
+</section>
+`,
+cards:[
+  ["Bancos","1112001 / 3822","Bradesco 3509-38229, a conta principal da Sede"],
+  ["Bancos","1112001 / 130053327","Santander, de onde saem os pagamentos do Dracma"],
+  ["Bancos","1112001 / 1437348","Bradesco da cobrança Advex"],
+  ["Bancos","1112015","Bancos das escolas (sub 53619 CAL, 38040 CAM, 38059 EAM, 37915 EAC, 50725 EAA)"],
+  ["Bancos","1113001","Aplicação automática; sub = banco + dígito (ex.: 382291)"],
+  ["Linhas","Pix recebido","D banco / C 2162001 mesma subconta"],
+  ["Linhas","Tarifa","D 4121088 sem sub, 0E / C banco"],
+  ["Linhas","Transferência entre contas próprias","Um lançamento: D quem recebe / C quem envia"],
+  ["Linhas","Pagamento a fornecedor","Não entra no MB; vai no PG do Dracma"],
+  ["Linhas","Fatura do cartão corporativo","D 2139009 sub final do cartão / C banco"],
+  ["Linhas","Pix agregado","Quebrar uma linha por pagador: 'Transferência Pix: Nome - data'"],
+  ["Mensal","Rendimento das aplicações","D 1113001 / C 3181001 restr. 2 rateado por escola"]
+],
+questoes:[
+  ["Um Pix de R$ 400,00 caiu no Bradesco 3822. O lançamento é:",["D 1112001/3822 · C 1132011","D 1112001/3822 · C 2162001/3822","D 2162001 · C 1112001","D 1112001/3822 · C 3182013"],1,"Toda entrada vai para a 2162001 com a subconta do banco."],
+  ["A tarifa de Pix enviado vai para:",["4121089 com subconta","4121088 sem subconta, restrição 0E","2162001","4126010"],1,"4121089 é comissão de cartão; 4121088 é tarifa bancária."],
+  ["O extrato do Santander mostra o pagamento de uma nota de fornecedor. No MB você:",["Lança D 2130101 / C banco","Não lança: o pagamento entra pelo PG do Dracma","Lança como tarifa","Lança D 2162001"],1,"Se entrar nos dois, fica em dobro."],
+  ["Transferência de R$ 5.000 da 3822 para a 38040 (CAM). Quantos lançamentos?",["Dois: um em cada banco","Um só: D 1112015/38040 · C 1112001/3822","Nenhum","Dois na 2162001"],1,"Um lançamento, na conta que recebe."],
+  ["A linha 'CRED PIX QR CODE' de R$ 2.310,00 junta 6 pagadores. O certo é:",["Lançar uma linha só na 2162001","Quebrar em 6 linhas, uma por pagador, pelo relatório de Pix","Lançar como receita","Deixar para o mês seguinte"],1,"Sem quebrar, ninguém aloca."],
+  ["A aplicação automática do Bradesco 3822 vai para qual subconta da 1113001?",["3822","382291","1","130053327"],1,"Banco + dígito 1."],
+  ["O rendimento mensal das aplicações é receita com qual restrição?",["0A","0E","1","2"],3,"Receita que não é dízimo = 2."],
+  ["Por que o Pix do aluno vai para a 2162001 e não direto para o contas a receber?",["Porque o MB não sabe de quem é; quem identifica é o ED do 7Edu","Porque é dízimo","Porque a 1132011 não aceita Pix","Porque é regra do Santander"],0,"A 2162001 segura o dinheiro até ser identificado."],
+  ["Liquidação de Cobrança na subconta 1437348 é de qual origem?",["Boletos do 7Edu","Cobradora Advex (acordos)","Cielo","Folha"],1,"Na 3822 são boletos comuns do 7Edu."],
+  ["Antes de atualizar o MB, a conferência principal é:",["Saldo do banco no AASI = saldo do extrato","Soma dos Pix = zero","Número de linhas par","Data de hoje"],0,"Saldo final igual ao extrato."]
+],
+checklist:["Sei a conta e a subconta de cada banco","Classifico Pix, liquidação, tarifa, aplicação, resgate e transferência","Sei que pagamento de fornecedor não entra no MB","Quebro o Pix agregado por pagador","Faço o lote mensal de rendimentos","Confiro o saldo com o extrato antes de atualizar"]
+},
+
+/* ======================================================================
+   MATERIAL 4 — CARTÕES CIELO
+   ====================================================================== */
+{
+n:4, parte:"Fazer", titulo:"Cartões Cielo – provisão e baixa",
+resumo:"O ciclo completo do cartão: venda no 7Edu, MI de Provisão Cartões, repasse no MB, MR de Baixa Cartões, cancelamentos e conferência com a carta da Cielo.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.1</span><h2>O ciclo do cartão</h2>
+  <p class="why">No Material 0 você viu bruto, taxa e líquido. Aqui está como isso roda todo dia na ANP, em quatro lotes diferentes.</p></div>
+  <div class="flow" style="--cols:4">
+    <div class="st"><span class="n">1 · ED</span><b>Recibo no 7Edu</b><p>O aluno paga no cartão. O ED debita a <span class="mono">2139090</span> e baixa a mensalidade.</p></div>
+    <div class="st"><span class="n">2 · MI</span><b>Provisão Cartões</b><p>Pelo relatório da Cielo: C 2139090 bruto · D 4121089 taxa · D 1139008 líquido por parcela.</p></div>
+    <div class="st"><span class="n">3 · MB</span><b>Repasse no banco</b><p>A Cielo deposita: "Venda Cartão de Crédito" → C 2162001/3822.</p></div>
+    <div class="st"><span class="n">4 · MR</span><b>Baixa Cartões</b><p>D 2162001/3822 · C 1139008/11 parcela por parcela.</p></div>
+  </div>
+  <div class="tip"><b>Três alocações fecham o ciclo</b><span class="mono">2139090</span>: venda (MI) × recibo (ED). <span class="mono">1139008</span>: parcela (MI) × repasse (MR). <span class="mono">2162001</span>: depósito (MB) × baixa (MR).</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.2</span><h2>MI – Provisão Cartões</h2>
+  <p class="why">Um lote por dia de venda, montado a partir das vendas da Cielo.</p></div>
+  <h3>Venda de R$ 1.000,00 em 4x, taxa 3%</h3>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>1139008 / 11</code>Cartões a Receber – Cielo</div><div class="tb"><div>242,50 ×4</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>4121089</code>Comissão Operadoras</div><div class="tb"><div>30,00</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>2139090 / 253</code>Prestação de Contas – Cielo</div><div class="tb"><div></div><div>1.000,00</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <div class="prose"><p>A 1139008 recebe <b>uma linha por parcela</b>, cada uma com a <b>data de vencimento</b> (dia em que a Cielo vai pagar). É isso que permite baixar parcela por parcela depois.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Subconta da 2139090</th><th>De onde veio a venda</th><th>Depto</th></tr></thead>
+    <tbody>
+      <tr><td class="code">253</td><td>Máquina Cielo da escola</td><td>Depto da escola (331X001)</td></tr>
+      <tr><td class="code">254</td><td>EasySchool (formaturas, eventos)</td><td class="mono">3310000</td></tr>
+      <tr><td class="code">255</td><td>e-Class / pagamento online</td><td>Sempre <span class="mono">3310000</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Histórico padrão do MI</b><span class="mono">Cielo Doc. 315019 4X - 08/10/2026 - Aut. PEYUOB - CAM</span>. O recibo do 7Edu traz <span class="mono">Doc.315019, Cartao de Credito - 08/10/2026 - Visa</span>. O <b>Doc</b> é o que liga os dois.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.3</span><h2>MR – Baixa Cartões</h2>
+  <p class="why">Quando a Cielo paga, a parcela sai do "a receber".</p></div>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>2162001 / 3822</code>Depósito do MB</div><div class="tb"><div>repasse</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>1139008 / 11</code>Parcelas que venceram</div><div class="tb"><div></div><div>parcela</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>4121089</code>Aluguel da máquina</div><div class="tb"><div>45,00</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <div class="prose">
+    <p>O repasse do dia é a soma das parcelas que venceram, menos o que a Cielo descontou. A baixa traz o histórico <span class="mono">Ordem Crédito - Doc 097013 - 16/09/2026</span>.</p>
+    <p><b>Aluguel da máquina</b> (R$ 45/mês por máquina) vai na <span class="mono">4121089</span>, no depto da escola, no MR do dia em que a Cielo desconta. Nunca na 1139008.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.4</span><h2>Cancelamento e chargeback</h2>
+  <p class="why">A ANP segue o mesmo padrão da FAP, com uma subconta própria para cancelamentos.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Momento</th><th>Lançamento</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cancelou a venda</b> (MI)</td><td>D <span class="mono">2139090</span> (estorna o bruto) · C <span class="mono">4121089</span> (comissão devolvida) · C <span class="mono">1139008 / 8972</span> "Cancelamento Cartões – Cielo", <b>uma linha por vencimento</b>.</td></tr>
+      <tr><td>Parcelas originais</td><td>Ficam <b>abertas</b> na sub 11. Não baixe parcelas futuras.</td></tr>
+      <tr><td><b>Repasse</b> (MR)</td><td>A parcela da sub 11 é baixada contra o cancelamento da sub 8972 do <b>mesmo vencimento</b>.</td></tr>
+      <tr><td><b>Contestação / chargeback</b></td><td>Mesmo caminho, com o débito na conta onde o 7Edu deixou o crédito do cliente (ex.: <span class="mono">2161018</span> sub 1001). Monte com o contador.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.5</span><h2>Conferência com a Cielo</h2></div>
+  <div class="prose">
+    <p><b>Carta / recebíveis da Cielo</b> = saldo da sub 11 − saldo da sub 8972 − tarifas ainda não descontadas. Concilie pela <b>1139008 inteira</b>, não só pela sub 11.</p>
+    <p>A máquina traz o <b>CNPJ da escola</b>: dá para descobrir venda feita na máquina de outra escola.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Erros já encontrados na 2139090</th><th>Como achar</th></tr></thead>
+    <tbody>
+      <tr><td>Doc digitado errado no 7Edu</td><td>Valor e data batem, Doc difere em 1 dígito</td></tr>
+      <tr><td>Venda na máquina de outra escola</td><td>CNPJ da máquina ≠ escola do recibo</td></tr>
+      <tr><td>Recibo marcado como cartão, mas foi Pix</td><td>Comprovante no anexo é de Pix; o Pix está na 2162001</td></tr>
+      <tr><td>Comprovante menor que o recibo</td><td>Some os comprovantes do anexo × recibos</td></tr>
+      <tr><td>ED no departamento errado</td><td>Par certo, depto diferente (alocação não cruza depto)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+`,
+cards:[
+  ["Contas","1139008 / 11","Cartões a receber – Cielo (líquido por parcela)"],
+  ["Contas","1139008 / 8972","Cancelamento Cartões – Cielo"],
+  ["Contas","2139090 / 253","Vendas nas máquinas Cielo das escolas"],
+  ["Contas","2139090 / 254","Vendas EasySchool"],
+  ["Contas","2139090 / 255","e-Class / online – sempre 3310000"],
+  ["Contas","4121089","Comissão Cielo e aluguel da máquina"],
+  ["Lotes","MI Provisão Cartões","C 2139090 bruto · D 4121089 taxa · D 1139008 parcelas"],
+  ["Lotes","MR Baixa Cartões","D 2162001/3822 · C 1139008/11 parcelas vencidas"],
+  ["Lotes","Repasse Cielo no extrato","'Venda Cartão de Crédito' → C 2162001/3822 no MB"],
+  ["Ligação","O que liga o MI ao recibo do 7Edu","O número do Doc"],
+  ["Cancelamento","Onde vai o crédito do cancelamento","1139008/8972, uma linha por vencimento"],
+  ["Conferência","Carta Cielo","Sub 11 − sub 8972 − tarifas pendentes"],
+  ["Conferência","Aluguel da máquina","R$ 45/mês, 4121089, no MR do dia do desconto"]
+],
+questoes:[
+  ["No MI Provisão Cartões, a 2139090 recebe:",["O líquido, a débito","O bruto, a crédito","A taxa, a débito","Nada"],1,"Bruto a crédito; taxa e líquido a débito."],
+  ["Uma venda em 3x gera quantas linhas na 1139008?",["Uma","Três, uma por parcela com vencimento","Nenhuma","Duas"],1,"Uma por parcela, cada uma com a data em que a Cielo paga."],
+  ["Venda online pelo e-Class vai para qual subconta e depto da 2139090?",["253 / depto da escola","254 / 3310000","255 / 3310000","11 / 3310000"],2,"255 = e-Class, sempre 3310000."],
+  ["O MR Baixa Cartões debita:",["1139008/11","2162001/3822 (o depósito do MB)","2139090","4121088"],1,"Debita a 2162001 e credita as parcelas da 1139008."],
+  ["O aluguel da máquina (R$ 45) é lançado:",["Na 1139008","Na 4121089, no MR do dia em que a Cielo desconta","Na 4121088","No MB como tarifa"],1,"Nunca na 1139008."],
+  ["O que liga a venda do MI ao recibo do 7Edu na 2139090?",["O nome do aluno","O valor","O número do Doc","A bandeira"],2,"Doc do comprovante."],
+  ["Uma venda em 4x foi cancelada. As parcelas originais na sub 11:",["São baixadas na hora","Ficam abertas; o cancelamento entra na sub 8972 por vencimento","São excluídas","Vão para a 2139090"],1,"No repasse, sub 11 baixa contra a 8972 do mesmo vencimento."],
+  ["A carta da Cielo deve bater com:",["Só a sub 11","Sub 11 − sub 8972 − tarifas pendentes","A 2139090","O saldo do banco"],1,"Concilie pela 1139008 inteira."],
+  ["O recibo do 7Edu diz cartão, mas o anexo mostra um Pix que está na 2162001. É:",["Venda Cielo normal","Recibo marcado errado: era Pix","Chargeback","Aluguel"],1,"Erro comum; a conta do recibo precisa ser corrigida."],
+  ["Na 2139090 o par está certo, mas o ED foi lançado em outro departamento. A alocação:",["Funciona","Não funciona: não cruza departamento","Funciona só parcial","Exige AJ"],1,"Precisa levar ao depto certo primeiro."]
+],
+checklist:["Desenho o ciclo ED → MI → MB → MR","Monto o MI de uma venda parcelada","Sei as subcontas 11, 8972, 253, 254, 255","Monto o MR com aluguel","Sei o padrão do cancelamento","Concilio com a carta da Cielo"]
+},
+
+/* ======================================================================
+   MATERIAL 5 — 7EDU: LOTES ED E CAIXA DAS ESCOLAS
+   ====================================================================== */
+{
+n:5, parte:"Fazer", titulo:"7Edu – lotes ED e caixa das escolas",
+resumo:"Como os recebimentos dos alunos chegam ao AASI, como conferir o caixa do tesoureiro contra os comprovantes e o que nunca se mexe num ED.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.1</span><h2>Do caixa da escola ao AASI</h2>
+  <p class="why">O 7Edu é o sistema escolar. Tudo o que o aluno paga passa por ele e chega ao AASI como lote ED.</p></div>
+  <div class="flow" style="--cols:4">
+    <div class="st"><span class="n">1</span><b>Caixa</b><p>O tesoureiro recebe e emite o recibo (Rec.N).</p></div>
+    <div class="st"><span class="n">2</span><b>Fechamento</b><p>Fecha o caixa e manda o PDF <i>FC - ESCOLA - data</i> com os comprovantes.</p></div>
+    <div class="st"><span class="n">3</span><b>Conferência</b><p>Você confere o lote contábil do 7Edu contra o PDF.</p></div>
+    <div class="st"><span class="n">4</span><b>Exportação</b><p>O lote vai para o AASI como ED.</p></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Tipo de ED</th><th>O que traz</th></tr></thead>
+    <tbody>
+      <tr><td><b>7Edu - Recebimento - Pix</b></td><td>Recebimentos do caixa: Pix, dinheiro, cartão na máquina</td></tr>
+      <tr><td><b>7Edu - Recebimento - Pagamento Online</b></td><td>Pagamentos pelo e-Class (cartão online)</td></tr>
+      <tr><td><b>7Edu - Recebimento - Cobradora Externa</b></td><td>Boletos enviados para a cobradora (Contato)</td></tr>
+      <tr><td>Recebimento Antecipado · Incobrável · Provisão</td><td>Menos frequentes; confira com o contador</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.2</span><h2>O lançamento de um recebimento</h2>
+  <p class="why">Mensalidade de R$ 800,00 de um aluno do CAM, Fund. I, paga por Pix com R$ 12,00 de juros.</p></div>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>2162001 / 3822</code>depto 3310000</div><div class="tb"><div>812,00</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>1132011 / 2026</code>depto 3312001</div><div class="tb"><div></div><div>800,00</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>3181010</code>Juros – depto 3312102</div><div class="tb"><div></div><div>12,00</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Conta</th><th>Uso no ED</th></tr></thead>
+    <tbody>
+      <tr><td class="code">1132011</td><td>Mensalidades (subconta = ano), na Sede Escola</td></tr>
+      <tr><td class="code">1132099</td><td>Outros serviços educacionais (taxas, matrícula do ano seguinte)</td></tr>
+      <tr><td class="code">3181010</td><td>Juros recebidos (restr. 2), no nível do aluno</td></tr>
+      <tr><td class="code">4126005</td><td>Desconto concedido (0E), no nível do aluno</td></tr>
+      <tr><td class="code">1161020</td><td>Despesas a apropriar (ex.: desconto de taxa de eventos do ano seguinte, sub 901 / 2027)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.3</span><h2>Forma de pagamento → conta</h2>
+  <p class="why">A conta de débito do recibo depende de <b>como</b> o dinheiro entrou. É aqui que mais se erra.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Forma</th><th>Conta</th><th>Subconta</th><th>Depto</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pix na conta da Sede</b> (Bradesco 3509-38229)</td><td class="code">2162001</td><td class="mono">3822</td><td class="mono">3310000</td></tr>
+      <tr><td>Pix na conta da escola</td><td class="code">2162001</td><td>Banco da escola (ex.: 38059)</td><td>Da conta</td></tr>
+      <tr><td><b>Cartão na máquina Cielo</b></td><td class="code">2139090</td><td class="mono">253</td><td>Escola</td></tr>
+      <tr><td>Cartão online (e-Class)</td><td class="code">2139090</td><td class="mono">255</td><td class="mono">3310000</td></tr>
+      <tr><td><b>Dinheiro</b></td><td class="code">1111015</td><td><span class="mono">331X001</span></td><td>Escola</td></tr>
+      <tr><td>Boleto na cobradora</td><td class="code">1132001</td><td class="mono">1001</td><td>Escola</td></tr>
+      <tr><td>Advex (acordo)</td><td class="code">2162001</td><td class="mono">1437348</td><td class="mono">3310000</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>"Nada vai pro caixa"</b>O rótulo "Dinheiro" do 7Edu é pouco confiável. Antes de aceitar um recibo em dinheiro, confira o comprovante no PDF: muitas vezes era Pix ou cartão.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.4</span><h2>Conferir o lote contra o PDF do caixa</h2>
+  <p class="why">O PDF <i>FC - ESCOLA - dd-mm-aaaa</i> tem três partes. A terceira é a que decide a conta.</p></div>
+  <div class="pair">
+    <div class="box"><span class="k">Parte 1</span><h3>Fechamento de Caixa</h3><p>Total, dinheiro e remessa.</p></div>
+    <div class="box"><span class="k">Parte 2</span><h3>Movimentação de Caixa</h3><p>Data, nº do recibo, responsável e valor.</p></div>
+    <div class="box"><span class="k">Parte 3</span><h3>Comprovantes</h3><p>Um por recibo: comprovante do Pix (nome e valor) ou da Cielo (Doc, bandeira, parcelas). <b>É a prova.</b></p></div>
+    <div class="box"><span class="k">Extensão</span><h3>Conferir com anexo</h3><p>Na tela do lote do 7Edu, o botão "📎 Conferir com anexo" lê o PDF e aponta divergências. "📄 Subir CSV corrigido" grava as correções.</p></div>
+  </div>
+  <div class="tip"><b>Ao trocar a conta, troque o histórico</b>Pix: <span class="mono">Pix - Nome - dd/mm/aaaa</span>. Cartão: <span class="mono">Doc.N, Cartao de Credito - data - Bandeira</span>. Assim casa na alocação com o MB e com o MI da Cielo.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.5</span><h2>O que nunca se mexe</h2></div>
+  <div class="pair">
+    <div class="box"><span class="k">Regra 1</span><h3>ED não se cancela</h3><p>"Nós só reclassificamos, nunca cancelamos nada de ED." Corrige-se a conta de débito; o recibo fica.</p></div>
+    <div class="box"><span class="k">Regra 2</span><h3>Não mexer na 1132011</h3><p>Ela tem de fechar com o 7Edu. Juros, descontos e contas a receber só mudam com duplicidade provada por anexo.</p></div>
+    <div class="box"><span class="k">Regra 3</span><h3>Recibo cancelado chega incompleto</h3><p>Quando a escola cancela no 7Edu, o AASI recebe só juros/centavos. O principal fica: leve ao contador (chamado IATec).</p></div>
+    <div class="box"><span class="k">Regra 4</span><h3>Subconta de ano antigo</h3><p>1132011/1132099 com ano &lt; 2021 corrige por MI; 2021 em diante é chamado IATec para estorno no 7Edu.</p></div>
+  </div>
+  <h3>Cobradora externa (Contato)</h3>
+  <div class="prose"><p>O ED "Cobradora Externa" debita <span class="mono">1132001 / 1001</span> no depto da escola e baixa o aluno. Depois a Contato deposita (MB, C 2162001) uma linha por dia e manda o fechamento por e-mail. O acerto é D <span class="mono">2162001</span> × C <span class="mono">1132001/1001</span>, casando <b>pelo valor do boleto</b> (o nome no fechamento é de quem pagou, não do aluno), sem reusar boleto.</p></div>
+</section>
+`,
+cards:[
+  ["Fluxo","Lote ED","Exportação do lote contábil do 7Edu para o AASI"],
+  ["Fluxo","FC - ESCOLA - data.pdf","Fechamento do tesoureiro: resumo, movimentação e comprovantes"],
+  ["Fluxo","Parte do PDF que decide a conta","Os comprovantes (parte 3)"],
+  ["Contas","1132011","Mensalidades a receber, sub = ano, depto Sede Escola"],
+  ["Contas","3181010","Juros recebidos, restr. 2, depto do nível"],
+  ["Contas","4126005","Desconto concedido, 0E, depto do nível"],
+  ["Forma","Pix na Sede","2162001 / 3822 / 3310000"],
+  ["Forma","Cartão na máquina","2139090 / 253 / depto da escola"],
+  ["Forma","Dinheiro","1111015 / 331X001 / depto da escola"],
+  ["Forma","Boleto na cobradora","1132001 / 1001"],
+  ["Regras","Cancelar ED?","Nunca. Só reclassifica a conta de débito"],
+  ["Regras","Recibo cancelado no 7Edu","Chega incompleto no AASI → contador / IATec"],
+  ["Regras","Cobradora: chave do casamento","Valor do boleto, não o nome"]
+],
+questoes:[
+  ["Mensalidade paga por Pix na conta da Sede. O ED debita:",["1111015","2162001 / 3822 / 3310000","1132011","2139090 / 253"],1,"Pix na Sede = 2162001/3822 no 3310000."],
+  ["A 1132011 de um aluno da EAC é creditada em qual departamento?",["3310000","3314001","3314102","3314002"],1,"Contas a receber ficam na Sede Escola."],
+  ["Juros de um aluno da EAA, Fund. I, vão para:",["3315001","3315102","3310000","3315002"],1,"Nível do aluno."],
+  ["Recibo marcado 'Dinheiro', mas o comprovante no PDF é um Pix. O certo é:",["Deixar no 1111015","Trocar para 2162001 com histórico 'Pix - Nome - data'","Cancelar o recibo","Lançar como receita"],1,"Troca conta e histórico para casar com o MB."],
+  ["Qual parte do PDF do fechamento define a conta?",["O resumo","A movimentação","Os comprovantes","A capa"],2,"O comprovante é a prova."],
+  ["Um ED tem um recibo errado. Você:",["Cancela o ED","Reclassifica a conta de débito, sem cancelar o recibo","Exclui o lote","Lança AJ"],1,"Nunca se cancela ED."],
+  ["A escola cancelou um recibo no 7Edu e no AASI só chegaram os juros. Você:",["Estorna o principal por conta própria","Leva ao contador (caso para IATec)","Ignora","Lança na 4121899"],1,"Cancelamento chega incompleto; não se força ajuste."],
+  ["Cartão pago na máquina Cielo da escola vai para:",["2139090 / 255","2139090 / 253 no depto da escola","1139008 / 11","2162001"],1,"253 = máquinas das escolas."],
+  ["Depósitos da cobradora Contato casam com a 1132001/1001 por:",["Nome do responsável","Valor do boleto, sem reusar boleto","Data do e-mail","CPF"],1,"O nome do fechamento é de quem pagou, não do aluno."],
+  ["Subconta 2019 da 1132099 precisa de correção. Como?",["Chamado IATec","MI (ano anterior a 2021)","AJ","Excluir"],1,"< 2021 por MI; 2021+ pelo IATec."]
+],
+checklist:["Explico o caminho caixa → fechamento → conferência → ED","Monto um recebimento com juros e desconto nos deptos certos","Sei a conta de cada forma de pagamento","Confiro o lote contra os comprovantes do PDF","Sei as 4 regras do que nunca se mexe","Sei como a cobradora externa é acertada"]
+},
+
+/* ======================================================================
+   MATERIAL 6 — DRACMA: LOTES PG
+   ====================================================================== */
+{
+n:6, parte:"Fazer", titulo:"Dracma – lotes PG",
+resumo:"Análise contábil das notas, as contas de provisionamento, retenções, serviços PJ, pagamento e estorno, e as correções mais comuns.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.1</span><h2>Onde você entra no Dracma</h2>
+  <p class="why">No Material 0 você viu o fluxo R-A-F-C-P. O auxiliar atua no <b>C</b> (Análise Contábil) e na geração dos lotes.</p></div>
+  <div class="flow" style="--cols:4">
+    <div class="st"><span class="n">1</span><b>Análise Contábil</b><p>Aba Contábil: Gerar Contabilização, conferir contas, Marcar como Pronto.</p></div>
+    <div class="st"><span class="n">2</span><b>Lançamentos Contábeis</b><p>Status Novo → Verificado → Em Lote → Contabilizado.</p></div>
+    <div class="st"><span class="n">3</span><b>Novo Lote</b><p>Seleciona os verificados e gera o lote do mês contábil.</p></div>
+    <div class="st"><span class="n">4</span><b>Exportar</b><p>Vai direto ao AASI e volta o número PG.</p></div>
+  </div>
+  <div class="tip"><b>Nem todo documento passa por você</b>As etapas dependem do tipo. Boleto, fatura, DD, PROASA e outros <b>não têm</b> Análise Contábil: pagam sem passar pelo analista. NF-e e NFS-e passam por Revisão Fiscal e Análise Contábil.</div>
+  <div class="check"><b>Bloqueado</b>Documento sem Análise Contábil concluída, estornado ou excluído aparece como "Bloqueado" e não entra em lote.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.2</span><h2>O provisionamento</h2>
+  <p class="why">Lote "Dracma - Provisionamento": registra a despesa e a dívida antes de pagar.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Lado</th><th>Conta</th><th>Restr.</th><th>Depto</th></tr></thead>
+    <tbody>
+      <tr><td class="nat-d">Débito</td><td>Despesa (grupo 4) ou ativo (imobilizado, adiantamento)</td><td>0E / 0A</td><td>Do setor que gastou</td></tr>
+      <tr><td class="nat-c">Crédito</td><td>Passivo (quem vai receber o dinheiro)</td><td>0A</td><td class="mono">3310000</td></tr>
+    </tbody>
+  </table></div>
+  <h3>O passivo depende do beneficiário</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Conta</th><th>Quando</th><th>Subconta</th></tr></thead>
+    <tbody>
+      <tr><td class="code">2130101</td><td>Fornecedor a pagar</td><td>CNPJ</td></tr>
+      <tr><td class="code">2135005</td><td>Reembolso a funcionário (pagou do bolso)</td><td>Matrícula</td></tr>
+      <tr><td class="code">2139009</td><td>Pago no cartão corporativo</td><td>Final do cartão</td></tr>
+      <tr><td class="code">1161090</td><td>Nota de fornecedor que já recebeu adiantamento (C, baixa o adiantamento)</td><td>CNPJ</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>Beneficiário, não emitente</b>A subconta do passivo é de <b>quem recebe o dinheiro</b>. Restaurante pago pelo professor: C 2135005 com a matrícula do professor, não o CNPJ do restaurante.</div>
+  <h3>Retenções (crédito, sem subconta)</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Conta</th><th>Imposto retido</th></tr></thead>
+    <tbody>
+      <tr><td class="code">2130325</td><td>ISS</td></tr>
+      <tr><td class="code">2130521</td><td>INSS</td></tr>
+      <tr><td class="code">2130307</td><td>CSRF (PIS/COFINS/CSLL)</td></tr>
+      <tr><td class="code">2130341</td><td>IRRF</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.3</span><h2>Serviços PJ e imobilizado</h2></div>
+  <div class="prose">
+    <p><b>Nota de serviço PJ</b> vai na conta <span class="mono">41225xx</span> do item da LC 116 (aba Fiscal): grupo 1 → 4122501, grupo 4 → 4122504, grupo 7 → 4122507… A <b>subconta é o item</b> (ex.: 1.05 → 0105).</p>
+    <p>Quando o serviço <b>não é despesa do período</b>, uma <b>redutora</b> anula a 41225xx no mesmo lote e o débito vai para a conta certa:</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Redutora</th><th>Leva para</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td class="code">4122591</td><td><span class="mono">1231005</span> Edifícios em Formação (sub = projeto da obra)</td><td>Serviço de obra</td></tr>
+      <tr><td class="code">4122593</td><td><span class="mono">2130532/533</span> plano odonto/saúde · <span class="mono">1161038</span> mobilidade · <span class="mono">2130101</span> sub verba</td><td>Unimed, Dental Uni, Swile, medicina do trabalho</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Imobilizado</b>Bem durável: D <span class="mono">1231099</span> Aquisição de Bens a Classificar. Bem de pequeno valor: despesa <span class="mono">4121585</span> sub 1002. Lembra os critérios do Material 0.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.4</span><h2>Pagamento e estorno</h2></div>
+  <div class="pair">
+    <div class="box"><span class="k">Dracma - Pagamento - dd/mm</span><h3>Pagamento</h3><p>D 2130101 / 2135005 · C banco (quase sempre Santander 130053327). Juros por atraso: D <span class="mono">4126010</span>. Histórico <span class="mono">Pgto. NFe 123 Fornecedor Vcto. dd/mm/aaaa</span>.</p></div>
+    <div class="box"><span class="k">Dracma - Estorno</span><h3>Estorno</h3><p>O lançamento invertido, com "Localização: PG-xx". Usado para corrigir um provisionamento: estorna e provisiona de novo certo.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.5</span><h2>As correções mais comuns</h2>
+  <p class="why">Levantadas de 350 estornos reais. Se você acertar estas na análise, o estorno nem precisa existir.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Situação</th><th>Errado</th><th>Certo</th></tr></thead>
+    <tbody>
+      <tr><td>Fornecedor já recebeu adiantamento</td><td>C 2130101</td><td>C <span class="mono">1161090</span> sub CNPJ</td></tr>
+      <tr><td>RV – Reembolso de Viagem</td><td>D 2130605</td><td>D <span class="mono">2130610</span></td></tr>
+      <tr><td>REC / DD – devolução de matrícula ao responsável</td><td>D 1132002</td><td>D <span class="mono">2161018</span> sub 1001</td></tr>
+      <tr><td>Pago com atraso</td><td>—</td><td>Entra D <span class="mono">4126010</span> juros</td></tr>
+      <tr><td>Pago pela pessoa, não pelo cartão</td><td>C 2139009</td><td>C <span class="mono">2135005</span> sub matrícula</td></tr>
+      <tr><td>Bem de pequeno valor</td><td>D 1231099</td><td>D <span class="mono">4121585</span> sub 1002</td></tr>
+      <tr><td>Parte de uso pessoal reembolsada</td><td>—</td><td>Entra C <span class="mono">4129510</span> sub 1001</td></tr>
+      <tr><td>Vale-alimentação (VR)</td><td>D 4121006</td><td>D <span class="mono">1161035</span></td></tr>
+      <tr><td>Vale-transporte</td><td>D 2130610</td><td>D <span class="mono">1161039</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+`,
+cards:[
+  ["Fluxo","Status dos lançamentos","Novo → Verificado → Em Lote → Contabilizado"],
+  ["Fluxo","Bloqueado","Sem Análise Contábil, estornado ou excluído"],
+  ["Passivo","2130101","Fornecedor a pagar, sub CNPJ"],
+  ["Passivo","2135005","Reembolso a funcionário, sub matrícula"],
+  ["Passivo","2139009","Cartão corporativo, sub final do cartão"],
+  ["Passivo","1161090","Adiantamento a fornecedor, sub CNPJ"],
+  ["Passivo","Sujeito da subconta","O beneficiário do pagamento, não o emitente"],
+  ["Retenção","2130325","ISS retido"],
+  ["Retenção","2130521","INSS retido"],
+  ["Retenção","2130341","IRRF retido"],
+  ["Serviço","41225xx","Serviço PJ pelo item da LC 116; sub = item (0105)"],
+  ["Serviço","4122591","Redutora que leva o serviço de obra para 1231005"],
+  ["Serviço","4122593","Redutora para planos, mobilidade, verbas"],
+  ["Pagamento","Juros por atraso","4126010"],
+  ["Correção","RV Reembolso de Viagem","D 2130610"],
+  ["Correção","Devolução de matrícula","D 2161018 sub 1001"]
+],
+questoes:[
+  ["No provisionamento, o crédito do fornecedor fica em qual depto?",["No depto que gastou","3310000","3311001","Sem depto"],1,"Passivos do Dracma ficam no 3310000."],
+  ["O professor pagou o almoço da excursão do próprio bolso. O crédito vai para:",["2130101 com CNPJ do restaurante","2135005 com a matrícula do professor","2139009","1161090"],1,"Beneficiário é quem recebe o dinheiro."],
+  ["Nota de R$ 2.000,00 de serviço com ISS de 5% retido. O crédito do fornecedor é:",["2.000,00","1.900,00 na 2130101 e 100,00 na 2130325","2.100,00","100,00"],1,"Retenção a crédito na conta do imposto, sem subconta."],
+  ["NFS-e de serviço item 7.02 da LC 116 vai para:",["4122507 sub 0702","4122502 sub 0702","4121585","1231099"],0,"Grupo 7 → 4122507; sub = item."],
+  ["Serviço de pedreiro numa obra do CAL:",["Só 4122507","4122507 + redutora 4122591 + D 1231005 sub da obra","4121585","2130101 a débito"],1,"Obra vai para o imobilizado em formação."],
+  ["Nota de fornecedor que já recebeu adiantamento credita:",["2130101","1161090 sub CNPJ","2135005","4126010"],1,"Baixa o adiantamento em vez de criar nova dívida."],
+  ["Reembolso de Viagem (RV) debita:",["2130605","2130610","4121035","2135005"],1,"Correção comum: 2130605 → 2130610."],
+  ["Juros pagos por atraso vão para:",["4126010","3181010","4121088","2130101"],0,"3181010 é juros recebidos."],
+  ["Um boleto (Bol) aparece pago sem ter passado pela sua análise. Isso é:",["Erro grave","Normal: Bol não tem Análise Contábil","Fraude","Lote AJ"],1,"As etapas dependem do tipo de documento."],
+  ["Mouse de R$ 60,00 comprado para a secretaria:",["D 1231099","D 4121585 sub 1002","D 1231005","D 4122591"],1,"Bem de pequeno valor é despesa."]
+],
+checklist:["Sei onde atuo no fluxo do Dracma","Escolho o passivo pelo beneficiário","Lanço as retenções","Classifico serviço PJ pela LC 116 e uso as redutoras","Sei o pagamento e o estorno","Conheço as 9 correções mais comuns"]
+},
+
+/* ======================================================================
+   MATERIAL 7 — AVISOS (AANS) E EASYSCHOOL
+   ====================================================================== */
+{
+n:7, parte:"Fazer", titulo:"Avisos (AANS) e EasySchool",
+resumo:"O lote MI de Avisos: o que chega de outras entidades e para onde vai. E o lote MR de recebimentos do EasySchool (formaturas e eventos).",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.1</span><h2>Avisos na prática</h2>
+  <p class="why">No Material 0 você aprendeu o conceito. Aqui está o que chega de verdade na ANP Educação e como vira lançamento.</p></div>
+  <div class="prose">
+    <p>No AANS, em <b>Aviso › Para Receber</b>, chegam os valores que outras entidades lançaram contra a 1622. A contabilidade <b>analisa</b> (documento, conta, departamento) e o chefe <b>aprova</b>. Os aprovados entram no AASI num lote <b>MI "Avisos"</b>.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Conta</th><th>Quando</th><th>Subconta</th></tr></thead>
+    <tbody>
+      <tr><td class="code">1136001</td><td>Entidade <b>interna</b> (mesma raiz do CNPJ: 76.726.884 Educação Sul Brasileira)</td><td>Código da outra entidade (ex.: 1122)</td></tr>
+      <tr><td class="code">1136010</td><td>Entidade <b>congênere</b> (raiz diferente: União, associações, Novo Tempo…)</td><td>Código da outra entidade (ex.: 1615)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Raiz do CNPJ decide</b>Mesmo dentro da mesma região: raiz igual = interna; raiz diferente = congênere. 79.080.602 = União e associações (congênere para a 1622). 76.726.884 = Educação (1622, 1624 FAP, 1122).</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.2</span><h2>Os avisos que mais chegam</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th>Aviso</th><th>Débito na 1622</th><th>Depto</th></tr></thead>
+    <tbody>
+      <tr><td><b>Compra de funcionário na loja</b> (NF Novo Tempo Store, desconto em folha)</td><td><span class="mono">1135005</span> sub matrícula, com vencimento</td><td class="mono">3310000</td></tr>
+      <tr><td>Livros / paradidáticos da loja para a escola</td><td><span class="mono">4121538</span> Livros e Periódicos</td><td>Escola</td></tr>
+      <tr><td>Contribuição associativa (associação nacional, TI)</td><td><span class="mono">4129101 / 4129102 / 4129121</span> sub 9614</td><td>Escola</td></tr>
+      <tr><td>Bolsas educacionais / Fundo Educação</td><td>Contas de TI enviada <span class="mono">4193xxx</span>, sub = entidade</td><td>Escola</td></tr>
+      <tr><td>Auxílio educacional (NFS-e de outra instituição adventista)</td><td><span class="mono">4142015</span></td><td>Conforme aviso</td></tr>
+      <tr><td>Rateio de despesa comum (ex.: caminhão)</td><td>Conta da despesa (ex.: 4121003 sub 1004)</td><td>Conforme rateio</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>Contas de TI (Transferência entre Instituições)</b><span class="mono">319xxxx</span> = recebida, <span class="mono">419xxxx</span> = enviada. A subconta é o código da outra entidade. Soma zero dos dois lados não prova que a conta está certa: se o aviso vier numa conta de TI estranha, pare e pergunte.</div>
+  <div class="tip"><b>Na análise</b>Confira: documento anexo (nota/recibo) bate com o valor; conta coerente com o que foi comprado; departamento da escola certa; para 1135005, matrícula e vencimento.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.3</span><h2>EasySchool: formaturas e eventos</h2>
+  <p class="why">Taxas de formatura, viagens e eventos são cobradas no EasySchool, fora do 7Edu. O lote é MR "Recebimentos - EasySchool".</p></div>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>2139090 / 254</code>Cartão EasySchool · 3310000</div><div class="tb"><div>cartão</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>2162001 / 16063</code>Pix repassado · 3310000</div><div class="tb"><div>Pix</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>2161016 / 10001</code>Taxa de Eventos – Formaturas</div><div class="tb"><div></div><div>por aluno</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <div class="prose">
+    <p>O dinheiro é <b>do evento</b>, não receita da escola: fica no passivo <span class="mono">2161016</span> (Taxa de Eventos Antecipados), com subconta do evento e depto da escola, até o evento acontecer.</p>
+    <p>Histórico por aluno: <span class="mono">Formatura Educação Infantil 2026 - Al.867 Nome do Aluno - 1</span>. O débito em cartão (sub 254) aloca com a venda Cielo do MI; o Pix (sub 16063) aloca com o repasse que entra no MB.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Subconta da 2161016</th><th>Evento</th></tr></thead>
+    <tbody>
+      <tr><td class="code">10001</td><td>Formaturas</td></tr>
+      <tr><td class="code">10002</td><td>Viagens, Passeios e Excursões</td></tr>
+      <tr><td class="code">10003</td><td>Jogos e Atividades Esportivas</td></tr>
+      <tr><td class="code">10004</td><td>Atividades Pedagógicas e Preparatórias</td></tr>
+      <tr><td class="code">10015 / 10022</td><td>Camisetas / Semana da Criança</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.4</span><h2>Fechando a trilha</h2></div>
+  <div class="prose">
+    <p>Com os Materiais 3 a 7 você cobre os lotes do dia a dia: <b>MB</b>, <b>ED</b>, <b>MI de cartões e avisos</b>, <b>MR de cartões e EasySchool</b> e <b>PG</b>. Os MI de ajuste ("Movimento Contábil") continuam com o contador.</p>
+    <p>O que une tudo é o Material 2: <b>cada lote que você faz cria um lado que alguém vai alocar</b>. Histórico certo, subconta certa e departamento certo são o que deixam a alocação fácil.</p>
+  </div>
+</section>
+`,
+cards:[
+  ["Avisos","Onde chegam os avisos","AANS › Aviso › Para Receber"],
+  ["Avisos","Quem aprova o aviso","O chefe; a contabilidade analisa"],
+  ["Avisos","1136001","Entidade interna (mesma raiz de CNPJ)"],
+  ["Avisos","1136010","Entidade congênere (raiz diferente)"],
+  ["Avisos","Compra de funcionário na loja","D 1135005 sub matrícula, com vencimento"],
+  ["Avisos","Livros da loja para a escola","D 4121538"],
+  ["Avisos","319 / 419","TI recebida / TI enviada; sub = outra entidade"],
+  ["EasySchool","Lote do EasySchool","MR 'Recebimentos - EasySchool'"],
+  ["EasySchool","2161016","Taxa de Eventos Antecipados (passivo)"],
+  ["EasySchool","2161016 / 10001","Formaturas"],
+  ["EasySchool","Cartão do EasySchool","2139090 / 254"],
+  ["EasySchool","Pix do EasySchool","2162001 / 16063"]
+],
+questoes:[
+  ["Um aviso vem da Novo Tempo (raiz de CNPJ diferente da 1622). A contrapartida é:",["1136001","1136010","2130101","1135005"],1,"Raiz diferente = congênere."],
+  ["Um aviso vem da 1122, com a mesma raiz 76.726.884. A contrapartida é:",["1136001","1136010","3181010","2162001"],0,"Raiz igual = interna."],
+  ["Funcionário comprou na loja com desconto em folha. O aviso debita:",["4121538","1135005 sub matrícula, com vencimento","1136001","4129510"],1,"Vira adiantamento a descontar."],
+  ["Paradidáticos comprados pela EAA na loja vão para:",["4121538 no depto da EAA","1231099","1135005","4129101"],0,"Livros e Periódicos, na escola."],
+  ["Na nova rotina do AANS, quem aprova o aviso?",["O auxiliar","O tesoureiro da escola","O chefe, depois da análise da contabilidade","O AANS sozinho"],2,"A contabilidade analisa; o chefe aprova."],
+  ["A taxa de formatura recebida pelo EasySchool vai para:",["Receita 3131001","2161016 sub 10001, no depto da escola","1132011","2162001"],1,"É dinheiro do evento: passivo até o evento."],
+  ["Pagamento em cartão no EasySchool debita:",["2139090 / 253","2139090 / 254","2139090 / 255","1139008 / 11"],1,"254 = EasySchool."],
+  ["Um aviso chega numa conta 419xxxx com soma zero, mas a conta parece estranha. Você:",["Aprova, já que soma zero","Pergunta antes: soma zero não prova conta certa","Rejeita no AANS","Troca a conta sozinho"],1,"Conta de TI errada passa despercebida justamente por fechar."],
+  ["Qual tipo de MI continua com o contador e não com o auxiliar?",["Provisão Cartões","Avisos","Movimento Contábil (ajustes)","Nenhum"],2,"Ajustes ficam com o contador."]
+],
+checklist:["Sei analisar um aviso: documento, conta, depto","Escolho entre 1136001 e 1136010 pela raiz do CNPJ","Lanço compra de funcionário na loja na 1135005","Monto o MR do EasySchool na 2161016","Sei as subcontas 254 e 16063 do EasySchool"]
+}
+];
+
+const CHAVES={"pepper": "7e1c4f3e9d9ce890acad2b5e41782eac", "lib": {"1": "dd06b2a556fcf0cb1fd41c4f00c4d34480ff13db80c5dfdb04129e7069385d3b", "2": "5493d611eafe345edc958cd6882be575ac1f9db9aa0448ec5c5e1a037f1f2317", "3": "01b2b0e09f9a1b0bdab6e75843e3f5bff7e5802df4764c6b3d802f47667d36c5", "4": "ff2f15610be6dfe793a5d26a8e75abafe8c3108f8d707b7ea1a42888254bbe34", "5": "40bad2e28405fbe04ee184acc2427ed6cf7666fbc1448e85b07a0dabafa725b0", "6": "b30c83a039c0c5788a8e454aeacce323177562489e1757dc2456701557b54b3b", "7": "aeafde84752b6fe493c7576fc84de70dd2e2dfdbc63661e3e003ca12ba228223"}};
+(function(){
+  const MATS=[MATERIAL0,...MATERIAIS_NOVOS];
+  const KEY="trilha-aux-v1";
+  const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+  let S=store.get(); S.lib=S.lib||{}; S.sim=S.sim||{}; S.ck=S.ck||{};
+  const save=()=>store.set(S);
+  const app=document.getElementById("app");
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  const B32="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  async function chk(payload){const h=await sha(CHAVES.pepper+"|"+payload);let s="";for(let i=0;i<4;i++)s+=B32[parseInt(h.substr(i*2,2),16)%B32.length];return s}
+  const liberado=n=>n===0||!!S.lib[n];
+  function simState(n){return S.sim[n]=S.sim[n]||{tent:1,resp:{},final:null,primeira:null}}
+
+  /* ---------- MAPA (início) ---------- */
+  function home(){
+    window.scrollTo(0,0);
+    const partes=[["Base","Material 0 · A base","O conteúdo do Laboratório Contábil II: estrutura da IASD, plano de contas, cartões, avisos e Dracma."],
+                  ["Saber","Parte 1 · O que você precisa saber","Como a ANP Educação está organizada no AASI e como os lançamentos se amarram."],
+                  ["Fazer","Parte 2 · O que você vai fazer","Os lotes da rotina diária, um material por tipo de lote."]];
+    let h=`<div class="parte"><div class="how">
+      <div><span>1</span><b>Estude</b>Leia os módulos do material.</div>
+      <div><span>2</span><b>Revise</b>Passe pelos flashcards até saber sem olhar.</div>
+      <div><span>3</span><b>Faça o simulado</b>Responda tudo e gere o código de resultado.</div>
+      <div><span>4</span><b>Envie o código</b>Seu supervisor avalia e devolve o código do próximo material.</div></div></div>`;
+    partes.forEach(([p,t,w])=>{
+      h+=`<div class="parte"><h2>${t}</h2><p class="why">${w}</p><div class="mats">`;
+      MATS.filter(m=>m.parte===p).forEach(m=>{
+        const lib=liberado(m.n), st=S.sim[m.n], fin=st&&st.final;
+        let chips="";
+        if(!lib)chips+=`<span class="chip">🔒 Bloqueado</span>`;
+        else if(fin)chips+=`<span class="chip k">Simulado: ${fin.ok}/${fin.tot}</span>`;
+        else chips+=`<span class="chip d">Liberado</span>`;
+        h+=`<div class="mat${lib?"":" locked"}"><span class="num">${m.n}</span><h3>${esc(m.titulo)}</h3><p>${esc(m.resumo)}</p><div class="st">${chips}</div><div class="act">`;
+        if(lib)h+=`<button class="btn primary" data-open="${m.n}" type="button">${fin?"Revisar":"Estudar"}</button>`;
+        else h+=`<input id="cod${m.n}" placeholder="ANP-${m.n}-XXXXX" aria-label="Código de liberação do Material ${m.n}" autocomplete="off"><button class="btn" data-unlock="${m.n}" type="button">Liberar</button><span class="err" id="err${m.n}"></span>`;
+        h+=`</div></div>`;
+      });
+      h+=`</div></div>`;
+    });
+    app.innerHTML=h;
+    app.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openMat(+b.dataset.open));
+    app.querySelectorAll("[data-unlock]").forEach(b=>{
+      const n=+b.dataset.unlock, inp=document.getElementById("cod"+n);
+      const go=async()=>{
+        const v=inp.value.trim().toUpperCase().replace(/\s/g,"");
+        const ok=(await sha("lib|"+v))===CHAVES.lib[n];
+        if(ok){S.lib[n]=true;save();home()}else document.getElementById("err"+n).textContent="Código inválido.";
+      };
+      b.onclick=go; inp.onkeydown=e=>{if(e.key==="Enter")go()};
+    });
+  }
+
+  /* ---------- MATERIAL ---------- */
+  let cleanup=null;
+  function openMat(n){
+    if(cleanup){cleanup();cleanup=null}
+    const m=MATS.find(x=>x.n===n);
+    app.innerHTML=`<div class="topbar" style="margin-top:20px"><button class="btn" id="voltar" type="button">← Voltar à trilha</button><span class="eyebrow">Material ${m.n} · ${esc(m.titulo)}</span></div>
+      <div class="grid"><nav class="toc" aria-label="Índice" id="toc"></nav><main id="main">${m.html}
+      <section id="cartoes"><div class="sec-head"><span class="eyebrow">Revisão rápida</span><h2>Flashcards</h2><p class="why">Toque no cartão para ver a resposta. Setas do teclado passam.</p></div>
+        <div class="deck-bar" role="group" aria-label="Filtrar cartões" id="deckFilter"></div>
+        <button class="card" id="card" type="button" aria-live="polite"><span class="side" id="cardSide"></span><span class="q" id="cardQ"></span><span class="a" id="cardA" hidden></span></button>
+        <div class="deck-bar"><button class="btn" id="prev" type="button">← Anterior</button><button class="btn primary" id="flip" type="button">Virar</button><button class="btn" id="next" type="button">Próximo →</button><button class="btn" id="shuffle" type="button">Embaralhar</button><span class="counter" id="counter"></span></div></section>
+      <section id="simulado"><div class="sec-head"><span class="eyebrow">Avaliação</span><h2>Simulado</h2><p class="why">Responda todas as questões. Ao escolher, aparece a correção. No fim, gere o código de resultado e envie ao supervisor. Refazer é permitido, mas o código mostra a tentativa e a nota da primeira vez.</p></div>
+        <div class="quiz" id="quiz"></div><div id="resbox"></div>
+        <div class="score"><span>Acertos: <b id="sc">0</b> de <b id="tot">0</b> · respondidas <b id="ans">0</b> · tentativa <b id="tn">1</b></span><div class="bar" aria-hidden="true"><i id="scbar"></i></div></div></section>
+      <section id="vespera"><div class="sec-head"><span class="eyebrow">Checklist</span><h2>Já sei fazer</h2><p class="why">Marque o que você já sabe sem olhar. O que ficar em branco é o que revisar.</p></div><div class="list-check" id="checklist"></div></section>
+      </main></div>`;
+    window.scrollTo(0,0);
+    document.getElementById("voltar").onclick=()=>{if(cleanup){cleanup();cleanup=null}home()};
+    /* índice */
+    const toc=document.getElementById("toc");
+    const secs=[...document.querySelectorAll("#main > section")];
+    let i=0;
+    secs.forEach(s=>{
+      if(!s.id)s.id="s"+(++i);
+      const h2=s.querySelector("h2");
+      if(["cartoes","simulado","vespera"].includes(s.id))return;
+      const a=document.createElement("a");a.href="#"+s.id;a.innerHTML="<span>"+(toc.children.length+1)+"</span>";a.appendChild(document.createTextNode(h2?h2.textContent:s.id));toc.appendChild(a);
+    });
+    toc.insertAdjacentHTML("beforeend",'<div class="sep"></div><a href="#cartoes"><span>★</span>Flashcards</a><a href="#simulado"><span>✓</span>Simulado</a><a href="#vespera"><span>→</span>Já sei fazer</a>');
+    toc.querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.getAttribute("href").slice(1)).scrollIntoView({behavior:"smooth"})});
+    cleanup=flash(m);
+    quiz(m);
+    checklist(m);
+  }
+
+  function flash(m){
+    const CARDS=m.cards, cats=["Todos",...new Set(CARDS.map(c=>c[0]))];
+    let cat="Todos",order=[],idx=0,flipped=false;
+    const fEl=document.getElementById("deckFilter");
+    function build(){order=CARDS.map((c,i)=>i).filter(i=>cat==="Todos"||CARDS[i][0]===cat);idx=0;flipped=false;draw()}
+    function draw(){
+      fEl.innerHTML="";cats.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="btn"+(c===cat?" on":"");b.textContent=c;b.setAttribute("aria-pressed",c===cat);b.onclick=()=>{cat=c;build()};fEl.appendChild(b)});
+      const c=CARDS[order[idx]];
+      document.getElementById("cardQ").textContent=c[1];
+      const a=document.getElementById("cardA");a.textContent=c[2];a.hidden=!flipped;
+      document.getElementById("cardSide").textContent=(flipped?"Resposta · ":"Pergunta · ")+c[0];
+      document.getElementById("card").classList.toggle("flipped",flipped);
+      document.getElementById("counter").textContent=(idx+1)+" / "+order.length;
+    }
+    const flip=()=>{flipped=!flipped;draw()};
+    const move=d=>{idx=(idx+d+order.length)%order.length;flipped=false;draw()};
+    document.getElementById("card").onclick=flip;document.getElementById("flip").onclick=flip;
+    document.getElementById("prev").onclick=()=>move(-1);document.getElementById("next").onclick=()=>move(1);
+    document.getElementById("shuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}idx=0;flipped=false;draw()};
+    const key=e=>{const el=document.getElementById("cartoes");if(!el)return;const r=el.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")move(1);else if(e.key==="ArrowLeft")move(-1)};
+    document.addEventListener("keydown",key);
+    build();
+    return ()=>document.removeEventListener("keydown",key);
+  }
+
+  /* embaralha as alternativas de forma fixa por material/tentativa/questão */
+  function perm(len,seed){const a=[...Array(len).keys()];let s=seed>>>0;for(let i=len-1;i>0;i--){s=(Math.imul(s,1664525)+1013904223)>>>0;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+  function quiz(m){
+    const Q=m.questoes, st=simState(m.n), qEl=document.getElementById("quiz");
+    function render(){
+      qEl.innerHTML="";
+      Q.forEach((q,i)=>{
+        const d=document.createElement("div");d.className="qitem";
+        d.innerHTML='<span class="qn">Questão '+String(i+1).padStart(2,"0")+'</span><div class="qt"></div><div class="opts"></div>';
+        d.querySelector(".qt").textContent=q[0];
+        const opts=d.querySelector(".opts"), picked=st.resp[i], ord=perm(q[1].length,m.n*1000+st.tent*97+i*13+7);
+        ord.forEach((j,pos)=>{
+          const b=document.createElement("button");b.type="button";b.className="opt";
+          b.innerHTML='<span class="l">'+"abcd"[pos]+')</span><span></span>';b.lastChild.textContent=q[1][j];
+          if(picked!==undefined||st.final){b.disabled=true;if(picked!==undefined){if(j===q[2])b.classList.add("right");else if(j===picked)b.classList.add("wrong")}}
+          b.onclick=()=>{if(st.final)return;st.resp[i]=j;save();render()};
+          opts.appendChild(b);
+        });
+        if(picked!==undefined){const e=document.createElement("p");e.className="expl";e.textContent=(picked===q[2]?"Correto. ":"Resposta certa: "+q[1][q[2]]+". ")+q[3];d.appendChild(e)}
+        qEl.appendChild(d);
+      });
+      const done=Object.keys(st.resp).length, ok=Object.keys(st.resp).filter(k=>st.resp[k]===Q[k][2]).length;
+      document.getElementById("sc").textContent=ok;document.getElementById("tot").textContent=Q.length;
+      document.getElementById("ans").textContent=done;document.getElementById("tn").textContent=st.tent;
+      document.getElementById("scbar").style.width=(ok/Q.length*100)+"%";
+      result(done,ok);
+    }
+    function result(done,ok){
+      const box=document.getElementById("resbox"), tot=Q.length;
+      if(st.final){
+        const f=st.final, prox=m.n+1<MATS.length?MATS[m.n+1]:null;
+        box.innerHTML=`<div class="result"><span class="eyebrow">Código de resultado · Material ${m.n}</span><span class="code" id="rcode">${esc(f.code)}</span>
+          <p>Nota: <b>${f.ok} de ${f.tot}</b> (${Math.round(f.ok/f.tot*100)}%) · tentativa ${f.tent}${f.tent>1?" · 1ª tentativa: "+st.primeira+"/"+f.tot:""} · ${esc(f.data)}</p>
+          <p>Envie este código ao seu supervisor. ${prox?(liberado(prox.n)?"O Material "+prox.n+" já está liberado.":"Ele vai devolver o código de liberação do <b>Material "+prox.n+"</b>; digite-o no cartão do material, na tela inicial."):"Este é o último material da trilha."}</p>
+          <div class="deck-bar"><button class="btn primary" id="copiar" type="button">Copiar código</button><button class="btn" id="refazer" type="button">Refazer simulado</button></div></div>`;
+        document.getElementById("copiar").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(f.code).then(()=>{document.getElementById("copiar").textContent="Copiado ✓"})};
+        document.getElementById("refazer").onclick=()=>{st.tent++;st.resp={};st.final=null;save();render();document.getElementById("simulado").scrollIntoView({behavior:"smooth"})};
+      }else if(done===tot){
+        box.innerHTML=`<div class="result"><span class="eyebrow">Simulado completo</span><p>Você acertou <b>${ok} de ${tot}</b>. Ao gerar o código, as respostas desta tentativa ficam travadas.</p><div class="deck-bar"><button class="btn primary" id="gerar" type="button">Gerar código de resultado</button></div></div>`;
+        document.getElementById("gerar").onclick=async()=>{
+          const dt=new Date(), dd=String(dt.getDate()).padStart(2,"0"), mm=String(dt.getMonth()+1).padStart(2,"0");
+          if(st.primeira===null)st.primeira=ok;
+          const payload=`M${m.n}-${ok}-${tot}-T${st.tent}-P${st.primeira}-${dd}${mm}`;
+          st.final={code:payload+"-"+await chk(payload),ok,tot,tent:st.tent,data:dd+"/"+mm+"/"+dt.getFullYear()};
+          save();render();
+        };
+      }else box.innerHTML="";
+    }
+    render();
+  }
+
+  function checklist(m){
+    const ck=S.ck[m.n]=S.ck[m.n]||{}, el=document.getElementById("checklist");
+    m.checklist.forEach((t,i)=>{const l=document.createElement("label");l.innerHTML='<input type="checkbox"><span></span>';l.lastChild.textContent=t;const inp=l.firstChild;inp.checked=!!ck[i];inp.onchange=()=>{ck[i]=inp.checked;save()};el.appendChild(l)});
+  }
+
+  if(!window.crypto||!crypto.subtle){app.innerHTML='<p class="check" style="margin-top:20px"><b>Atenção</b>Abra esta página no Chrome ou no Edge atualizados (o navegador precisa de criptografia para validar os códigos).</p>';return}
+  home();
+})();
+</script>
+</body>
+</html>
