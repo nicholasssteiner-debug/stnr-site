@@ -6,6 +6,7 @@ import { showToast, refreshIcons } from './ui.js';
 import { persistBatch } from './workspaces.js';
 import { getAccount, hasChildren, isSelfOrDescendant, isDebitNature, codeFromInput, getStandardAccounts, getSubAccounts, displayCode } from './accounts.js';
 import { getCostCenterName } from './costCenters.js';
+import { postedBatches, batchRef } from './batchMeta.js';
 import { period, periodLabel, entryInScope, refreshCcSelectors, fillSubAccountSelect } from './reports.js';
 
 const view = { accountCode: '', filter: 'todas', statementCents: 0 };
@@ -15,7 +16,7 @@ const sortChrono = (a, b) => (a.date || '').localeCompare(b.date || '') || (a.cr
 // Partidas da conta selecionada (com índice dentro do lote, para poder marcar)
 const collectEntries = (acc) => {
     const list = [];
-    for (const batch of [...state.batches].sort(sortChrono)) {
+    for (const batch of [...postedBatches()].sort(sortChrono)) {
         batch.entries.forEach((entry, index) => {
             if (isSelfOrDescendant(entry.accountCode, acc.code) && entryInScope(entry)) list.push({ batch, entry, index });
         });
@@ -32,7 +33,7 @@ const sel = { conta: '', sub: '' };
 
 const usedCodes = () => {
     const used = new Set();
-    for (const b of state.batches) for (const e of b.entries) used.add(e.accountCode);
+    for (const b of postedBatches()) for (const e of b.entries) used.add(e.accountCode);
     return used;
 };
 
@@ -152,8 +153,8 @@ export const renderConciliacao = () => {
                 <tr class="${rec ? 'row-reconciled' : ''}">
                     <td class="text-center"><input type="checkbox" class="chk" ${rec ? 'checked' : ''} onchange="toggleReconcile('${escapeHtml(batch.id)}', ${index}, this.checked)" title="${rec ? 'Conciliada em ' + new Date(entry.reconciledAt || 0).toLocaleDateString('pt-BR') : 'Marcar como conciliada'}"></td>
                     <td>${formatDateBR(batch.date)}</td>
-                    <td class="font-mono">${escapeHtml(batch.id)}</td>
-                    <td>${escapeHtml(batch.description)}${entry.accountCode !== acc.code ? ` <span class="muted">(${escapeHtml(displayCode(entry.accountCode))})</span>` : ''}</td>
+                    <td class="font-mono whitespace-nowrap" title="${escapeHtml(batch.id)}">${escapeHtml(batchRef(batch))}</td>
+                    <td>${escapeHtml(entry.memo || batch.description)}${entry.accountCode !== acc.code ? ` <span class="muted">(${escapeHtml(displayCode(entry.accountCode))})</span>` : ''}</td>
                     <td class="muted text-xs">${escapeHtml(entry.ccId)} - ${escapeHtml(getCostCenterName(entry.ccId))}</td>
                     <td class="text-right">${entry.type === 'D' ? formatCents(cents) : ''}</td>
                     <td class="text-right">${entry.type === 'C' ? formatCents(cents) : ''}</td>

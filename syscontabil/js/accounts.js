@@ -6,6 +6,7 @@ import { compareCodes, escapeHtml } from './utils.js';
 import { showToast, showConfirm, refreshIcons } from './ui.js';
 import { persistState } from './workspaces.js';
 import { getChart } from './chartOfAccounts.js';
+import { SUB_TYPES, subTypeName } from './batchMeta.js';
 
 // ---------- Consultas ----------
 export const getAccount = (code) => state.accounts.find(a => a.code === code);
@@ -46,6 +47,19 @@ export const isPostingAccount = (code) => {
     return !!acc && !acc.sub && acc.role !== 'result' && /^\d+(\.\d+)*$/.test(acc.code) && acc.code.replace(/\./g, '').length === POSTING_DIGITS;
 };
 
+// ---------- Regras da conta (como no AASI) ----------
+// Conta de alocação: a própria conta ou, para subconta, a conta-mãe marcada como alocação
+export const allocAccountOf = (code) => {
+    const acc = getAccount(code);
+    if (!acc) return null;
+    if (acc.alloc) return acc;
+    const parent = acc.parent ? getAccount(acc.parent) : null;
+    return parent?.alloc ? parent : null;
+};
+export const isAllocAccount = (code) => !!allocAccountOf(code);
+// Tipo de subconta exigida (FUNC, FORN...) ou '' se a conta não exige
+export const requiredSubType = (code) => getAccount(code)?.subType || '';
+
 export const hasChildren = (code) => state.accounts.some(a => a.code.startsWith(code + '.'));
 export const isAnalytic = (code) => !hasChildren(code);
 
@@ -80,7 +94,10 @@ export const updateDatalists = () => {
     // Seletores "Conta" dos relatórios: só contas do padrão (as subcontas vão no campo ao lado)
     document.getElementById('dl-contas-padrao').innerHTML = all.filter(a => !isSubAccountCode(a.code)).map(a => opt(a.code, hasChildren(a.code) ? `${a.name} (sintética)` : a.name)).join('');
     // Lançamento: só contas de 7 dígitos; a subconta (quando houver) vai no campo ao lado
-    document.getElementById('dl-contas-lancamento').innerHTML = all.filter(a => isPostingAccount(a.code)).map(a => opt(a.code, getSubAccounts(a.code).length ? `${a.name} (com subcontas)` : a.name)).join('');
+    document.getElementById('dl-contas-lancamento').innerHTML = all.filter(a => isPostingAccount(a.code)).map(a => opt(a.code,
+        getSubAccounts(a.code).length ? `${a.name} (com subcontas)` : a.subType ? `${a.name} (exige subconta ${subTypeName(a.subType)})` : a.name)).join('');
+    const dlAloc = document.getElementById('dl-contas-aloc');
+    if (dlAloc) dlAloc.innerHTML = all.filter(a => a.alloc && !a.sub).map(a => opt(a.code, a.name)).join('');
     document.getElementById('dl-cc').innerHTML = state.costCenters.map(c => opt(c.id, c.name)).join('');
 };
 
@@ -145,9 +162,12 @@ export const renderPlanoContas = () => {
                     ${synthetic ? '<span class="muted text-xs italic ml-2">Sintética</span>' : ''}
                     ${isSub ? '<span class="badge badge-gray ml-2" title="Criada pelo + da conta; código livre">subconta</span>' : ''}
                     ${isResult ? '<span class="badge badge-accent ml-2" title="Saldo calculado automaticamente: receitas − despesas">Automática</span>' : ''}
+                    ${acc.subType && !isSub ? `<span class="badge badge-blue ml-2" title="O lançamento exige subconta do tipo ${escapeHtml(subTypeName(acc.subType))}">sub: ${escapeHtml(subTypeName(acc.subType))}</span>` : ''}
+                    ${acc.alloc && !isSub ? '<span class="badge badge-orange ml-2" title="Conta de alocação: débitos e créditos são casados na tela Alocação">alocação</span>' : ''}
                     ${entries ? `<span class="muted text-xs ml-2" title="Lançamentos vinculados">${entries} lçto(s)</span>` : ''}
                 </td>
                 <td class="text-center whitespace-nowrap">
+                    <button onclick="openAccountRules('${escapeHtml(acc.code)}')" class="icon-btn" title="Regras da conta (subconta exigida, alocação)" ${posting ? '' : 'disabled'}><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></button>
                     <button onclick="promptSubAccount('${escapeHtml(acc.code)}')" class="icon-btn" title="${subTitle}" ${subBlocked ? 'disabled' : ''}><i data-lucide="plus-square" class="w-4 h-4"></i></button>
                     <button onclick="deleteAccount('${escapeHtml(acc.code)}')" class="icon-btn danger" title="${entries ? 'Conta com lançamentos não pode ser excluída' : 'Excluir Conta'}" ${entries ? 'disabled' : ''}><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </td>
@@ -368,4 +388,46 @@ export const importDefaultChart = () => {
         persistState();
         showToast(`${toAdd.length} conta(s) importada(s). Plano com ${state.accounts.length} contas.`);
     });
+};
+
+// ---------- Regras da conta (modal) ----------
+let rulesCode = null;
+
+export const openAccountRules = (code) => {
+    const acc = getAccount(code);
+    if (!acc || !isPostingAccount(code)) return;
+    rulesCode = code;
+    document.getElementById('rules-acc').innerText = `${acc.code} - ${acc.name}`;
+    document.getElementById('rules-subtype').innerHTML = '<option value="">Não exige subconta</option>'
+        + Object.entries(SUB_TYPES).map(([k, v]) => `<option value="${k}" ${acc.subType === k ? 'selected' : ''}>${escapeHtml(v)} (${k})</option>`).join('');
+    document.getElementById('rules-alloc').checked = !!acc.alloc;
+    const modal = document.getElementById('rules-modal');
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => modal.classList.remove('opacity-0'));
+    refreshIcons();
+};
+
+export const closeAccountRules = () => {
+    const modal = document.getElementById('rules-modal');
+    modal.classList.add('opacity-0');
+    setTimeout(() => modal.classList.add('hidden'), 250);
+    rulesCode = null;
+};
+
+export const saveAccountRules = (e) => {
+    if (e) e.preventDefault();
+    const acc = getAccount(rulesCode);
+    if (!acc) { closeAccountRules(); return; }
+    const subType = document.getElementById('rules-subtype').value;
+    const alloc = document.getElementById('rules-alloc').checked;
+    const allocated = state.batches.some(b => b.entries.some(x => x.allocSet && isSelfOrDescendant(x.accountCode, acc.code)));
+    if (!alloc && allocated) { showToast(`A conta ${acc.code} tem partidas alocadas: desaloque-as antes de desligar a alocação.`, 'error'); return; }
+    // Grava sempre (inclusive vazio/false) para que a regra do plano não volte ao reabrir
+    acc.subType = subType;
+    acc.alloc = alloc;
+    updateDatalists();
+    renderPlanoContas();
+    persistState();
+    closeAccountRules();
+    showToast(`Regras de ${acc.code} salvas.`);
 };

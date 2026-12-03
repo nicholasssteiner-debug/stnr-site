@@ -5,7 +5,8 @@
 // Depois do encerramento, a conta automática "Superávit ou Déficit do Exercício"
 // volta a zero e o valor passa a compor o PL pela conta de destino.
 import { state } from './state.js';
-import { toCents, fromCents, formatCents, todayISO, formatDateBR, escapeHtml, padSeq } from './utils.js';
+import { toCents, fromCents, formatCents, todayISO, formatDateBR, escapeHtml } from './utils.js';
+import { postedBatches, nextBatchId, nextDocNum, batchRef, isMonthClosed, closedMsg } from './batchMeta.js';
 import { showToast, refreshIcons, navigate } from './ui.js';
 import { persistBatch } from './workspaces.js';
 import { getAccount, getAnalyticAccounts, hasChildren, isDebitNature, codeFromInput } from './accounts.js';
@@ -16,7 +17,7 @@ const view = { date: '', destCode: '' };
 // Como encerramentos anteriores zeraram as contas, o que sobra é o resultado do exercício.
 const resultBalances = (untilDate) => {
     const map = new Map(); // `${code}|${cc}` -> saldo na natureza da conta
-    for (const b of state.batches) {
+    for (const b of postedBatches()) {
         if (b.date > untilDate) continue;
         for (const e of b.entries) {
             const acc = getAccount(e.accountCode);
@@ -111,6 +112,7 @@ export const confirmClosing = async (e) => {
     const dest = getAccount(view.destCode);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('Informe a data do encerramento.', 'error'); return; }
     if (!dest) { showToast('Informe a conta de destino do resultado.', 'error'); return; }
+    if (isMonthClosed(date)) { showToast(closedMsg(date), 'error'); return; }
     if (state.batches.some(b => b.kind === 'closing' && b.date === date)) { showToast(`Já existe um lote de encerramento em ${formatDateBR(date)}.`, 'error'); return; }
 
     const balances = resultBalances(date);
@@ -135,16 +137,14 @@ export const confirmClosing = async (e) => {
     const tC = entries.filter(x => x.type === 'C').reduce((s, x) => s + toCents(x.value), 0);
     if (tD !== tC) { showToast('Erro interno: lote de encerramento não fecha.', 'error'); console.error({ entries, tD, tC }); return; }
 
-    let seq = Math.max(1, Number(state.nextBatchSeq) || 1);
-    const ids = new Set(state.batches.map(b => b.id));
-    while (ids.has(`LOTE-${padSeq(seq)}`)) seq++;
-    const batch = { id: `LOTE-${padSeq(seq)}`, date, description, createdAt: Date.now(), kind: 'closing', entries };
+    const { id, seq } = nextBatchId();
+    const batch = { id, date, description, createdAt: Date.now(), postedAt: Date.now(), kind: 'closing', docType: 'EN', docNum: nextDocNum('EN', date), entries };
     state.batches.unshift(batch);
     state.nextBatchSeq = seq + 1;
 
     document.getElementById('closing-submit').disabled = true;
     await persistBatch(batch);
     closeClosingModal();
-    showToast(`Exercício encerrado: lote ${batch.id} com ${entries.length} partida(s). Resultado ${result < 0 ? 'de prejuízo' : 'de lucro'} de ${formatCents(Math.abs(result))} transferido para ${dest.code}.`);
+    showToast(`Exercício encerrado: lote ${batchRef(batch)} com ${entries.length} partida(s). Resultado ${result < 0 ? 'de prejuízo' : 'de lucro'} de ${formatCents(Math.abs(result))} transferido para ${dest.code}.`);
     navigate('consultaLotes');
 };

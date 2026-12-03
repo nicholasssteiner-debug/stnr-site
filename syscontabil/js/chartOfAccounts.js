@@ -8,6 +8,7 @@
 // `buildDreConfig` distribui automaticamente as contas de resultado nos grupos da DRE.
 // `CHARTS` reúne os planos que uma atividade nova pode usar (padrão e religioso).
 import { RELIGIOUS_CHART, religiousDreGroupFor } from './chartReligioso.js';
+import { RELIGIOUS_RULES } from './chartReligiosoRegras.js';
 
 const TYPE_BY_GROUP = { 1: 'Ativo', 2: 'Passivo', 3: 'Receita', 4: 'Despesa' };
 
@@ -409,10 +410,27 @@ export const buildDreConfig = (accounts, groupIds, groupFor = dreGroupFor) => {
     return config;
 };
 
+// Regras por conta, como no AASI:
+//   subType = tipo de subconta exigida no lançamento (FUNC, FORN, CLIE...)
+//   alloc   = conta de alocação (pendência): débitos e créditos são casados na tela Alocação
+// No plano padrão só as contas de pendência são marcadas (sem exigir subconta, para não travar
+// atividades antigas); no religioso as regras vêm do AASI (chartReligiosoRegras.js).
+const PADRAO_ALLOC = [
+    '1.1.02.001', '1.1.02.002', '1.1.02.006', '1.1.05.001', '1.1.05.002', '1.1.05.003', '1.1.05.004', '1.1.05.005',
+    '1.1.07.001', '2.1.01.001', '2.1.01.002', '2.1.01.003', '2.1.01.004', '2.1.01.005', '2.1.03.001',
+    '2.1.06.001', '2.1.06.002', '2.1.07.001',
+];
+const PADRAO_RULES = Object.fromEntries(PADRAO_ALLOC.map(c => [c, { alloc: 1 }]));
+
+const withRules = (accounts, rules) => accounts.map(a => {
+    const r = rules[a.code];
+    return r ? { ...a, ...(r.sub ? { subType: r.sub } : {}), ...(r.alloc ? { alloc: true } : {}) } : a;
+});
+
 // Planos disponíveis ao criar uma atividade; a atividade guarda o id em `state.chartId`
 export const CHARTS = {
-    padrao: { id: 'padrao', label: 'Plano padrão (comércio + serviços)', accounts: FULL_CHART, dreGroupFor },
-    religioso: { id: 'religioso', label: 'Plano de Contas Religioso', accounts: RELIGIOUS_CHART, dreGroupFor: religiousDreGroupFor },
+    padrao: { id: 'padrao', label: 'Plano padrão (comércio + serviços)', accounts: withRules(FULL_CHART, PADRAO_RULES), dreGroupFor },
+    religioso: { id: 'religioso', label: 'Plano de Contas Religioso', accounts: withRules(RELIGIOUS_CHART, RELIGIOUS_RULES), dreGroupFor: religiousDreGroupFor },
 };
 export const getChart = (id) => CHARTS[id] || CHARTS.padrao;
 

@@ -59,6 +59,7 @@
     <datalist id="dl-contas-conc"></datalist>
     <datalist id="dl-contas-padrao"></datalist>
     <datalist id="dl-contas-pl"></datalist>
+    <datalist id="dl-contas-aloc"></datalist>
 
     <!-- ===================== Menu lateral ===================== -->
     <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/60 z-30 md:hidden" onclick="closeSidebar()"></div>
@@ -77,6 +78,8 @@
             <button onclick="navigate('novoLote')" id="nav-novoLote" class="nav-btn"><i data-lucide="plus" class="w-[18px] h-[18px]"></i> Novo Lançamento</button>
             <button onclick="navigate('consultaLotes')" id="nav-consultaLotes" class="nav-btn"><i data-lucide="search" class="w-[18px] h-[18px]"></i> Consulta de Lotes</button>
             <button onclick="navigate('conciliacao')" id="nav-conciliacao" class="nav-btn"><i data-lucide="check-square" class="w-[18px] h-[18px]"></i> Conciliação</button>
+            <button onclick="navigate('alocacao')" id="nav-alocacao" class="nav-btn"><i data-lucide="link-2" class="w-[18px] h-[18px]"></i> Alocação</button>
+            <button onclick="navigate('periodos')" id="nav-periodos" class="nav-btn"><i data-lucide="calendar-check" class="w-[18px] h-[18px]"></i> Fechamento de Mês</button>
 
             <div class="nav-section">Relatórios</div>
             <button onclick="navigate('razao')" id="nav-razao" class="nav-btn"><i data-lucide="book-open" class="w-[18px] h-[18px]"></i> Razão Contábil</button>
@@ -185,29 +188,36 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                         <div>
-                            <label class="lbl" for="nl-lote-id">Número do Lote</label>
+                            <label class="lbl" for="nl-doctype">Tipo de lote</label>
+                            <select id="nl-doctype" class="input" onchange="onLoteDocTypeChange(this.value)"></select>
+                        </div>
+                        <div>
+                            <label class="lbl" for="nl-lote-id">Número (tipo · mês)</label>
                             <input type="text" id="nl-lote-id" readonly class="input font-mono">
                         </div>
                         <div>
                             <label class="lbl" for="nl-date">Data do Lançamento</label>
-                            <input type="date" id="nl-date" class="input">
+                            <input type="date" id="nl-date" class="input" onchange="onLoteDateChange()">
+                            <p id="nl-closed-warning" class="text-xs text-danger mt-1 hidden"><i data-lucide="lock" class="w-3 h-3 inline"></i> Mês fechado: não aceita lançamento.</p>
                         </div>
                         <div class="md:col-span-3">
-                            <label class="lbl" for="nl-desc">Histórico</label>
+                            <label class="lbl" for="nl-desc">Histórico do lote</label>
                             <input type="text" id="nl-desc" placeholder="Histórico ou descrição do fato contábil..." class="input" autocomplete="off">
                         </div>
                     </div>
 
                     <div class="card overflow-x-auto mb-6">
-                        <table class="tbl compact min-w-[1000px]">
+                        <table class="tbl compact min-w-[1100px]">
                             <thead>
                                 <tr>
-                                    <th class="w-1/4">Conta (pesquise)</th>
-                                    <th class="w-1/5">Subconta</th>
-                                    <th class="w-1/5">Centro de Custo</th>
-                                    <th class="w-24">D / C</th>
-                                    <th class="w-40 text-right">Valor (R$)</th>
-                                    <th class="w-14"></th>
+                                    <th class="w-[20%]">Conta (pesquise)</th>
+                                    <th class="w-[15%]">Subconta</th>
+                                    <th class="w-[13%]">Centro de Custo</th>
+                                    <th>Histórico da partida</th>
+                                    <th class="w-32" title="Só em conta de alocação">Vencimento</th>
+                                    <th class="w-20">D / C</th>
+                                    <th class="w-32 text-right">Valor (R$)</th>
+                                    <th class="w-12"></th>
                                 </tr>
                             </thead>
                             <tbody id="novo-lote-tbody"></tbody>
@@ -235,8 +245,11 @@
                             <div id="nl-warning" class="hidden flex items-center gap-2 text-danger text-sm font-medium">
                                 <i data-lucide="alert-circle" class="w-4 h-4"></i> <span id="nl-warning-text">Lançamento não bate!</span>
                             </div>
-                            <button id="btn-save-lote" onclick="saveNovoLote()" class="btn btn-success w-full md:w-auto px-6" disabled>
-                                <i data-lucide="save" class="w-[18px] h-[18px]"></i> <span id="btn-save-lote-text">Salvar Lote</span>
+                            <button id="btn-save-lote-open" onclick="saveNovoLote(false)" class="btn btn-ghost w-full md:w-auto" disabled title="Fica aberto (rascunho): não entra nos relatórios até ser atualizado">
+                                <i data-lucide="file-clock" class="w-[18px] h-[18px]"></i> Salvar aberto
+                            </button>
+                            <button id="btn-save-lote" onclick="saveNovoLote(true)" class="btn btn-success w-full md:w-auto px-6" disabled title="Salva e atualiza: entra nos relatórios">
+                                <i data-lucide="save" class="w-[18px] h-[18px]"></i> <span id="btn-save-lote-text">Salvar e atualizar</span>
                             </button>
                         </div>
                     </div>
@@ -248,9 +261,15 @@
                 <div class="card">
                     <div class="card-head flex flex-wrap items-center justify-between gap-3">
                         <div class="relative w-full md:w-96">
-                            <input type="text" id="consulta-search" oninput="renderConsultaLotes()" placeholder="Procurar por lote, histórico ou data..." class="input pl-10">
+                            <input type="text" id="consulta-search" oninput="renderConsultaLotes()" placeholder="Procurar por lote (MI 3), histórico ou data..." class="input pl-10">
                             <i data-lucide="search" class="absolute left-3 top-2.5 muted w-[18px] h-[18px]"></i>
                         </div>
+                        <select id="consulta-tipo" class="input w-auto" onchange="renderConsultaLotes()"><option value="">Todos os tipos</option></select>
+                        <select id="consulta-status" class="input w-auto" onchange="renderConsultaLotes()">
+                            <option value="">Abertos e atualizados</option>
+                            <option value="aberto">Só abertos</option>
+                            <option value="atualizado">Só atualizados</option>
+                        </select>
                         <span id="consulta-count" class="text-sm muted"></span>
                     </div>
                     <div id="consulta-list" class="min-h-[200px]"></div>
@@ -332,6 +351,102 @@
                 </div>
             </section>
 
+            <!-- ---------- Alocação de pendências ---------- -->
+            <section id="view-alocacao" class="view-section hidden flex flex-col gap-6">
+                <div class="card">
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="lbl" for="aloc-acc">Conta de alocação</label>
+                            <input type="text" list="dl-contas-aloc" id="aloc-acc" onchange="setAlocacaoAccount(this.value)" placeholder="Ex.: adiantamentos, fornecedores, depósitos não identificados" class="input" autocomplete="off">
+                            <p id="aloc-empty-plan" class="text-xs text-warn mt-2 hidden">Nenhuma conta de alocação no plano. Marque a regra "Conta de alocação" no Plano de Contas (botão de regras da conta).</p>
+                        </div>
+                        <div>
+                            <label class="lbl" for="aloc-sub">Subconta</label>
+                            <select id="aloc-sub" class="input" onchange="setAlocacaoSub(this.value)" disabled><option value="">Selecione a conta primeiro</option></select>
+                        </div>
+                        <div>
+                            <label class="lbl" for="aloc-cc">Departamento</label>
+                            <select id="aloc-cc" class="input" onchange="setAlocacaoCc(this.value)"></select>
+                        </div>
+                    </div>
+                    <p class="px-6 pb-4 text-xs muted">Como no AASI: cada débito da pendência é casado com o(s) crédito(s) que o baixam. O conjunto precisa somar zero e ficar na mesma subconta e no mesmo departamento. Só lotes atualizados aparecem; partida alocada trava a edição do lote.</p>
+                </div>
+
+                <div id="aloc-content-area" class="card overflow-hidden hidden">
+                    <div class="card-head flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-xl font-bold">Pendências da conta</h3>
+                            <p id="aloc-acc-info" class="muted text-sm">--</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 no-print">
+                            <select class="input w-auto" onchange="setAlocacaoShow(this.value)">
+                                <option value="abertos">Só em aberto</option>
+                                <option value="alocados">Só alocadas</option>
+                                <option value="todos">Todas</option>
+                            </select>
+                            <button class="btn btn-ghost btn-sm" onclick="autoAllocatePairs()" title="Casa débito × crédito de mesmo valor, mesma subconta e departamento"><i data-lucide="wand-2" class="w-4 h-4"></i> Alocar pares de mesmo valor</button>
+                            <button class="btn btn-ghost btn-sm" onclick="exportTableCSV('aloc-table', 'alocacao.csv')"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-[var(--border)] border-b border-stnr-border">
+                        <div class="stat"><span class="stat-label">Saldo em aberto</span><span id="aloc-saldo" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Partidas em aberto</span><span id="aloc-abertos" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Vencidas (saldo)</span><span id="aloc-vencido" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Conjuntos alocados</span><span id="aloc-conjuntos" class="stat-value text-ok">--</span></div>
+                    </div>
+                    <div class="p-3 border-b border-stnr-border flex flex-wrap items-center gap-3 no-print">
+                        <span id="aloc-sel-info" class="text-sm flex-1"></span>
+                        <button class="btn btn-ghost btn-sm" onclick="clearAllocSelection()">Limpar seleção</button>
+                        <button id="aloc-btn" class="btn btn-primary btn-sm" onclick="allocateSelected()" disabled><i data-lucide="link-2" class="w-4 h-4"></i> Alocar selecionadas</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="tbl min-w-[1000px]" id="aloc-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-10 text-center">✓</th>
+                                    <th class="w-24">Data</th>
+                                    <th class="w-32">Lote</th>
+                                    <th class="w-24">Subconta</th>
+                                    <th class="w-20">Depto</th>
+                                    <th>Histórico</th>
+                                    <th class="w-24">Venc.</th>
+                                    <th class="w-32 text-right">Débito</th>
+                                    <th class="w-32 text-right">Crédito</th>
+                                    <th class="w-36 text-center">Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aloc-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="p-3 text-xs muted border-t border-stnr-border" id="aloc-count"></div>
+                </div>
+            </section>
+
+            <!-- ---------- Fechamento de Mês ---------- -->
+            <section id="view-periodos" class="view-section hidden">
+                <div class="max-w-4xl mx-auto card overflow-hidden">
+                    <div class="card-head">
+                        <h3 class="text-lg font-bold">Fechamento de Mês</h3>
+                        <p class="muted text-sm">Como o período do AASI: mês fechado não aceita lançamento, edição, exclusão, atualização nem estorno. Só se fecha o mês sem lotes abertos. Para corrigir um mês fechado, reabra-o (ou lance o ajuste no mês corrente).</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="tbl min-w-[600px]">
+                            <thead>
+                                <tr>
+                                    <th>Mês</th>
+                                    <th class="w-20 text-center">Lotes</th>
+                                    <th class="w-24 text-center">Abertos</th>
+                                    <th class="w-40 text-right">Movimento (D)</th>
+                                    <th class="w-28 text-center">Situação</th>
+                                    <th class="w-32 text-center">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="periodos-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- ---------- Razão ---------- -->
             <section id="view-razao" class="view-section hidden flex flex-col gap-6">
                 <div class="card">
@@ -409,6 +524,10 @@
                         <h2>Balancete de Verificação</h2>
                         <p id="balancete-period-label"></p>
                         <label id="balancete-by-dept-wrap" class="inline-flex items-center gap-2 text-xs muted mt-2 cursor-pointer no-print"><input type="checkbox" id="balancete-by-dept" class="chk" checked onchange="renderBalancete()"> Detalhar cada conta por departamento (a linha da conta é o depto 0, totalizador)</label>
+                        <div class="flex flex-wrap items-center gap-3 mt-2 no-print">
+                            <label class="inline-flex items-center gap-2 text-xs muted cursor-pointer"><input type="checkbox" id="balancete-off-nature" class="chk" onchange="renderBalancete()"> Só contas fora de natureza (saldo contrário à natureza)</label>
+                            <span id="balancete-off-count" class="text-xs"></span>
+                        </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="tbl min-w-[900px]" id="balancete-table">
@@ -610,7 +729,7 @@
                     <input type="radio" name="ws-modal-mode" id="ws-modal-religioso" value="religioso">
                     <div>
                         <div class="text-sm font-medium">Começar do zero — Plano de Contas Religioso</div>
-                        <div class="text-xs muted">Plano de contas da ANP Educação 1622 (sem subcontas e departamentos), sem lançamentos. Totalizadoras não aceitam lançamentos.</div>
+                        <div class="text-xs muted">Plano de contas da ANP Educação 1622, com as regras do AASI (subconta exigida e contas de alocação), sem lançamentos. Totalizadoras não aceitam lançamentos.</div>
                     </div>
                 </label>
                 <label class="dre-item border border-stnr-border">
@@ -656,6 +775,31 @@
             <div class="flex justify-end gap-3">
                 <button type="button" onclick="closeClosingModal()" class="btn btn-ghost">Cancelar</button>
                 <button type="submit" id="closing-submit" class="btn btn-primary"><i data-lucide="lock" class="w-4 h-4"></i> Gerar lote de encerramento</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal: regras da conta -->
+    <div id="rules-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 hidden opacity-0 transition-opacity duration-300 p-4">
+        <form onsubmit="saveAccountRules(event)" class="card p-6 w-full max-w-md shadow-2xl">
+            <div class="flex items-center gap-2 mb-1">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5 text-stnr-accent"></i>
+                <h3 class="text-lg font-bold">Regras da conta</h3>
+            </div>
+            <p class="muted text-sm mb-5" id="rules-acc"></p>
+            <label class="lbl" for="rules-subtype">Subconta exigida no lançamento</label>
+            <select id="rules-subtype" class="input mb-2"></select>
+            <p class="text-xs muted mb-5">Com tipo definido, a conta só aceita lançamento em subconta (ex.: a matrícula do funcionário). Crie as subcontas pelo "+" da conta.</p>
+            <label class="dre-item border border-stnr-border mb-6">
+                <input type="checkbox" id="rules-alloc" class="chk">
+                <div>
+                    <div class="text-sm font-medium">Conta de alocação (pendência)</div>
+                    <div class="text-xs muted">Débitos e créditos são casados na tela Alocação; aceita vencimento por partida.</div>
+                </div>
+            </label>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeAccountRules()" class="btn btn-ghost">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i> Salvar regras</button>
             </div>
         </form>
     </div>

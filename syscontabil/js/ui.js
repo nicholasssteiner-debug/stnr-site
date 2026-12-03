@@ -58,6 +58,8 @@ const TITLES = {
     novoLote: 'Novo Lançamento',
     consultaLotes: 'Consulta de Lotes',
     conciliacao: 'Conciliação de Partidas',
+    alocacao: 'Alocação de Pendências',
+    periodos: 'Fechamento de Mês',
     razao: 'Razão Contábil',
     balancete: 'Balancete de Verificação',
     balanco: 'Balanço Patrimonial',

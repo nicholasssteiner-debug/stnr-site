@@ -16,6 +16,10 @@ syscontabil/
     state.js              estado compartilhado, valores padrão e normalização
     chartOfAccounts.js    plano de contas padrão (340 contas, comércio + serviços) e mapeamento da DRE
     chartReligioso.js     Plano de Contas Religioso (gerado do AASI da ANP; não editar à mão)
+    chartReligiosoRegras.js regras por conta do religioso (subconta exigida, alocação), geradas do AASI
+    batchMeta.js          tipos de lote e numeração, situação aberto/atualizado, meses fechados, tipos de subconta
+    allocation.js         alocação de pendências (casar débitos e créditos)
+    periods.js            fechamento de mês
     utils.js              dinheiro em centavos, máscara 1.234,56, datas locais, escape HTML
     ui.js                 toasts, modal de confirmação, navegação, menu mobile, CSV/impressão
     auth.js               login / cadastro
@@ -32,7 +36,8 @@ syscontabil/
 Dependências entre módulos (setas = importa):
 
 ```
-main ─► ui, auth, workspaces, accounts, costCenters, lotes, reports, dre, reconcile
+main ─► ui, auth, workspaces, accounts, costCenters, lotes, reports, dre, reconcile, allocation, periods
+batchMeta ─► state, utils   (usado por accounts, lotes, reports, reconcile, closing, allocation, periods)
 accounts ─► state, utils, ui, workspaces
 lotes ─► state, utils, ui, workspaces, accounts, costCenters
 reports ─► state, utils, ui, accounts
@@ -104,6 +109,32 @@ workspaces ─► firebase, state, utils, ui
   mostram. Para desfazer, exclua o lote na Consulta de Lotes.
 - Relatórios aceitam período (De/Até). Razão e Balancete mostram saldo anterior;
   o Balanço usa a posição até a data final.
+
+## Recursos trazidos do AASI (dez/2026)
+
+- **Tipo de lote** (`docType`: MI, MB, MR, PG; EN = encerramento automático) com número próprio
+  por tipo e mês (`docNum`): aparece como "MI 3 · 12/2026". O `id` interno (LOTE-0001) não muda.
+  Lotes antigos ficam "sem tipo".
+- **Situação do lote**: "Salvar aberto" grava `status: 'aberto'` (rascunho, fora de relatórios,
+  conciliação, alocação e encerramento); "Salvar e atualizar" efetiva. Sem `status` = atualizado
+  (compatível com os lotes antigos). Lote atualizado só se edita voltando a aberto (confirmação).
+- **Estorno**: gera lote atualizado com D/C invertidos na data de hoje (`reversalOf` / `reversedBy`).
+  Lote estornado não se edita nem se exclui; excluir o estorno libera o original.
+- **Fechamento de mês** (`closedMonths`: 'AAAA-MM'): mês fechado não aceita lançamento, edição,
+  exclusão, (des)atualização, estorno nem encerramento. Só fecha mês sem lote aberto.
+- **Histórico e vencimento por partida** (`memo`, `due`): histórico vazio = o do lote; vencimento só em
+  conta de alocação.
+- **Regras da conta** (`subType`, `alloc`; botão de regras no Plano de Contas):
+  `subType` (FUNC, FORN, CLIE, DIV, ENTI, CTB, DEPTO) exige subconta no lançamento — conta que já tem
+  lançamento direto (atividade antiga) continua aceitando; `alloc` marca conta de pendência. No religioso
+  as regras vêm do AASI (`CHAR_2` e `BIT_1` do V_CHART_UPD: 210 com subconta, 55 de alocação); no padrão
+  só contas de pendência têm `alloc`. Regra gravada na conta (inclusive vazia/false) prevalece sobre a do plano.
+- **Alocação** (tela própria): casa partidas da mesma conta/subconta e departamento com soma zero em
+  um conjunto `allocSet` (AL-0001; contador `nextAllocSeq`). Mostra saldo em aberto e vencidas; "Alocar pares
+  de mesmo valor" casa D×C 1 para 1. Partida alocada trava edição, exclusão e desatualização do lote.
+- **Contas fora de natureza**: filtro no Balancete (saldo contrário à natureza da conta).
+
+Regerar as regras do religioso: `Projetos\Plano de Contas Religioso\extrair_regras_aasi.py`.
 
 ## Integração DRACMA (`dracma.js`)
 

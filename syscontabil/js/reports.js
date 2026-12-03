@@ -6,6 +6,7 @@
 import { state } from './state.js';
 import { toCents, formatCents, formatDateBR, escapeHtml } from './utils.js';
 import { navigate } from './ui.js';
+import { postedBatches, batchRef } from './batchMeta.js';
 import { getAccount, sortedAccounts, hasChildren, isSelfOrDescendant, isDebitNature, isReducing, codeFromInput, getResultAccount, getSubAccounts, isSubAccountCode, displayCode } from './accounts.js';
 
 // ---------- Filtros ----------
@@ -16,12 +17,13 @@ const inPeriod = (date) => (!period.from || date >= period.from) && (!period.to 
 // Partida dentro do departamento selecionado
 export const entryInScope = (e) => !period.cc || e.ccId === period.cc;
 
+// Só lotes atualizados entram nos relatórios (lote aberto é rascunho, como no AASI)
 // Lotes dentro do período selecionado
-export const getPeriodBatches = () => state.batches.filter(b => inPeriod(b.date));
+export const getPeriodBatches = () => postedBatches().filter(b => inPeriod(b.date));
 // Lotes anteriores ao início do período (para saldo anterior)
-export const getOpeningBatches = () => period.from ? state.batches.filter(b => b.date < period.from) : [];
+export const getOpeningBatches = () => period.from ? postedBatches().filter(b => b.date < period.from) : [];
 // Lotes até a data final (posição patrimonial)
-export const getBatchesUntil = () => state.batches.filter(b => !period.to || b.date <= period.to);
+export const getBatchesUntil = () => postedBatches().filter(b => !period.to || b.date <= period.to);
 
 export const setPeriod = (field, value) => {
     period[field] = value || '';
@@ -102,7 +104,7 @@ export const fillSubAccountSelect = (selectEl, contaCode, { onlyWithEntries = fa
     let subs = getSubAccounts(contaCode);
     if (onlyWithEntries) {
         const used = new Set();
-        for (const b of state.batches) for (const e of b.entries) used.add(e.accountCode);
+        for (const b of postedBatches()) for (const e of b.entries) used.add(e.accountCode);
         subs = subs.filter(a => !hasChildren(a.code) && used.has(a.code));
     }
     if (subs.length === 0) { selectEl.innerHTML = '<option value="">Não possui subcontas</option>'; selectEl.disabled = true; return 0; }
@@ -175,14 +177,14 @@ export const renderRazaoContent = () => {
             const cents = toCents(e.value);
             if (e.type === 'D') tD += cents; else tC += cents;
             running += (e.type === 'D') === debitNature ? cents : -cents;
-            const desc = escapeHtml(batch.description)
+            const desc = escapeHtml(e.memo || batch.description)
                 + (e.accountCode !== acc.code ? ` <span class="muted">(${escapeHtml(displayCode(e.accountCode))})</span>` : '')
                 + (batch.kind === 'closing' ? ' <span class="badge badge-gray">encerramento</span>' : '')
                 + (e.reconciled ? ' <span class="badge badge-green" title="Partida conciliada">✓</span>' : '');
             rows.push(`
                 <tr>
                     <td>${formatDateBR(batch.date)}</td>
-                    <td class="font-mono">${escapeHtml(batch.id)}</td>
+                    <td class="font-mono whitespace-nowrap" title="${escapeHtml(batch.id)}">${escapeHtml(batchRef(batch))}</td>
                     <td>${desc}</td>
                     <td class="muted text-xs" title="${escapeHtml(ccName(e.ccId))}">${escapeHtml(e.ccId)}</td>
                     <td class="text-right">${e.type === 'D' ? formatCents(cents) : ''}</td>
@@ -221,9 +223,15 @@ export const renderBalancete = () => {
         if (e.type === 'D') gD += toCents(e.value); else gC += toCents(e.value);
     }
 
+    // Contas fora de natureza (saldo contrário à natureza da conta), como o relatório do AASI
+    const onlyOff = !!document.getElementById('balancete-off-nature')?.checked;
+    let offCount = 0;
     const rows = [];
     const line = (acc, code, name, openBal, mov, level, cls = '', extra = '') => {
         const finalBal = openBal + natureBalance(acc, mov.d, mov.c);
+        const off = finalBal < 0 && cls !== 'row-synth';
+        if (off && cls !== 'row-dept') offCount++;
+        if (onlyOff && !off) return;
         rows.push(`
             <tr class="${cls}">
                 <td class="font-mono" style="padding-left:${0.75 + (level - 1) * 0.9}rem">${code}</td>
@@ -261,7 +269,12 @@ export const renderBalancete = () => {
         }
     }
 
-    tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="6" class="empty">Nenhum movimento no período.</td></tr>';
+    tbody.innerHTML = rows.length ? rows.join('') : `<tr><td colspan="6" class="empty">${onlyOff ? 'Nenhuma conta fora de natureza ✓' : 'Nenhum movimento no período.'}</td></tr>`;
+    const offEl = document.getElementById('balancete-off-count');
+    if (offEl) {
+        offEl.innerText = offCount ? `${offCount} conta(s) fora de natureza` : 'nenhuma conta fora de natureza';
+        offEl.classList.toggle('text-danger', offCount > 0);
+    }
     document.getElementById('balancete-t-deb').innerText = formatCents(gD);
     document.getElementById('balancete-t-cre').innerText = formatCents(gC);
     const diff = gD - gC;

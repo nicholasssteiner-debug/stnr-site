@@ -34,6 +34,8 @@ export const createDefaultState = (chartId = 'padrao') => {
         dreConfig: buildDreConfig(chart.accounts, DRE_GROUP_IDS, chart.dreGroupFor),
         costCenters: [{ id: 'CC-01', name: 'Sede Administrativa' }],
         nextBatchSeq: 1,
+        closedMonths: [],   // meses fechados 'AAAA-MM' (não aceitam lançamento nem alteração)
+        nextAllocSeq: 1,    // numeração dos conjuntos de alocação (AL-0001...)
     };
 };
 
@@ -72,6 +74,19 @@ export const normalizeState = (raw, fallbackName = 'Sem Nome') => {
         if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
     }
 
+    // Regras do plano (subconta exigida, alocação): contas antigas sem a regra gravada herdam a do plano.
+    // Regra gravada (inclusive vazia/false, quando o usuário desligou) prevalece.
+    const chartByCode = new Map(getChart(s.chartId || def.chartId).accounts.map(a => [a.code, a]));
+    const ruleOf = (a) => {
+        const base = chartByCode.get(String(a.code)) || {};
+        const out = {};
+        if (a.subType !== undefined) out.subType = String(a.subType || '');
+        else if (base.subType) out.subType = base.subType;
+        if (a.alloc !== undefined) out.alloc = !!a.alloc;
+        else if (base.alloc) out.alloc = true;
+        return out;
+    };
+
     return {
         workspaceName: s.workspaceName || fallbackName,
         activeTab: s.activeTab || def.activeTab,
@@ -82,14 +97,25 @@ export const normalizeState = (raw, fallbackName = 'Sem Nome') => {
                 ...(a.role ? { role: a.role } : {}),
                 ...(a.nature === 'D' || a.nature === 'C' ? { nature: a.nature } : {}),   // natureza explícita (plano religioso)
                 // subconta: código livre + conta-mãe (o código interno é parent.sub)
-                ...(a.sub ? { sub: String(a.sub), parent: String(a.parent || a.code.slice(0, a.code.lastIndexOf('.'))) } : {}),
+                ...(a.sub ? { sub: String(a.sub), parent: String(a.parent || a.code.slice(0, a.code.lastIndexOf('.'))) } : ruleOf(a)),
             }))
             : def.accounts,
         batches,
         dreConfig,
         costCenters: Array.isArray(s.costCenters) && s.costCenters.length ? s.costCenters.map(c => ({ id: String(c.id), name: String(c.name || '') })) : def.costCenters,
         nextBatchSeq: Math.max(Number(s.nextBatchSeq) || 1, maxSeq + 1),
+        closedMonths: Array.isArray(s.closedMonths) ? s.closedMonths.filter(m => /^\d{4}-\d{2}$/.test(m)).sort() : [],
+        nextAllocSeq: Math.max(Number(s.nextAllocSeq) || 1, maxAllocSeq(batches) + 1),
     };
+};
+
+const maxAllocSeq = (batches) => {
+    let max = 0;
+    for (const b of batches) for (const e of b.entries) {
+        const m = /(\d+)$/.exec(e.allocSet || '');
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+    }
+    return max;
 };
 
 export const normalizeBatch = (b) => ({
@@ -98,12 +124,26 @@ export const normalizeBatch = (b) => ({
     description: b.description || '',
     createdAt: Number(b.createdAt) || 0,
     ...(b.kind ? { kind: String(b.kind) } : {}),   // 'closing' = lote de encerramento do exercício
+    ...(b.updatedAt ? { updatedAt: Number(b.updatedAt) || 0 } : {}),
+    // Tipo de lote e número dentro do tipo/mês (como o AASI: MI 3 de 12/2026)
+    ...(b.docType ? { docType: String(b.docType), docNum: Number(b.docNum) || 0 } : {}),
+    // Situação: só grava 'aberto'; sem o campo, o lote é atualizado (compatível com os lotes antigos)
+    ...(b.status === 'aberto' ? { status: 'aberto' } : {}),
+    ...(b.postedAt ? { postedAt: Number(b.postedAt) || 0 } : {}),
+    // Estorno: ligação entre o lote original e o lote de estorno
+    ...(b.reversalOf ? { reversalOf: String(b.reversalOf) } : {}),
+    ...(b.reversedBy ? { reversedBy: String(b.reversedBy) } : {}),
     entries: Array.isArray(b.entries) ? b.entries.map(e => ({
         accountCode: String(e.accountCode),
         ccId: e.ccId || '',
         type: e.type === 'C' ? 'C' : 'D',
         value: Math.round((Number(e.value) || 0) * 100) / 100,  // reais com 2 casas
+        // Histórico e vencimento próprios da partida (como no item de lote do AASI)
+        ...(e.memo ? { memo: String(e.memo) } : {}),
+        ...(e.due && /^\d{4}-\d{2}-\d{2}$/.test(e.due) ? { due: e.due } : {}),
         // Conciliação: só grava os campos quando a partida está conciliada
         ...(e.reconciled ? { reconciled: true, reconciledAt: Number(e.reconciledAt) || 0 } : {}),
+        // Alocação: conjunto de partidas casadas (soma zero) na mesma conta/subconta/departamento
+        ...(e.allocSet ? { allocSet: String(e.allocSet), allocAt: Number(e.allocAt) || 0 } : {}),
     })) : [],
 });
