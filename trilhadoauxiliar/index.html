@@ -207,7 +207,7 @@ td .acoes{display:flex;flex-wrap:wrap;gap:6px}
     <p class="lede">Do básico à rotina diária. Cada material tem estudo, flashcards e um simulado. Ao terminar o simulado, você pede ao seu professor a liberação do próximo material.</p>
   </header>
   <div id="app"><p class="muted" style="margin-top:24px">Conectando…</p></div>
-  <footer>Material 0 baseado no Laboratório Contábil II (FAP, 2026). Materiais 1 a 7 baseados na rotina real de lotes da ANP Educação (2026). O progresso fica salvo na nuvem, no seu usuário.</footer>
+  <footer>Material 0 baseado no Laboratório Contábil II (FAP, 2026). Materiais 2 a 9 baseados na rotina real de lotes da ANP Educação (2026). O progresso fica salvo na nuvem, no seu usuário.</footer>
 </div>
 
 <script>
@@ -538,7 +538,7 @@ const MATERIAL0={n:0,parte:"Base",titulo:"Laboratório Contábil II",resumo:"Est
     ["Um professor pagou um material do próprio bolso e pediu reembolso. Quem é o beneficiário?",["A loja que emitiu a nota","O professor","A operadora do cartão","A Associação"],1,"Beneficiário é quem recebe o dinheiro. Aqui, o professor. O emitente continua sendo a loja."],
     ["Em que formato deve estar o anexo no DRACMA e para que serve?",["JPG, para o tesoureiro","PDF, para comprovar a despesa perante a auditoria","Word, para editar depois","Qualquer formato, só como registro"],1,"PDF, como comprovante para a auditoria."],
     ["NFS-e é a nota fiscal de:",["Produto","Serviço","Consumidor","Importação"],1,"NF-e = produto, NFS-e = serviço, NFC-e = consumidor."]],checklist:["Sei os 9 campos da USB com os códigos","Sei as 9 áreas da IASD com os códigos","Sei para que serve cada sistema: APS, DRACMA, AANS, AASI","Sei grupo, natureza e restrição das contas 1, 2, 3 e 4","Explico patrimoniais × resultado e sintéticas × analíticas","Sei o que é departamento e subconta, com exemplos","Sei os critérios para imobilizar um bem","Monto o lançamento de cartão (bruto, taxa, líquido) com as 3 contas","Explico o que é transitar um aviso e quando usar 1136001 (mesma raiz de CNPJ) ou 1136010 (raiz diferente)","Sei a ordem do fluxo do DRACMA","Sei a regra de cada campo do cadastro no DRACMA (emitente, data, valor, finalidade, anexo, beneficiário)"]};
-/* Trilha do Auxiliar — conteúdo dos Materiais 1 a 7.
+/* Trilha do Auxiliar — conteúdo dos Materiais 1 a 9.
    O Material 0 (Laboratório Contábil II) é lido do site/materialdeestudo pelo build.py.
    Cada material: n, parte, titulo, resumo, html (seções), cards [cat, frente, verso],
    questoes [pergunta, [a,b,c,d], índice certo, explicação], checklist [...].
@@ -547,14 +547,316 @@ const MATERIAL0={n:0,parte:"Base",titulo:"Laboratório Contábil II",resumo:"Est
 const MATERIAIS_NOVOS = [
 
 /* ======================================================================
-   MATERIAL 1 — A ANP EDUCAÇÃO NO AASI
+   MATERIAL 1 — EXCEL PARA A ROTINA CONTÁBIL
    ====================================================================== */
 {
-n:1, parte:"Saber", titulo:"A ANP Educação no AASI",
+n:1, parte:"Base", titulo:"Excel para a rotina contábil",
+resumo:"Do zero ao CSV de lote: a tela, os tipos de dado, fórmulas, filtros, cruzamento de listas, tabela dinâmica e as pegadinhas que mais estragam uma conferência.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.1</span><h2>Por que Excel, e o que você vai fazer com ele</h2>
+  <p class="why">Quase tudo que chega até você vem em planilha: o relatório de vendas da Cielo, o extrato do banco, a exportação do 7Edu, o razão do AASI. E quase tudo que você entrega sai de uma planilha: o CSV do lote. Não precisa ser especialista. Precisa dominar umas quinze coisas muito bem.</p></div>
+  <div class="flow" style="--cols:4">
+    <div class="st"><span class="n">1 · Receber</span><b>Abrir o arquivo certo</b><p>Relatório da Cielo, extrato, razão do AASI. Sem estragar zeros à esquerda e datas.</p></div>
+    <div class="st"><span class="n">2 · Arrumar</span><b>Deixar os dados limpos</b><p>Número como número, data como data, texto como texto.</p></div>
+    <div class="st"><span class="n">3 · Conferir</span><b>Cruzar e somar</b><p>Achar o que está numa lista e não está na outra. Somar por escola, por dia, por Doc.</p></div>
+    <div class="st"><span class="n">4 · Entregar</span><b>Montar o CSV</b><p>O arquivo que o AASI importa como lote.</p></div>
+  </div>
+  <div class="tip"><b>Regra de ouro</b>Nunca trabalhe em cima do arquivo original. Salve uma cópia com outro nome antes de mexer. Se algo der errado, você volta ao original.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.2</span><h2>A tela do Excel</h2>
+  <p class="why">Antes das fórmulas, os nomes das coisas. Quando alguém disser "olha a célula D14 da aba Cielo", você precisa saber onde clicar.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Nome</th><th>O que é</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pasta de trabalho</b></td><td>O arquivo inteiro (.xlsx)</td><td class="mono">Conferência Cielo 11-2026.xlsx</td></tr>
+      <tr><td><b>Planilha / aba</b></td><td>Cada "folha" do arquivo; os nomes ficam embaixo, à esquerda</td><td class="mono">Cielo</td>, <span class="mono">Razão</span></tr>
+      <tr><td><b>Coluna</b></td><td>Vertical, identificada por letra</td><td class="mono">A, B, … Z, AA, AB…</td></tr>
+      <tr><td><b>Linha</b></td><td>Horizontal, identificada por número</td><td class="mono">1, 2, 3…</td></tr>
+      <tr><td><b>Célula</b></td><td>O encontro de uma coluna com uma linha</td><td class="mono">D14</td></tr>
+      <tr><td><b>Intervalo</b></td><td>Um bloco de células, do canto de cima ao de baixo</td><td class="mono">A2:F500</td></tr>
+      <tr><td><b>Barra de fórmulas</b></td><td>A faixa acima das colunas que mostra o que <b>realmente</b> está na célula</td><td>Mostra <span class="mono">=B2-C2</span> quando a célula exibe 369,72</td></tr>
+      <tr><td><b>Caixa de nome</b></td><td>À esquerda da barra de fórmulas; mostra o endereço da célula selecionada. Digite um endereço ali e tecle Enter para pular até ele</td><td class="mono">D14</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>O que você vê não é o que está lá</b>A célula pode mostrar <span class="mono">123,24</span> e guardar <span class="mono">123,2366666</span>. A formatação só esconde casas decimais. Para saber o valor real, clique na célula e olhe a barra de fórmulas. É por isso que uma soma "dá 1 centavo de diferença".</div>
+  <h3>Atalhos que você vai usar todo dia</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Atalho</th><th>O que faz</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">Ctrl + C / Ctrl + V</td><td>Copiar / colar</td></tr>
+      <tr><td class="mono">Ctrl + Z</td><td>Desfazer (salva vidas: use sem medo)</td></tr>
+      <tr><td class="mono">Ctrl + seta</td><td>Pula até o fim do bloco de dados naquela direção. Ctrl + ↓ leva à última linha preenchida</td></tr>
+      <tr><td class="mono">Ctrl + Shift + seta</td><td>Seleciona do ponto atual até o fim do bloco. Ótimo para selecionar uma coluna inteira de dados</td></tr>
+      <tr><td class="mono">Ctrl + Home</td><td>Volta para a célula A1</td></tr>
+      <tr><td class="mono">F2</td><td>Edita a célula sem apagar o conteúdo</td></tr>
+      <tr><td class="mono">Esc</td><td>Cancela a edição (a célula volta como estava)</td></tr>
+      <tr><td class="mono">F4</td><td>Dentro de uma fórmula, coloca os cifrões ($) na referência (ver Módulo 1.4)</td></tr>
+      <tr><td class="mono">Alt + =</td><td>AutoSoma: escreve =SOMA() do bloco acima</td></tr>
+      <tr><td class="mono">Ctrl + Shift + L</td><td>Liga e desliga o filtro</td></tr>
+      <tr><td class="mono">Ctrl + Page Down / Up</td><td>Troca de aba</td></tr>
+      <tr><td class="mono">Ctrl + L</td><td>Localizar (no Excel em português). Também em Página Inicial › Localizar e Selecionar</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Olhe a barra de status</b>Selecione várias células com números: no rodapé do Excel aparecem <b>Soma</b>, <b>Média</b> e <b>Contagem</b>, sem fórmula nenhuma. É o jeito mais rápido de conferir o total de um lote. Se aparecer só "Contagem" e não "Soma", os números estão como texto (ver Módulo 1.3).</div>
+  <div class="prose"><p><b>Congelar painéis</b> (Exibir › Congelar Painéis › Congelar Linha Superior): mantém o cabeçalho visível quando você desce por 2.000 linhas de razão.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.3</span><h2>Os três tipos de dado e as pegadinhas</h2>
+  <p class="why">Noventa por cento dos problemas de conferência vêm daqui: um número que o Excel acha que é texto, uma data que virou outra, um Doc que perdeu o zero.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Tipo</th><th>Como reconhecer</th><th>Exemplos na rotina</th></tr></thead>
+    <tbody>
+      <tr><td><b>Número</b></td><td>Encosta à <b>direita</b> da célula; dá para somar</td><td>Valor bruto, taxa, líquido</td></tr>
+      <tr><td><b>Texto</b></td><td>Encosta à <b>esquerda</b>; não soma</td><td>Histórico, nome do aluno, Doc com zero à esquerda</td></tr>
+      <tr><td><b>Data</b></td><td>Encosta à direita; por dentro é um número (dias desde 1900)</td><td>Data da venda, vencimento da parcela</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Pegadinha 1 · Número guardado como texto</h3>
+  <div class="prose">
+    <p>Aparece um <b>triângulo verde</b> no canto da célula e o valor encosta à esquerda. A soma ignora essas células, sem avisar. Acontece muito em arquivos exportados de sistemas (Cielo, 7Edu, banco).</p>
+    <p><b>Como corrigir:</b> selecione a coluna › clique no losango amarelo de aviso › <b>Converter em Número</b>. Se não aparecer o aviso: Dados › <b>Texto para Colunas</b> › Concluir. Isso força o Excel a reler a coluna.</p>
+  </div>
+  <h3>Pegadinha 2 · Ponto e vírgula trocados</h3>
+  <div class="prose">
+    <p>No Brasil, o Excel usa <b>vírgula para decimais</b> e <b>ponto para milhar</b>: <span class="mono">1.234,56</span>. Arquivos em formato americano vêm como <span class="mono">1,234.56</span>, e o Excel lê errado: vira texto ou vira um número mil vezes maior.</p>
+    <p><b>Como corrigir:</b> Dados › Texto para Colunas › Avançar › Avançar › botão <b>Avançado</b> › separador decimal "." e de milhar ",". Ou use Localizar e Substituir com cuidado, numa cópia.</p>
+  </div>
+  <h3>Pegadinha 3 · Zero à esquerda some</h3>
+  <div class="prose">
+    <p>O Doc da Cielo <span class="mono">080766</span> vira <span class="mono">80766</span> quando o Excel o trata como número. Na hora de procurar esse Doc no razão do AASI, onde está escrito <span class="mono">Doc 080766</span>, não acha.</p>
+    <p><b>Como evitar:</b> ao importar, marque a coluna como <b>Texto</b> (Módulo 1.8). Se já perdeu, recupere com <span class="mono">=TEXTO(A2;"000000")</span>, que devolve sempre 6 dígitos.</p>
+  </div>
+  <h3>Pegadinha 4 · Data que vira outra</h3>
+  <div class="prose">
+    <p><span class="mono">03/12/2026</span> pode ser 3 de dezembro (Brasil) ou 12 de março (EUA). Se o arquivo veio de um sistema americano, o Excel pode inverter dia e mês, e só quando o dia passa de 12 ele "desiste" e deixa como texto. Resultado: metade da coluna invertida e metade como texto.</p>
+    <p><b>Como conferir:</b> formate a coluna como <span class="mono">dd/mmm/aaaa</span> (Ctrl + 1 › Personalizado). Ver "03/dez/2026" escrito por extenso tira a dúvida.</p>
+  </div>
+  <div class="check"><b>Antes de conferir qualquer coisa</b>Selecione a coluna de valores e olhe a barra de status. Se a <b>Contagem</b> for maior que a quantidade de números somados, tem célula como texto ali dentro.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.4</span><h2>Fórmulas: o básico que resolve quase tudo</h2>
+  <p class="why">Toda fórmula começa com <span class="mono">=</span>. No Excel em português, os argumentos são separados por <b>ponto e vírgula</b> ( ; ), não por vírgula.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Fórmula</th><th>O que faz</th><th>Uso na rotina</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">=B2-C2</td><td>Conta simples (+ − * /)</td><td>Líquido = bruto − taxa</td></tr>
+      <tr><td class="mono">=SOMA(F2:F80)</td><td>Soma o intervalo</td><td>Total do lote, total do repasse</td></tr>
+      <tr><td class="mono">=ARRED(B2/3;2)</td><td>Arredonda para 2 casas</td><td>Valor de cada parcela</td></tr>
+      <tr><td class="mono">=SE(G2=0;"OK";"DIFERENÇA")</td><td>Testa uma condição</td><td>Marcar linhas que não bateram</td></tr>
+      <tr><td class="mono">=ABS(G2)</td><td>Tira o sinal</td><td>Comparar débito e crédito pelo valor</td></tr>
+      <tr><td class="mono">=SEERRO(fórmula;"não achou")</td><td>Troca um erro por um texto</td><td>Deixar o #N/D legível (Módulo 1.6)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Arrastar fórmulas e o cifrão ($)</h3>
+  <div class="prose">
+    <p>Escreva a fórmula na primeira linha e arraste pela <b>alça</b> (o quadradinho no canto inferior direito da célula), ou dê duplo clique nela para preencher até o fim dos dados. O Excel ajusta as referências: <span class="mono">=B2-C2</span> vira <span class="mono">=B3-C3</span> na linha de baixo. Isso se chama <b>referência relativa</b>.</p>
+    <p>Às vezes você <b>não quer</b> que a referência ande. Exemplo: todas as vendas usam a taxa que está na célula <span class="mono">H1</span>. Escreva <span class="mono">=B2*$H$1</span>. O cifrão "trava" a coluna e a linha. Com o cursor dentro da referência, a tecla <b>F4</b> coloca os cifrões.</p>
+  </div>
+  <h3>O problema dos centavos: parcelas</h3>
+  <div class="prose">
+    <p>Caso real: venda de R$ 2.000,00 em 6x na CAL, com taxa de R$ 32,82. Líquido = 1.967,18. Dividindo por 6 dá 327,8633… Não existe 0,33 centavo.</p>
+    <p>Se você arredondar as seis para 327,86, a soma dá 1.967,16. Faltam 2 centavos e o lote não fecha. A Cielo resolve jogando a diferença em <b>uma</b> parcela. No AASI ficou assim:</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Parcela</th><th>Fórmula</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>1ª (a que absorve a diferença)</td><td class="mono">=B2-5*ARRED(B2/6;2)</td><td class="mono">327,88</td></tr>
+      <tr><td>2ª a 6ª</td><td class="mono">=ARRED(B2/6;2)</td><td class="mono">327,86</td></tr>
+      <tr><td><b>Soma</b></td><td></td><td class="mono"><b>1.967,18</b></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Sempre confira</b>A soma das parcelas tem que ser exatamente igual ao líquido. E o valor de cada parcela tem que ser igual ao que a Cielo mostra no relatório de recebíveis. Se a Cielo pôs a diferença em outra parcela, siga a Cielo.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.5</span><h2>Filtrar, classificar e localizar</h2>
+  <p class="why">Com 2.000 linhas de razão na tela, ninguém acha nada no olho. Estas três ferramentas reduzem a lista ao que importa.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Ferramenta</th><th>Onde fica</th><th>Para quê</th></tr></thead>
+    <tbody>
+      <tr><td><b>Formatar como Tabela</b></td><td>Página Inicial › Formatar como Tabela</td><td>Liga filtros, faixas coloridas e faz as fórmulas descerem sozinhas. Marque "Minha tabela tem cabeçalhos"</td></tr>
+      <tr><td><b>Filtro</b></td><td>Dados › Filtro (Ctrl + Shift + L)</td><td>Mostrar só a subconta 8972, só a CAL, só o mês 11</td></tr>
+      <tr><td><b>Filtro de texto "Contém"</b></td><td>Seta do filtro › Filtros de Texto › Contém</td><td>Achar todas as linhas com <span class="mono">480010</span> no histórico</td></tr>
+      <tr><td><b>Classificar</b></td><td>Dados › Classificar</td><td>Ordenar por valor para achar pares iguais lado a lado</td></tr>
+      <tr><td><b>Localizar</b></td><td>Página Inicial › Localizar e Selecionar</td><td>Achar um Doc ou um nome na planilha inteira ("Localizar tudo" lista todos)</td></tr>
+      <tr><td><b>Formatação Condicional</b></td><td>Página Inicial › Formatação Condicional</td><td>Pintar de vermelho o que deu diferença, ou destacar valores duplicados</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>Filtro ligado engana a soma</b>A função <span class="mono">SOMA</span> soma também as linhas escondidas pelo filtro. Para somar só o que está visível, use <span class="mono">=SUBTOTAL(9;F2:F2000)</span>. A barra de status já soma só o visível.</div>
+  <div class="check"><b>Cuidado ao classificar</b>Selecione a tabela inteira antes de classificar. Se você classificar só uma coluna, os valores se separam dos históricos e a planilha fica destruída (Ctrl + Z desfaz).</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.6</span><h2>Cruzar duas listas: PROCX, PROCV, CONT.SE e SOMASE</h2>
+  <p class="why">Esta é a habilidade mais importante da conferência: pegar uma lista (vendas da Cielo) e perguntar, linha por linha, "isto está na outra lista (o razão do AASI)?"</p></div>
+  <h3>PROCX: procurar e trazer</h3>
+  <div class="prose">
+    <p>Na aba <b>Cielo</b>, coluna A tem o Doc. Na aba <b>Razão</b>, coluna C tem o Doc e a coluna F tem o valor lançado. Na aba Cielo, escreva:</p>
+    <p class="mono">=PROCX(A2;Razão!C:C;Razão!F:F;"não lançado")</p>
+    <p>Lê-se: "procure o A2 na coluna C da aba Razão; quando achar, traga o valor da coluna F da mesma linha; se não achar, escreva <i>não lançado</i>".</p>
+    <p>Se o seu Excel não tiver PROCX (versões antigas), use <span class="mono">=PROCV(A2;Razão!C:F;4;0)</span>: procura A2 na <b>primeira</b> coluna do intervalo e traz a 4ª coluna dele. O <b>0 no fim é obrigatório</b>: significa "correspondência exata". Sem ele, o PROCV devolve um valor parecido, e errado.</p>
+  </div>
+  <h3>Os erros que aparecem e o que significam</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Erro</th><th>Significa</th><th>O que fazer</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">#N/D</td><td>Não achou</td><td>Pode ser falta de lançamento <b>ou</b> Doc com formato diferente (texto × número, zero à esquerda, espaço sobrando)</td></tr>
+      <tr><td class="mono">#VALOR!</td><td>Conta com texto</td><td>Alguma célula da conta é texto (Módulo 1.3)</td></tr>
+      <tr><td class="mono">#REF!</td><td>Referência apagada</td><td>Você excluiu a coluna ou aba que a fórmula usava</td></tr>
+      <tr><td class="mono">#DIV/0!</td><td>Divisão por zero</td><td>Célula vazia no divisor</td></tr>
+      <tr><td class="mono">####</td><td>Não é erro: coluna estreita</td><td>Alargue a coluna</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>Antes de concluir "não foi lançado"</b>Confira manualmente dois ou três #N/D. Se o Doc está lá no razão e o PROCX não achou, o problema é de formato: use <span class="mono">=ARRUMAR(A2)</span> para tirar espaços e <span class="mono">=TEXTO(A2;"000000")</span> para padronizar o Doc nas duas listas.</div>
+  <h3>Procurar um Doc dentro de um histórico</h3>
+  <div class="prose">
+    <p>No razão o Doc não fica sozinho numa coluna: está no meio do histórico, como em <span class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026</span>. Use curinga: <span class="mono">=CONT.SE(Razão!H:H;"*"&amp;A2&amp;"*")</span>. O asterisco significa "qualquer coisa antes ou depois". Resultado 0 = não achou; 1 = achou; 2 ou mais = apareceu mais de uma vez (parcelas, cancelamento, ou duplicidade: investigue).</p>
+  </div>
+  <h3>SOMASE e SOMASES: somar por critério</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Fórmula</th><th>Pergunta que responde</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">=SOMASE(B:B;"3311001";F:F)</td><td>Quanto soma o departamento 3311001 (CAL)?</td></tr>
+      <tr><td class="mono">=SOMASES(F:F;A:A;"1139008";C:C;"8972")</td><td>Quanto soma a 1139008 na subconta 8972?</td></tr>
+      <tr><td class="mono">=CONT.SE(A:A;A2)</td><td>Quantas vezes este Doc aparece? (maior que 1 = duplicado)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.7</span><h2>Tabela dinâmica e textos</h2>
+  <p class="why">A tabela dinâmica resume milhares de linhas em segundos. As funções de texto montam históricos padronizados sem digitar.</p></div>
+  <h3>Tabela dinâmica em 5 passos</h3>
+  <div class="flow" style="--cols:5">
+    <div class="st"><span class="n">1</span><b>Clique nos dados</b><p>Qualquer célula da tabela.</p></div>
+    <div class="st"><span class="n">2</span><b>Inserir</b><p>Inserir › Tabela Dinâmica › OK (nova planilha).</p></div>
+    <div class="st"><span class="n">3</span><b>Linhas</b><p>Arraste "Departamento" para Linhas.</p></div>
+    <div class="st"><span class="n">4</span><b>Valores</b><p>Arraste "Valor" para Valores (confira que diz "Soma de").</p></div>
+    <div class="st"><span class="n">5</span><b>Colunas</b><p>Opcional: "Subconta" em Colunas.</p></div>
+  </div>
+  <div class="prose"><p>Resultado: o total de cada escola por subconta. Serve para conferir, por exemplo, se o total do repasse do dia por escola bate com o que você baixou. Se os dados mudarem, clique com o botão direito na dinâmica › <b>Atualizar</b>.</p></div>
+  <h3>Funções de texto</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Fórmula</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">="Cancel. Ordem de Crédito - Doc. "&amp;A2&amp;" - "&amp;TEXTO(D2;"dd/mm/aaaa")</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026</td></tr>
+      <tr><td class="mono">=TEXTO(D2;"dd/mm/aaaa")</td><td>A data como texto. Sem o TEXTO, a data entra no histórico como um número (46370)</td></tr>
+      <tr><td class="mono">=ESQUERDA(A2;7)</td><td>Os 7 primeiros caracteres (ex.: a conta de "1139008/8972")</td></tr>
+      <tr><td class="mono">=DIREITA(A2;4)</td><td>Os 4 últimos</td></tr>
+      <tr><td class="mono">=EXT.TEXTO(A2;5;6)</td><td>6 caracteres a partir do 5º</td></tr>
+      <tr><td class="mono">=ARRUMAR(A2)</td><td>Tira espaços sobrando no começo, no fim e duplicados no meio</td></tr>
+      <tr><td class="mono">=MAIÚSCULA(A2)</td><td>Tudo em maiúsculas (bom para comparar nomes)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>Colar só os valores</b>Depois de montar uma coluna com fórmulas, copie e cole como <b>Valores</b> (botão direito › Opções de Colagem › ícone "123"). Assim o resultado não muda se você apagar a coluna de origem, e o CSV sai com o texto, não com a fórmula.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.8</span><h2>Abrir um CSV sem estragar, e montar o CSV do lote</h2>
+  <p class="why">CSV é um arquivo de texto puro: cada linha é um registro, e os campos são separados por ponto e vírgula. O AASI importa lotes nesse formato. Abrir um CSV com duplo clique é o jeito mais rápido de estragá-lo.</p></div>
+  <h3>Abrir um CSV recebido (Cielo, 7Edu, banco)</h3>
+  <div class="prose">
+    <p>Não dê duplo clique. Em um Excel em branco: <b>Dados › De Texto/CSV</b> › escolha o arquivo › <b>Transformar Dados</b>. Na tela que abre, clique no cabeçalho das colunas de Doc, NSU e Autorização e mude o tipo para <b>Texto</b>. Depois <b>Fechar e Carregar</b>.</p>
+    <p>Para só <b>olhar</b> um CSV, abra com o <b>Bloco de Notas</b> (botão direito › Abrir com). Você vê exatamente o que está no arquivo, sem o Excel "interpretar" nada.</p>
+  </div>
+  <h3>O CSV de lote do AASI (ANP Educação)</h3>
+  <div class="prose"><p>Você já viu o formato no Material 2. Aqui, como montar no Excel. Uma linha por lançamento, nove colunas, nesta ordem:</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Col.</th><th>Campo</th><th>Exemplo</th><th>Atenção</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Conta</td><td class="mono">1139008</td><td>7 dígitos</td></tr>
+      <tr><td>B</td><td>Subconta</td><td class="mono">8972</td><td>Vazia quando a conta não tem</td></tr>
+      <tr><td>C</td><td>Fundo</td><td class="mono">10</td><td></td></tr>
+      <tr><td>D</td><td>Departamento</td><td class="mono">3311001</td><td></td></tr>
+      <tr><td>E</td><td>Restrição</td><td class="mono">0A</td><td>Igual à da conta no padrão (ex.: 0A nas contas de cartão, 0E na 4121089)</td></tr>
+      <tr><td>F</td><td>Valor</td><td class="mono">-12324</td><td><b>Centavos</b>, débito +, crédito −</td></tr>
+      <tr><td>G</td><td>Aviso</td><td class="mono">N</td><td></td></tr>
+      <tr><td>H</td><td>Histórico</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026</td><td>Sem ponto e vírgula dentro</td></tr>
+      <tr><td>I</td><td>Data</td><td class="mono">14/12/2026</td><td>Vencimento, ou vazio</td></tr>
+    </tbody>
+  </table></div>
+  <div class="flow" style="--cols:3">
+    <div class="st"><span class="n">1</span><b>Linha 1</b><p>Só <span class="mono">1622</span> na A1. Nada de cabeçalho.</p></div>
+    <div class="st"><span class="n">2</span><b>Valor em centavos</b><p><span class="mono">=ARRED(valor*100;0)</span>, com o sinal certo. Cole como valores.</p></div>
+    <div class="st"><span class="n">3</span><b>Soma zero</b><p>A soma da coluna F tem que dar <b>0</b>. Se não der, o lote não fecha.</p></div>
+  </div>
+  <div class="flow" style="--cols:3">
+    <div class="st"><span class="n">4</span><b>Salvar como</b><p>Arquivo › Salvar como › tipo <b>CSV (separado por vírgulas)</b>. No Windows em português ele grava com ponto e vírgula.</p></div>
+    <div class="st"><span class="n">5</span><b>Não use "CSV UTF-8"</b><p>O AASI espera ANSI: com UTF-8 os acentos chegam quebrados (Comissão vira ComissÃ£o).</p></div>
+    <div class="st"><span class="n">6</span><b>Confira no Bloco de Notas</b><p>1ª linha <span class="mono">1622;;;;;;;;</span>, valores sem vírgula, datas dd/mm/aaaa.</p></div>
+  </div>
+  <div class="tip"><b>Como deve ficar no Bloco de Notas</b><span class="mono">1622;;;;;;;;<br>2139090;253;10;3311001;0A;37500;N;Cancel. Ordem de Crédito - Doc. 480010 - 12/11/2026;<br>4121089;;10;3311001;0E;-528;N;Cancel. Ordem de Crédito - Doc. 480010 - 12/11/2026;<br>1139008;8972;10;3311001;0A;-12324;N;Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026;14/12/2026</span></div>
+  <div class="check"><b>Depois de salvar, feche sem salvar de novo</b>Se você reabrir o CSV com duplo clique e salvar, o Excel pode reformatar datas e números. Se precisar corrigir, corrija na planilha de trabalho (.xlsx) e gere o CSV de novo. Salve o CSV na pasta <b>Downloads</b>.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 1.9</span><h2>Exercício guiado: conferir vendas Cielo × razão</h2>
+  <p class="why">Juntando tudo. Faça uma vez com o seu professor do lado.</p></div>
+  <div class="flow" style="--cols:4">
+    <div class="st"><span class="n">1</span><b>Duas abas</b><p>Aba "Cielo": relatório de vendas do dia (Doc, valor bruto, parcelas). Aba "Razão": razão da 2139090 do AASI no mesmo dia.</p></div>
+    <div class="st"><span class="n">2</span><b>Arrumar</b><p>Doc como texto de 6 dígitos nas duas abas. Valores como número.</p></div>
+    <div class="st"><span class="n">3</span><b>Cruzar</b><p>Na aba Cielo: <span class="mono">=CONT.SE(Razão!H:H;"*"&amp;A2&amp;"*")</span>. Filtre os zeros: vendas sem lançamento.</p></div>
+    <div class="st"><span class="n">4</span><b>Totais</b><p>Soma do bruto na Cielo = soma dos créditos da 2139090 no MI do dia. Se não bater, a diferença está nos zeros ou em valores trocados.</p></div>
+  </div>
+</section>
+`,
+cards:[
+  ["Tela","Célula D14","Coluna D, linha 14"],
+  ["Tela","Onde ver o valor real de uma célula","Na barra de fórmulas (a formatação pode esconder casas)"],
+  ["Tela","Soma rápida sem fórmula","Selecionar e olhar a barra de status"],
+  ["Atalhos","Ctrl + Shift + seta","Seleciona até o fim do bloco de dados"],
+  ["Atalhos","F4 dentro da fórmula","Põe o cifrão: trava a referência"],
+  ["Atalhos","Ctrl + Shift + L","Liga/desliga o filtro"],
+  ["Tipos","Número encostado à esquerda com triângulo verde","Número guardado como texto: não soma"],
+  ["Tipos","Doc 080766 virou 80766","Excel tratou como número; use =TEXTO(A2;\"000000\")"],
+  ["Tipos","Separador decimal no Brasil","Vírgula (1.234,56)"],
+  ["Fórmulas","Separador de argumentos no Excel em português","Ponto e vírgula ( ; )"],
+  ["Fórmulas","=ARRED(B2/6;2)","Valor da parcela com 2 casas"],
+  ["Fórmulas","Parcelas que não fecham por centavos","A diferença vai em uma parcela, como a Cielo fez"],
+  ["Fórmulas","Último argumento do PROCV","0 = correspondência exata (obrigatório)"],
+  ["Fórmulas","#N/D","Não achou: falta lançamento ou formato diferente"],
+  ["Fórmulas","Achar um Doc no meio do histórico","=CONT.SE(H:H;\"*\"&A2&\"*\")"],
+  ["Fórmulas","Somar só o que o filtro mostra","=SUBTOTAL(9;intervalo)"],
+  ["Fórmulas","Soma por escola e subconta","SOMASES ou tabela dinâmica"],
+  ["CSV","Abrir CSV recebido sem estragar","Dados › De Texto/CSV, colunas de Doc como Texto"],
+  ["CSV","Tipo ao salvar o CSV do lote","CSV (separado por vírgulas), nunca CSV UTF-8"],
+  ["CSV","Conferência final do CSV","Bloco de Notas: 1622;;;;;;;; e soma dos valores = 0"]
+],
+questoes:[
+  ["A célula mostra 123,24, mas a barra de fórmulas mostra 123,2366. Qual valor o Excel usa na soma?",["123,24","123,2366","Depende do formato","Nenhum"],1,"A formatação só esconde casas; a conta usa o valor real. Por isso se arredonda com ARRED."],
+  ["Você seleciona uma coluna de 50 valores e a barra de status mostra Contagem 50, mas a soma parece baixa. O mais provável é:",["Erro do Excel","Parte dos números está como texto","Filtro ligado","Faltam linhas"],1,"Texto entra na contagem e fica de fora da soma."],
+  ["Num relatório, o Doc 080766 aparece como 80766. Como recuperar os 6 dígitos?",["=VALOR(A2)","=TEXTO(A2;\"000000\")","=ARRED(A2;6)","Digitar um apóstrofo"],1,"TEXTO com máscara de 6 zeros devolve sempre 6 dígitos."],
+  ["Qual fórmula está escrita certo no Excel em português?",["=SOMA(F2,F80)","=SOMA(F2:F80)","SOMA(F2:F80)","=SUM(F2:F80)"],1,"Começa com =, usa nome em português e : para intervalo."],
+  ["Você escreveu =B2*H1 e arrastou para baixo, mas só a 1ª linha ficou certa. Faltou:",["ARRED","Travar a H1: =B2*$H$1","Usar SOMA","Converter em texto"],1,"Sem o cifrão, a referência H1 andou para H2, H3…"],
+  ["Venda: líquido 1.967,18 em 6x. Qual conjunto de parcelas está certo?",["6 × 327,86","6 × 327,87","327,88 + 5 × 327,86","327,86 + 5 × 327,88"],2,"A soma tem que dar exatamente o líquido; a diferença vai em uma parcela."],
+  ["=PROCV(A2;Razão!C:F;4;0). O que significa o 0?",["Devolver zero se não achar","Correspondência exata","Coluna zero","Ignorar maiúsculas"],1,"Sem o 0, o PROCV pode trazer um valor aproximado e errado."],
+  ["O PROCX deu #N/D para um Doc que você enxerga no razão. A causa mais provável é:",["Doc não lançado","Formato diferente: texto × número, espaço sobrando ou zero à esquerda","Fórmula travada","Aba protegida"],1,"Padronize com ARRUMAR e TEXTO antes de concluir que falta lançamento."],
+  ["Com filtro ligado mostrando só a CAL, =SOMA(F2:F900) devolve:",["Só a CAL","Todas as escolas, inclusive as escondidas","Zero","Erro"],1,"Para somar só o visível: SUBTOTAL(9;…)."],
+  ["Como achar quantas vezes o Doc 480010 aparece no meio dos históricos da coluna H?",["=PROCV(480010;H:H;1;0)","=CONT.SE(H:H;\"*480010*\")","=SOMA(H:H)","=PROCURAR(H:H)"],1,"O asterisco é curinga: qualquer texto antes ou depois."],
+  ["Um crédito de R$ 123,24 no CSV de lote fica:",["123,24","-123,24","-12324","12324"],2,"Centavos, crédito negativo."],
+  ["Ao salvar o CSV do lote, qual tipo escolher?",["CSV UTF-8","CSV (separado por vírgulas)","Texto Unicode","Pasta de Trabalho"],1,"Grava em ANSI com ponto e vírgula. UTF-8 quebra os acentos no AASI."],
+  ["Qual é a primeira linha do CSV de lote da ANP Educação?",["Conta;Subconta;Fundo;…","1622;;;;;;;;","Lote MI","A primeira linha de débito"],1,"Só a entidade, sem cabeçalho."],
+  ["Antes de salvar o CSV, a soma da coluna de valores deve ser:",["Igual ao total dos débitos","Zero","Positiva","Igual ao extrato"],1,"Débitos positivos e créditos negativos se anulam."],
+  ["Você precisa olhar um CSV recebido sem que nada mude. Melhor caminho:",["Duplo clique","Abrir no Bloco de Notas","Renomear para .xlsx","Abrir e salvar"],1,"O Bloco de Notas mostra o conteúdo exato."]
+],
+checklist:["Sei achar uma célula e ler o valor real na barra de fórmulas","Corrijo número como texto, data invertida e Doc sem zero","Uso SOMA, ARRED, SE e travo referência com $","Filtro, classifico e somo só o visível","Cruzo duas listas com PROCX/PROCV e CONT.SE","Faço uma tabela dinâmica por departamento","Monto histórico com & e TEXTO","Abro CSV recebido sem estragar","Monto e salvo o CSV de lote e confiro no Bloco de Notas"]
+},
+
+
+/* ======================================================================
+   MATERIAL 2 — A ANP EDUCAÇÃO NO AASI
+   ====================================================================== */
+{
+n:2, parte:"Saber", titulo:"A ANP Educação no AASI",
 resumo:"Entidade 1622, escolas e departamentos, como uma linha de lançamento é montada, os tipos de lote e o formato do CSV.",
 html:`
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 1.1</span><h2>Quem é a entidade 1622</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.1</span><h2>Quem é a entidade 1622</h2>
   <p class="why">Tudo o que você vai lançar acontece dentro de uma entidade só. Saber o que tem dentro dela evita metade dos erros.</p></div>
   <div class="prose">
     <p><b>1622 = ANP Educação.</b> O código junta o campo (<span class="mono">16</span> = ANP, Associação Norte Paranaense) com a área (<span class="mono">22</span> = Educação), exatamente como você estudou no Material 0.</p>
@@ -576,7 +878,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 1.2</span><h2>Como ler um departamento</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.2</span><h2>Como ler um departamento</h2>
   <p class="why">O departamento tem 7 dígitos: <span class="mono">331</span> + escola + 3 dígitos do setor.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Final</th><th>Setor</th><th>Exemplo</th><th>O que vai nele</th></tr></thead>
@@ -593,7 +895,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 1.3</span><h2>As 5 partes de uma linha de lançamento</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.3</span><h2>As 5 partes de uma linha de lançamento</h2>
   <p class="why">No AASI, uma linha não é só "conta e valor". São cinco campos, e cada um precisa estar certo.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Campo</th><th>O que é</th><th>Exemplo</th></tr></thead>
@@ -601,7 +903,7 @@ html:`
       <tr><td><b>Conta</b></td><td>Conta analítica do plano (7 dígitos)</td><td class="mono">2162001</td></tr>
       <tr><td><b>Subconta</b></td><td>Detalhe dentro da conta (banco, ano, CNPJ, matrícula…)</td><td class="mono">3822</td></tr>
       <tr><td><b>Fundo</b></td><td>Na 1622 é quase sempre o <b>10 – Fundo Operativo</b></td><td class="mono">10</td></tr>
-      <tr><td><b>Departamento</b></td><td>Onde (Módulo 1.2)</td><td class="mono">3310000</td></tr>
+      <tr><td><b>Departamento</b></td><td>Onde (Módulo 2.2)</td><td class="mono">3310000</td></tr>
       <tr><td><b>Restrição</b></td><td>0A ativo/passivo · 0E despesa · 2 receita não dízimo</td><td class="mono">0A</td></tr>
     </tbody>
   </table></div>
@@ -621,7 +923,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 1.4</span><h2>Os tipos de lote</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.4</span><h2>Os tipos de lote</h2>
   <p class="why">Todo lançamento entra no AASI dentro de um lote. A sigla do lote diz de onde ele veio e quem cuida dele.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Lote</th><th>Origem</th><th>Exemplo de descrição</th><th>Você vai fazer?</th></tr></thead>
@@ -643,7 +945,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 1.5</span><h2>O CSV de importação</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.5</span><h2>O CSV de importação</h2>
   <p class="why">Lote com muitas linhas não se digita: monta-se um CSV e importa no AASI. O formato é rígido; um detalhe errado e o arquivo é recusado ou entra trocado.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Regra</th><th>Como é</th></tr></thead>
@@ -669,7 +971,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 1.6</span><h2>Regras da casa</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 2.6</span><h2>Regras da casa</h2>
   <p class="why">Regras que o contador já definiu. Não são opinião: siga sempre.</p></div>
   <div class="pair">
     <div class="box"><span class="k">1</span><h3>Histórico igual ao par</h3><p>A linha que vai ser alocada contra outra repete o histórico dela <b>letra por letra</b>. Não invente texto explicativo.</p></div>
@@ -727,14 +1029,14 @@ checklist:["Sei a raiz de departamento de cada escola","Leio um departamento de 
 },
 
 /* ======================================================================
-   MATERIAL 2 — ALOCAÇÃO E CONCILIAÇÃO
+   MATERIAL 3 — ALOCAÇÃO E CONCILIAÇÃO
    ====================================================================== */
 {
-n:2, parte:"Saber", titulo:"Alocação e conciliação",
+n:3, parte:"Saber", titulo:"Alocação e conciliação",
 resumo:"Como os débitos e créditos se casam no AASI, a ordem certa para escolher o par e os erros que já custaram horas de correção.",
 html:`
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 2.1</span><h2>O que é alocar</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.1</span><h2>O que é alocar</h2>
   <p class="why">Metade do trabalho do auxiliar é lançar; a outra metade é amarrar o que foi lançado. É a alocação que diz que um item está resolvido.</p></div>
   <div class="prose">
     <p>Várias contas funcionam como <b>"ponte"</b>: um valor entra a crédito por um lote e sai a débito por outro. Exemplo: o Pix do aluno entra na 2162001 pelo <b>MB</b> (crédito) e sai pelo <b>ED</b> do 7Edu (débito).</p>
@@ -760,7 +1062,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 2.2</span><h2>As regras do AASI</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.2</span><h2>As regras do AASI</h2>
   <p class="why">O sistema tem limites. Conhecê-los evita lançamento inútil.</p></div>
   <div class="pair">
     <div class="box"><span class="k">Mesma conta e subconta</span><h3>Não cruza subconta</h3><p>Só aloca itens da <b>mesma conta e da mesma subconta</b>. Pix que caiu na 38040 não aloca com recibo lançado na 3822: primeiro transfere entre subcontas (D/C na própria 2162001).</p></div>
@@ -773,7 +1075,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 2.3</span><h2>Como escolher o par certo</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.3</span><h2>Como escolher o par certo</h2>
   <p class="why">O erro mais caro da rotina é casar por valor. Duas famílias pagam R$ 850,00 no mesmo dia; casou trocado, e as duas ficam erradas.</p></div>
   <div class="flow" style="--cols:4">
     <div class="st"><span class="n">1</span><b>Comprovante</b><p>DOC/NSU do cartão, nome no comprovante do Pix, anexo do lote. É a prova.</p></div>
@@ -786,7 +1088,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 2.4</span><h2>Sintomas e o que fazer</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 3.4</span><h2>Sintomas e o que fazer</h2>
   <p class="why">Como reconhecer cada problema olhando o pendente.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Sintoma</th><th>O que é</th><th>O que fazer</th></tr></thead>
@@ -834,14 +1136,14 @@ checklist:["Explico o que é alocar e o que é o pendente","Sei as 6 regras do A
 },
 
 /* ======================================================================
-   MATERIAL 3 — MB: MOVIMENTO BANCÁRIO
+   MATERIAL 4 — MB: MOVIMENTO BANCÁRIO
    ====================================================================== */
 {
-n:3, parte:"Fazer", titulo:"MB – Atualização Bancária",
+n:4, parte:"Fazer", titulo:"MB – Atualização Bancária",
 resumo:"O lote diário do extrato: contas bancárias, cada tipo de linha do extrato e para onde vai, aplicações automáticas e o lote mensal de rendimentos.",
 html:`
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 3.1</span><h2>A rotina diária</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.1</span><h2>A rotina diária</h2>
   <p class="why">Todo dia útil o extrato do dia anterior vira um lote MB. Sem MB em dia, nada mais se aloca: o Pix do aluno só existe no AASI depois do MB.</p></div>
   <div class="flow" style="--cols:5">
     <div class="st"><span class="n">1</span><b>Baixar</b><p>OFX de cada conta, pasta <i>0 - Auxiliares\\MB\\Extratos</i>.</p></div>
@@ -853,7 +1155,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 3.2</span><h2>As contas bancárias</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.2</span><h2>As contas bancárias</h2>
   <p class="why">A conta do AASI muda se o banco é da Sede ou da escola. A subconta é sempre o número da conta.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Conta</th><th>Subconta</th><th>Banco</th><th>Depto</th></tr></thead>
@@ -870,20 +1172,20 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 3.3</span><h2>Cada linha do extrato, para onde vai</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.3</span><h2>Cada linha do extrato, para onde vai</h2>
   <p class="why">A contrapartida do banco depende do que é a linha. Esta tabela é o coração do MB.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Linha no extrato</th><th>Débito</th><th>Crédito</th><th>Detalhe</th></tr></thead>
     <tbody>
       <tr><td>Pix recebido, depósito, TED recebida</td><td>Banco</td><td class="mono">2162001</td><td>Sub = mesma do banco; histórico com o nome do pagador</td></tr>
       <tr><td>Liquidação de Cobrança (boletos)</td><td>Banco</td><td class="mono">2162001</td><td>3822 = boletos do 7Edu · 1437348 = Advex</td></tr>
-      <tr><td>Venda Cartão de Crédito (repasse Cielo)</td><td>Banco</td><td class="mono">2162001</td><td>Depois sai pelo MR Baixa Cartões (Material 4)</td></tr>
+      <tr><td>Venda Cartão de Crédito (repasse Cielo)</td><td>Banco</td><td class="mono">2162001</td><td>Depois sai pelo MR Baixa Cartões (Material 5)</td></tr>
       <tr><td>Tarifa bancária</td><td class="mono">4121088</td><td>Banco</td><td>Sem subconta, restr. 0E, depto da conta</td></tr>
       <tr><td>Aplicação automática</td><td class="mono">1113001</td><td>Banco</td><td>Sub = banco + dígito</td></tr>
       <tr><td>Resgate automático</td><td>Banco</td><td class="mono">1113001</td><td>Mesma subconta da aplicação</td></tr>
       <tr><td>Transferência entre contas próprias</td><td>Banco que recebe</td><td>Banco que envia</td><td><b>Um lançamento só</b>, na data em que entra</td></tr>
       <tr><td>Fatura do cartão corporativo</td><td class="mono">2139009</td><td>Banco</td><td>Sub = final do cartão</td></tr>
-      <tr><td>Pagamento a fornecedor / conta de consumo</td><td colspan="2"><b>Não entra no MB</b></td><td>Vai no PG do Dracma (Material 6)</td></tr>
+      <tr><td>Pagamento a fornecedor / conta de consumo</td><td colspan="2"><b>Não entra no MB</b></td><td>Vai no PG do Dracma (Material 8)</td></tr>
     </tbody>
   </table></div>
   <h3>Pix agregado</h3>
@@ -892,7 +1194,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 3.4</span><h2>Lote mensal: Aplicações Financeiras</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.4</span><h2>Lote mensal: Aplicações Financeiras</h2>
   <p class="why">Uma vez por mês, o rendimento das aplicações entra como receita, dividido entre as escolas.</p></div>
   <div class="ts">
     <div class="t"><div class="tn"><code>1113001</code>Aplicação (sub do banco)</div><div class="tb"><div>rendimento</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
@@ -903,7 +1205,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 3.5</span><h2>Conferência antes de atualizar</h2></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 4.5</span><h2>Conferência antes de atualizar</h2></div>
   <ul class="clean">
     <li>O saldo final de cada banco no AASI bate com o extrato do dia.</li>
     <li>Toda entrada está na 2162001 com a <b>subconta do mesmo banco</b>.</li>
@@ -944,14 +1246,14 @@ checklist:["Sei a conta e a subconta de cada banco","Classifico Pix, liquidaçã
 },
 
 /* ======================================================================
-   MATERIAL 4 — CARTÕES CIELO
+   MATERIAL 5 — CARTÕES CIELO
    ====================================================================== */
 {
-n:4, parte:"Fazer", titulo:"Cartões Cielo – provisão e baixa",
-resumo:"O ciclo completo do cartão: venda no 7Edu, MI de Provisão Cartões, repasse no MB, MR de Baixa Cartões, cancelamentos e conferência com a carta da Cielo.",
+n:5, parte:"Fazer", titulo:"Cartões Cielo – provisão e baixa",
+resumo:"O ciclo completo do cartão: venda no 7Edu, MI de Provisão Cartões, repasse no MB, MR de Baixa Cartões e conferência com a carta da Cielo. O cancelamento tem material próprio (Material 6).",
 html:`
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 4.1</span><h2>O ciclo do cartão</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.1</span><h2>O ciclo do cartão</h2>
   <p class="why">No Material 0 você viu bruto, taxa e líquido. Aqui está como isso roda todo dia na ANP, em quatro lotes diferentes.</p></div>
   <div class="flow" style="--cols:4">
     <div class="st"><span class="n">1 · ED</span><b>Recibo no 7Edu</b><p>O aluno paga no cartão. O ED debita a <span class="mono">2139090</span> e baixa a mensalidade.</p></div>
@@ -963,7 +1265,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 4.2</span><h2>MI – Provisão Cartões</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.2</span><h2>MI – Provisão Cartões</h2>
   <p class="why">Um lote por dia de venda, montado a partir das vendas da Cielo.</p></div>
   <h3>Venda de R$ 1.000,00 em 4x, taxa 3%</h3>
   <div class="ts">
@@ -984,7 +1286,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 4.3</span><h2>MR – Baixa Cartões</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.3</span><h2>MR – Baixa Cartões</h2>
   <p class="why">Quando a Cielo paga, a parcela sai do "a receber".</p></div>
   <div class="ts">
     <div class="t"><div class="tn"><code>2162001 / 3822</code>Depósito do MB</div><div class="tb"><div>repasse</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
@@ -998,21 +1300,15 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 4.4</span><h2>Cancelamento e chargeback</h2>
-  <p class="why">A ANP segue o mesmo padrão da FAP, com uma subconta própria para cancelamentos.</p></div>
-  <div class="tw"><table>
-    <thead><tr><th>Momento</th><th>Lançamento</th></tr></thead>
-    <tbody>
-      <tr><td><b>Cancelou a venda</b> (MI)</td><td>D <span class="mono">2139090</span> (estorna o bruto) · C <span class="mono">4121089</span> (comissão devolvida) · C <span class="mono">1139008 / 8972</span> "Cancelamento Cartões – Cielo", <b>uma linha por vencimento</b>.</td></tr>
-      <tr><td>Parcelas originais</td><td>Ficam <b>abertas</b> na sub 11. Não baixe parcelas futuras.</td></tr>
-      <tr><td><b>Repasse</b> (MR)</td><td>A parcela da sub 11 é baixada contra o cancelamento da sub 8972 do <b>mesmo vencimento</b>.</td></tr>
-      <tr><td><b>Contestação / chargeback</b></td><td>Mesmo caminho, com o débito na conta onde o 7Edu deixou o crédito do cliente (ex.: <span class="mono">2161018</span> sub 1001). Monte com o contador.</td></tr>
-    </tbody>
-  </table></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.4</span><h2>Cancelamento e contestação: só a ideia</h2>
+  <p class="why">O assunto tem um material inteiro, o Material 6. Aqui, só o essencial para entender o ciclo.</p></div>
+  <div class="prose">
+    <p>Quando uma venda é cancelada ou contestada, as parcelas da sub 11 <b>ficam abertas</b>. O cancelamento entra como <b>crédito na 1139008 / 8972</b>, uma linha por vencimento, e a comissão volta (crédito na 4121089). No repasse, a parcela da sub 11 e o cancelamento da 8972 do mesmo vencimento são baixados juntos no MR.</p>
+  </div>
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 4.5</span><h2>Conferência com a Cielo</h2></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 5.5</span><h2>Conferência com a Cielo</h2></div>
   <div class="prose">
     <p><b>Carta / recebíveis da Cielo</b> = saldo da sub 11 − saldo da sub 8972 − tarifas ainda não descontadas. Concilie pela <b>1139008 inteira</b>, não só pela sub 11.</p>
     <p>A máquina traz o <b>CNPJ da escola</b>: dá para descobrir venda feita na máquina de outra escola.</p>
@@ -1060,14 +1356,275 @@ checklist:["Desenho o ciclo ED → MI → MB → MR","Monto o MI de uma venda pa
 },
 
 /* ======================================================================
-   MATERIAL 5 — 7EDU: LOTES ED E CAIXA DAS ESCOLAS
+   MATERIAL 6 — CANCELAMENTO E CONTESTAÇÃO CIELO
    ====================================================================== */
 {
-n:5, parte:"Fazer", titulo:"7Edu – lotes ED e caixa das escolas",
+n:6, parte:"Fazer", titulo:"Cancelamento e contestação Cielo",
+resumo:"Do zero: o que é cancelamento e chargeback, por que existe a subconta 8972, o MI do cancelamento linha por linha, contra o quê vai o débito, a baixa no repasse e a conferência com a carta da Cielo. Com os casos reais de 2026.",
+html:`
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.1</span><h2>Antes de tudo: o que você já precisa ter na cabeça</h2>
+  <p class="why">Cancelamento é a parte mais difícil do cartão porque mexe em três contas e em datas futuras. Se o Material 5 ainda não está firme, volte nele. Aqui vai um resumo do que acontece numa venda normal.</p></div>
+  <div class="prose"><p>Caso real (CAL, 12/11/2026): uma família paga <b>R$ 375,00 em 3x</b> na máquina da escola. Doc <span class="mono">480010</span>. A Cielo cobra <b>R$ 5,28</b> de taxa e vai pagar o líquido (R$ 369,72) em 3 parcelas de R$ 123,24.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Quando</th><th>Lote</th><th>O que acontece</th></tr></thead>
+    <tbody>
+      <tr><td>Dia da venda</td><td><b>ED</b> (7Edu)</td><td>A secretaria emite o recibo como "cartão". O ED <b>debita</b> a <span class="mono">2139090/253</span> (R$ 375,00) e baixa a mensalidade.</td></tr>
+      <tr><td>Dia da venda</td><td><b>MI</b> Provisão Cartões</td><td><b>Credita</b> a <span class="mono">2139090/253</span> (R$ 375,00), debita a taxa na <span class="mono">4121089</span> (R$ 5,28) e debita a <span class="mono">1139008/11</span> em 3 linhas de R$ 123,24, cada uma com o seu vencimento.</td></tr>
+      <tr><td>Cada vencimento</td><td><b>MB</b> + <b>MR</b></td><td>A Cielo deposita; o MB credita a <span class="mono">2162001/3822</span>; o MR Baixa Cartões debita a 2162001 e credita a parcela da <span class="mono">1139008/11</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>2139090 / 253</code>Prestação de Contas – Cielo</div><div class="tb"><div>375,00 (ED)</div><div>375,00 (MI)</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>1139008 / 11</code>Cartões a Receber – Cielo</div><div class="tb"><div>123,24 · 14/12<br>123,24 · 12/01<br>123,24 · 11/02</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+    <div class="t"><div class="tn"><code>4121089</code>Comissão Operadoras</div><div class="tb"><div>5,28</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <div class="tip"><b>Guarde esta ideia</b>A <span class="mono">2139090</span> é uma conta de passagem: o ED e o MI se anulam nela (alocação pelo Doc). A <span class="mono">1139008/11</span> é o dinheiro que a Cielo ainda vai pagar, parcela por parcela, com data.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.2</span><h2>Cancelamento, estorno e contestação (chargeback)</h2>
+  <p class="why">Três palavras que aparecem nos relatórios e nos históricos. Elas mudam o histórico do lançamento e às vezes a conta do débito.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Termo</th><th>Quem pede</th><th>Exemplos</th><th>Como você fica sabendo</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cancelamento</b></td><td>A <b>escola</b>, na máquina ou no portal da Cielo</td><td>Valor digitado errado, venda passada duas vezes, cartão errado, família desistiu, passou na máquina de outra escola</td><td>Aparece no relatório de vendas/recebíveis da Cielo como cancelamento; a escola avisa; o valor é descontado de um repasse</td></tr>
+      <tr><td><b>Contestação / chargeback</b></td><td>O <b>dono do cartão</b>, no banco dele</td><td>"Não reconheço esta compra", desacordo comercial</td><td>A Cielo desconta do repasse com o nome "contestação" ou "chargeback"; às vezes a escola nem sabe</td></tr>
+      <tr><td><b>Estorno da comissão</b></td><td>Automático</td><td>Quando a venda é cancelada ou contestada, a Cielo devolve a taxa que tinha cobrado</td><td>O líquido descontado é menor que o bruto</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>O efeito financeiro é o mesmo nos três casos: <b>a Cielo não vai mais pagar aquela venda</b> (ou vai tomar de volta o que já pagou). Para recuperar, ela <b>desconta dos próximos repasses</b> da escola, normalmente nas <b>mesmas datas</b> em que as parcelas da venda iam ser pagas.</p>
+    <p>Por isso o cancelamento tem data: uma venda em 3x cancelada gera 3 descontos, um em cada vencimento. No dia 14/12, a Cielo "paga" a parcela de R$ 123,24 e, no mesmo repasse, "desconta" R$ 123,24 do cancelamento. Líquido daquela venda no dia: zero.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.3</span><h2>Por que existe a subconta 8972</h2>
+  <p class="why">A pergunta natural é: "se a venda foi cancelada, por que não baixo as parcelas da sub 11 de uma vez?" Porque o relatório da Cielo continua mostrando as parcelas, e a conferência fica impossível.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Subconta</th><th>Nome</th><th>Natureza normal</th><th>O que guarda</th></tr></thead>
+    <tbody>
+      <tr><td class="code">1139008 / 11</td><td>Cartões a Receber – Cielo</td><td>Devedora (D)</td><td>Cada parcela que a Cielo deve pagar, com vencimento</td></tr>
+      <tr><td class="code">1139008 / 8972</td><td>Cancelamento Cartões – Cielo</td><td>Credora (C)</td><td>Cada desconto de cancelamento/contestação que a Cielo vai fazer, com vencimento</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>A ANP Educação adotou em outubro de 2026 o <b>mesmo padrão da FAP</b> (que usa a subconta 1100 para isso): as parcelas originais ficam <b>abertas</b> na sub 11, e o cancelamento entra como <b>crédito</b> na sub 8972, <b>uma linha por vencimento</b>, com o mesmo valor da parcela.</p>
+    <p>Vantagens: a sub 11 continua espelhando o que a Cielo mostra em "parcelas a receber"; a sub 8972 espelha os "descontos a fazer"; e no dia do repasse as duas são baixadas juntas, exatamente como a Cielo faz.</p>
+  </div>
+  <div class="check"><b>Regra número 1 do cancelamento</b>No dia do cancelamento, <b>não mexa</b> nas parcelas da sub 11. Elas só saem no MR, no dia em que vencem.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.4</span><h2>O MI do cancelamento, linha por linha</h2>
+  <p class="why">O cancelamento entra no <b>MI Provisão Cartões do dia em que a Cielo registrou o cancelamento</b>, junto com as vendas daquele dia. Não precisa de lote separado.</p></div>
+  <div class="prose"><p>Caso real: a venda 480010 (CAL, R$ 375,00 em 3x) foi cancelada no mesmo dia. No <b>MI-14 de 13/11/2026</b> (Provisão Cartões de 12/11) entraram, além das vendas do dia, estas linhas:</p></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Conta / sub</th><th>Depto</th><th>Valor</th><th>Histórico</th><th>Por quê</th></tr></thead>
+    <tbody>
+      <tr><td><b>D</b></td><td class="mono">2139090 / 253</td><td class="mono">3311001</td><td class="mono">375,00</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 12/11/2026</td><td>Desfaz o crédito da venda (o bruto). Ver Módulo 6.5: às vezes esse débito vai em outra conta</td></tr>
+      <tr><td><b>C</b></td><td class="mono">4121089</td><td class="mono">3311001</td><td class="mono">5,28</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 12/11/2026</td><td>A Cielo devolve a taxa. Mesmo valor da comissão lançada na venda</td></tr>
+      <tr><td><b>C</b></td><td class="mono">1139008 / 8972</td><td class="mono">3311001</td><td class="mono">123,24</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026</td><td>Desconto que a Cielo fará em 14/12</td></tr>
+      <tr><td><b>C</b></td><td class="mono">1139008 / 8972</td><td class="mono">3311001</td><td class="mono">123,24</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 12/01/2027</td><td>Desconto em 12/01</td></tr>
+      <tr><td><b>C</b></td><td class="mono">1139008 / 8972</td><td class="mono">3311001</td><td class="mono">123,24</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 11/02/2027</td><td>Desconto em 11/02</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip"><b>A conta que fecha o lançamento</b>Débito = 375,00. Créditos = 5,28 + 3 × 123,24 = 375,00. É a venda <b>de trás para frente</b>: o bruto volta, a taxa volta, e o líquido vira "desconto a fazer" nas mesmas datas.</div>
+  <h3>Regras de cada linha</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Regra</th></tr></thead>
+    <tbody>
+      <tr><td>Departamento</td><td>O <b>mesmo da venda</b> (a escola dona da máquina). Venda e-Class/online fica em 3310000, como na venda.</td></tr>
+      <tr><td>Subconta da 2139090</td><td>A <b>mesma da venda</b>: 253 máquina, 254 EasySchool, 255 e-Class.</td></tr>
+      <tr><td>Linhas da 8972</td><td><b>Uma por parcela ainda não paga</b>, com o <b>mesmo valor e o mesmo vencimento</b> da parcela da sub 11. Pegue do relatório de recebíveis da Cielo.</td></tr>
+      <tr><td>Vencimento</td><td>No <b>histórico</b> (dd/mm/aaaa) <b>e</b> na coluna <b>Data</b> do CSV. Sem a Data, a linha fica sem vencimento no AASI e atrapalha o analítico.</td></tr>
+      <tr><td>Comissão</td><td>Crédito na 4121089 igual à taxa da venda. Se a Cielo devolver valor diferente, siga a Cielo.</td></tr>
+      <tr><td>Restrição</td><td>0A na 2139090 e na 1139008; 0E na 4121089 (igual à venda).</td></tr>
+    </tbody>
+  </table></div>
+  <h3>No CSV</h3>
+  <div class="tip"><b>As mesmas linhas no arquivo de importação</b><span class="mono">2139090;253;10;3311001;0A;37500;N;Cancel. Ordem de Crédito - Doc. 480010 - 12/11/2026;<br>4121089;;10;3311001;0E;-528;N;Cancel. Ordem de Crédito - Doc. 480010 - 12/11/2026;<br>1139008;8972;10;3311001;0A;-12324;N;Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026;14/12/2026<br>1139008;8972;10;3311001;0A;-12324;N;Cancel. Ordem de Crédito - Doc. 480010 - 12/01/2027;12/01/2027<br>1139008;8972;10;3311001;0A;-12324;N;Cancel. Ordem de Crédito - Doc. 480010 - 11/02/2027;11/02/2027</span></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.5</span><h2>Contra o quê vai o débito: as três situações</h2>
+  <p class="why">Esta é a decisão que mais gera erro. O crédito sempre vai na 8972 e na 4121089. O débito do bruto depende do que aconteceu do lado do 7Edu.</p></div>
+  <div class="flow" style="--cols:3">
+    <div class="st"><span class="n">Situação A</span><b>Não havia recibo pago</b><p>A venda foi cancelada antes de virar recibo, ou o recibo nunca existiu (venda duplicada, valor errado). <b>D 2139090</b>. Aloca com a própria venda (C) do MI.</p></div>
+    <div class="st"><span class="n">Situação B</span><b>Aluno pagou e o valor virou crédito dele</b><p>O recibo do 7Edu já debitou a 2139090 e foi alocado com a venda. A escola devolveu ou deixou crédito ao aluno, e o 7Edu lançou <b>Crédito Externo</b> na 2161018/1001. <b>D 2161018/1001</b>.</p></div>
+    <div class="st"><span class="n">Situação C</span><b>Contestação (chargeback)</b><p>Mesmo raciocínio da B: o débito vai na conta onde o 7Edu deixou o crédito do cliente, normalmente <b>2161018/1001</b>. Histórico com "Contestação".</p></div>
+  </div>
+  <h3>Situação A · caso real CAL 220341 (agosto)</h3>
+  <div class="prose"><p>Venda de R$ 2.000,00 em 6x em 26/08 (MI-30), cancelada logo depois. O <b>MI-44 de 31/08</b> debitou a 2139090/253 em R$ 2.000,00, creditou a 4121089 em R$ 32,82 e a 8972 em 6 linhas (327,88 + 5 × 327,86). Na 2139090, o débito do cancelamento foi alocado com o crédito da venda do MI-30: um anulou o outro. Não existia recibo do 7Edu para esse Doc.</p></div>
+  <div class="ts">
+    <div class="t"><div class="tn"><code>2139090 / 253</code>CAL · Doc 220341</div><div class="tb"><div>2.000,00 (MI-44 cancel.)</div><div>2.000,00 (MI-30 venda)</div></div><div class="tl"><span>D</span><span>C</span></div></div>
+  </div>
+  <h3>Situação B · caso real EAC 647532 (setembro)</h3>
+  <div class="prose">
+    <p>Venda de R$ 7.896,50 em 11/02, com recibo no 7Edu (ED-176), já alocada na 2139090 em fevereiro. Em 02/09 a venda foi cancelada e o valor ficou como crédito do aluno: o 7Edu lançou <b>Crédito Externo</b> na 2161018/1001.</p>
+    <p>O <b>MI-23 de 16/09</b> ficou assim: <b>D 2161018/1001</b> 7.896,50 · C 4121089 146,10 · C 1139008/8972 em <b>14 linhas</b>, uma para cada repasse em que a Cielo ia descontar (de 08/09 a 14/12, valores diferentes, porque o desconto foi distribuído pelos repasses da escola).</p>
+    <p>Repare: se tivessem debitado a 2139090, ela ficaria com um débito sem par (venda e recibo já estavam alocados entre si), e a 2161018 ficaria com um crédito sobrando.</p>
+  </div>
+  <h3>Situação C · caso real CAL 479887 e 479925 (novembro)</h3>
+  <div class="prose">
+    <p>Duas vendas parceladas foram contestadas pelo dono do cartão. O 7Edu já tinha deixado o bruto (R$ 4.665,82) como Crédito Externo na 2161018/1001.</p>
+    <p>A <b>parcela 1</b> das duas vencia no próprio dia em que a contestação apareceu, e a Cielo descontou no repasse de 30/11. Por isso ela entrou no <b>MR-39</b>: a parcela saiu da sub 11 normalmente e o desconto (798,84 + 464,67) foi <b>debitado direto na 2161018/1001</b>, histórico <span class="mono">Contestação - Doc.479887 - 30/11/2026</span>.</p>
+    <p>As <b>parcelas futuras</b> entraram no <b>MI-42 de 30/11</b>: D 2161018/1001 (3.027,31 + 375,00) · C 1139008/8972 por parcela (<span class="mono">Contestação Ordem de Crédito - Doc. 479887 - Parc. 2 - 08/12</span>…) · C 4121089 (<span class="mono">Estorno Comissão Contestação - Doc. 479887</span>).</p>
+  </div>
+  <div class="check"><b>Na dúvida, pare</b>Antes de lançar, procure o Doc no razão da 2139090 e da 2161018. Venda e recibo já alocados entre si + Crédito Externo do aluno = Situação B ou C. Só venda aberta, sem recibo = Situação A. Qualquer outra coisa (recibo estornado no 7Edu, valor parcial, troca de escola): monte junto com o contador.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.6</span><h2>No dia do repasse: o MR</h2>
+  <p class="why">O cancelamento só "termina" quando a Cielo faz o desconto. Isso acontece no repasse, e você registra no MR Baixa Cartões daquele dia.</p></div>
+  <div class="prose"><p>Em 14/12, a Cielo vai pagar a parcela 1 da venda 480010 (R$ 123,24) e, no mesmo repasse, descontar o cancelamento (R$ 123,24). No banco, o repasse do dia chega <b>R$ 123,24 menor</b> do que a soma das parcelas que venceram. No MR:</p></div>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Conta / sub</th><th>Valor</th><th>Histórico</th></tr></thead>
+    <tbody>
+      <tr><td><b>C</b></td><td class="mono">1139008 / 11</td><td class="mono">123,24</td><td>A parcela normal (como qualquer outra do dia)</td></tr>
+      <tr><td><b>D</b></td><td class="mono">1139008 / 8972</td><td class="mono">123,24</td><td class="mono">Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026</td></tr>
+      <tr><td><b>D</b></td><td class="mono">2162001 / 3822</td><td class="mono">(repasse)</td><td>Os depósitos do dia, que já vieram com o desconto</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose"><p>Caso real (MR-24, repasse de 11/09/2026): a parcela do Doc 647532 de R$ 775,04 saiu da sub 11 a crédito, e a linha <span class="mono">Cancel Doc.647532 - 11/02/2026 - 02/09/2026 - 11/09/2026</span> saiu da 8972 a débito, também R$ 775,04. Efeito no caixa daquela venda: zero.</p></div>
+  <div class="tip"><b>Fórmula do repasse do dia</b>Depósitos Cielo do dia (2162001) = parcelas da sub 11 que venceram − descontos da 8972 que venceram − aluguel da máquina (se for o dia) − outros ajustes da Cielo. Se não fechar, falta alguma linha: procure no relatório de recebíveis da Cielo daquele dia.</div>
+  <h3>E se a Cielo descontar em outra data?</h3>
+  <div class="prose"><p>Acontece: a Cielo às vezes desconta o cancelamento de um repasse que não tem a parcela daquela venda (como no MR-17 de 14/05, que debitou a 8972 em 49,07 e 21,60 do Doc 647558). Siga <b>sempre o que a Cielo efetivamente descontou</b> no dia: debite a 8972 pelo valor descontado e aloque com a linha de crédito correspondente. Se o valor não bater com nenhuma linha da 8972, fale com o contador antes de forçar.</p></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.7</span><h2>Alocação: quem casa com quem</h2>
+  <p class="why">A alocação no AASI só casa itens da <b>mesma conta, mesma subconta e mesmo departamento</b>. Cada subconta tem os seus pares.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>Conta</th><th>Débito</th><th>Crédito</th><th>Quando alocar</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">1139008 / 11</td><td>Parcela (MI da venda)</td><td>Baixa da parcela (MR)</td><td>No MR de cada vencimento</td></tr>
+      <tr><td class="mono">1139008 / 8972</td><td>Desconto efetivo (MR)</td><td>Cancelamento por vencimento (MI)</td><td>No MR de cada vencimento</td></tr>
+      <tr><td class="mono">2139090 / 253</td><td>Débito do cancelamento (MI) <i>ou</i> recibo (ED)</td><td>Venda (MI)</td><td>Situação A: logo após o MI do cancelamento</td></tr>
+      <tr><td class="mono">2161018 / 1001</td><td>Débito do cancelamento/contestação (MI ou MR)</td><td>Crédito Externo do 7Edu</td><td>Situações B e C</td></tr>
+      <tr><td class="mono">4121089</td><td colspan="3">Conta de resultado: não se aloca</td></tr>
+    </tbody>
+  </table></div>
+  <div class="check"><b>Nunca cruze subcontas</b>Não tente alocar uma linha da 8972 com uma linha da 11, mesmo com valor e data iguais. São contas diferentes para o AASI. Elas "se encontram" no MR, cada uma com a sua baixa.</div>
+  <div class="check"><b>Mês fechado</b>Antes de alocar algo em um mês que já fechou, veja se o item não está num conjunto de alocação de um mês posterior. Alocar de novo dobra a alocação.</div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.8</span><h2>Conferência com a carta e o relatório da Cielo</h2>
+  <p class="why">No fim do mês (e na circularização), o saldo da 1139008 precisa bater com o que a Cielo diz que ainda vai pagar.</p></div>
+  <div class="prose">
+    <p><b>Fórmula:</b> valor da carta / recebíveis da Cielo = <b>saldo da sub 11 − saldo da sub 8972 − tarifas ainda não descontadas</b> (aluguel de máquina, por exemplo).</p>
+    <p>Concilie pela <b>1139008 inteira</b>, por escola. Olhar só a sub 11 sempre vai "sobrar" exatamente o valor dos cancelamentos pendentes.</p>
+  </div>
+  <h3>Caso real: EAC, setembro de 2026</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Sub 11 (parcelas a receber)</td><td class="mono">15.373,72 D</td></tr>
+      <tr><td>Sub 8972 (cancelamentos a descontar)</td><td class="mono">2.786,92 C</td></tr>
+      <tr><td>1139008 da EAC (11 − 8972)</td><td class="mono">12.586,80</td></tr>
+      <tr><td>Carta da Cielo</td><td class="mono">12.541,80</td></tr>
+      <tr><td><b>Diferença</b></td><td class="mono"><b>45,00</b> = aluguel de setembro ainda não descontado pela Cielo</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>A diferença de R$ 45,00 não é erro de lançamento: é item de conciliação (o aluguel é lançado no MR do dia em que a Cielo desconta, nunca na 1139008).</p>
+    <p><b>Relatório "Contas a Receber" (analítico) do AASI:</b> ele lista os <b>débitos em aberto</b>. Os créditos da 8972 em aberto, em geral, não aparecem abatendo. Então: carta = analítico − créditos da 8972 em aberto − contestações ainda não lançadas.</p>
+    <p><b>Relatório da Cielo que ajuda:</b> "Recebíveis – detalhe", com "Todos os lançamentos". Somando o líquido com pagamento depois da data-base e lançamento até a data-base, você reconstrói a carta. O aluguel aparece como "Aluguel de máquina" com o mês de referência.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.9</span><h2>Erros que já aconteceram (e como não repetir)</h2></div>
+  <div class="tw"><table>
+    <thead><tr><th>Erro</th><th>Consequência</th><th>Certo</th></tr></thead>
+    <tbody>
+      <tr><td>Baixar as parcelas futuras da sub 11 no dia do cancelamento</td><td>A sub 11 deixa de bater com a Cielo; no repasse não há parcela para baixar</td><td>Parcelas ficam abertas; o cancelamento vai na 8972</td></tr>
+      <tr><td>Lançar o cancelamento a crédito na sub 11</td><td>Mistura parcelas e descontos; a alocação vira um quebra-cabeça</td><td>Sempre na 8972</td></tr>
+      <tr><td>Linhas da 8972 sem vencimento (sem Data no CSV)</td><td>O analítico e a conferência por data não funcionam</td><td>Data em cada linha da 8972</td></tr>
+      <tr><td>Uma linha só na 8972 com o total</td><td>Não casa com os descontos parcela a parcela</td><td>Uma linha por vencimento</td></tr>
+      <tr><td>Debitar a 2139090 quando o aluno já tinha pago</td><td>Débito sem par na 2139090 e Crédito Externo sobrando na 2161018</td><td>Situação B/C: D 2161018/1001</td></tr>
+      <tr><td>Esquecer a devolução da comissão</td><td>O lote não fecha ou a diferença vai para a 8972</td><td>C 4121089 com a taxa da venda</td></tr>
+      <tr><td>Cancelamento em departamento diferente da venda</td><td>A alocação não fecha (não cruza depto)</td><td>Mesmo depto da venda</td></tr>
+      <tr><td>"Adiantar" a baixa: compensar 11 × 8972 por MI antes do repasse</td><td>Foi feito antes de out/2026 (MI-45 de maio, MI-59 de set). Hoje não é o padrão</td><td>A baixa acontece no MR do repasse</td></tr>
+      <tr><td>Usar AJ para "arrumar" a 8972</td><td>AJ não é lançamento de rotina</td><td>Nunca use AJ</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow">Módulo 6.10</span><h2>Roteiro: do aviso de cancelamento ao fim</h2>
+  <p class="why">Imprima ou deixe aberto na primeira vez.</p></div>
+  <div class="tw"><table>
+    <thead><tr><th>#</th><th>Passo</th><th>Onde</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Identifique o <b>Doc</b>, a escola, o valor bruto, a data da venda e o tipo (cancelamento ou contestação)</td><td>Relatório Cielo / aviso da escola</td></tr>
+      <tr><td>2</td><td>No relatório de recebíveis da Cielo, liste as parcelas <b>ainda não pagas</b> e as datas em que a Cielo vai descontar</td><td>Portal Cielo</td></tr>
+      <tr><td>3</td><td>Ache a venda no razão: <span class="mono">2139090</span> (subconta e depto) e a comissão na <span class="mono">4121089</span></td><td>AASI</td></tr>
+      <tr><td>4</td><td>Veja se havia recibo (ED) e se há Crédito Externo na <span class="mono">2161018/1001</span>: defina a <b>Situação A, B ou C</b></td><td>AASI / 7Edu</td></tr>
+      <tr><td>5</td><td>Monte as linhas: D (2139090 ou 2161018) bruto · C 4121089 taxa · C 8972 por vencimento</td><td>Excel</td></tr>
+      <tr><td>6</td><td>Confira: soma = 0; 8972 = líquido das parcelas restantes; depto e subconta iguais aos da venda; Data em cada linha da 8972</td><td>Excel</td></tr>
+      <tr><td>7</td><td>Inclua no MI Provisão Cartões do dia (ou importe o CSV)</td><td>AASI</td></tr>
+      <tr><td>8</td><td>Aloque o débito: com a venda (A) ou com o Crédito Externo (B/C)</td><td>AASI</td></tr>
+      <tr><td>9</td><td>Em cada repasse: C parcela da sub 11 · D 8972 do mesmo vencimento; aloque as duas</td><td>MR</td></tr>
+      <tr><td>10</td><td>No fim do mês: 11 − 8972 − tarifas pendentes = carta / recebíveis da Cielo, por escola</td><td>Conferência</td></tr>
+    </tbody>
+  </table></div>
+</section>
+`,
+cards:[
+  ["Conceito","Cancelamento","A escola desfaz a venda na Cielo (erro, duplicidade, desistência)"],
+  ["Conceito","Contestação / chargeback","O dono do cartão contesta no banco; a Cielo toma de volta"],
+  ["Conceito","Como a Cielo recupera o valor","Desconta dos próximos repasses, nas datas das parcelas"],
+  ["Contas","1139008 / 11","Parcelas a receber (D), com vencimento"],
+  ["Contas","1139008 / 8972","Cancelamentos a descontar (C), com vencimento"],
+  ["Contas","Padrão adotado em out/2026","O mesmo da FAP (lá a sub é 1100)"],
+  ["MI","Débito do cancelamento (sem recibo pago)","2139090, mesma sub e depto da venda"],
+  ["MI","Débito quando o aluno já pagou e virou Crédito Externo","2161018 / 1001"],
+  ["MI","Comissão no cancelamento","Crédito na 4121089, igual à taxa da venda"],
+  ["MI","Linhas da 8972","Uma por parcela não paga, mesmo valor e vencimento, com Data"],
+  ["MI","Em qual lote entra o cancelamento","No MI Provisão Cartões do dia em que a Cielo registrou"],
+  ["MI","Parcelas da sub 11 no dia do cancelamento","Ficam abertas: não mexa"],
+  ["MR","No repasse com desconto de cancelamento","C parcela sub 11 · D 8972 do mesmo vencimento"],
+  ["MR","Contestação de parcela que vence no dia","No MR: D 2161018/1001 pelo desconto"],
+  ["Alocação","8972 aloca com","8972 (MI de cancelamento × MR do desconto)"],
+  ["Alocação","Situação A na 2139090","Cancelamento (D) aloca com a venda (C)"],
+  ["Conferência","Carta Cielo","Sub 11 − sub 8972 − tarifas pendentes"],
+  ["Conferência","Diferença de R$ 45,00 com a carta","Aluguel da máquina ainda não descontado"],
+  ["Histórico","Modelo do histórico na 8972","Cancel. Ordem de Crédito - Doc. 480010 - 14/12/2026"]
+],
+questoes:[
+  ["Uma venda de R$ 375,00 em 3x foi cancelada. O que acontece com as 3 parcelas da sub 11 no dia do cancelamento?",["São baixadas","Ficam abertas; só saem no MR de cada vencimento","Vão para a 8972","São excluídas do lote"],1,"Regra nº 1: a sub 11 continua espelhando a Cielo."],
+  ["Em que subconta entra o crédito do cancelamento?",["1139008 / 11","1139008 / 8972","2139090 / 253","2162001 / 3822"],1,"8972 = Cancelamento Cartões – Cielo."],
+  ["Venda: bruto 375,00, taxa 5,28, parcelas 3 × 123,24. O MI do cancelamento (situação A) fica:",["D 2139090 375,00 · C 4121089 5,28 · C 8972 3 × 123,24","C 2139090 375,00 · D 4121089 5,28 · D 8972 3 × 123,24","D 1139008/11 369,72 · C 2139090 369,72","D 2139090 369,72 · C 8972 369,72"],0,"É a venda de trás para frente."],
+  ["Quantas linhas na 8972 para uma venda em 6x cancelada antes de qualquer pagamento?",["Uma, com o total","Seis, uma por vencimento","Duas","Nenhuma"],1,"Uma por parcela não paga, mesmo valor e vencimento."],
+  ["Além do histórico, onde mais vai o vencimento de cada linha da 8972 no CSV?",["Em lugar nenhum","Na coluna Data","Na subconta","No departamento"],1,"Sem a Data, a linha fica sem vencimento no AASI."],
+  ["A família pagou, o recibo do 7Edu já está alocado com a venda na 2139090, e o 7Edu lançou Crédito Externo na 2161018/1001. O débito do cancelamento vai em:",["2139090/253","2161018/1001","4121089","1139008/11"],1,"Situação B. Debitar a 2139090 deixaria débito sem par."],
+  ["Venda cancelada no mesmo dia, sem recibo no 7Edu. O débito do bruto vai em:",["2139090, alocando com a própria venda","2161018","2162001","4121089"],0,"Situação A."],
+  ["A comissão no cancelamento:",["Não se mexe","É debitada de novo","É creditada na 4121089 (a Cielo devolve)","Vai para a 8972"],2,"A taxa volta."],
+  ["Dia 14/12: vence a parcela de 123,24 da venda cancelada. No MR você lança:",["Só a baixa da sub 11","C 123,24 na sub 11 e D 123,24 na 8972","D 123,24 na sub 11","Nada, porque foi cancelada"],1,"A Cielo paga e desconta no mesmo repasse."],
+  ["Você tenta alocar uma linha da sub 11 com uma da 8972 de mesmo valor e data. O AASI:",["Aloca","Não aloca: subcontas diferentes","Aloca com aviso","Pede AJ"],1,"Cada subconta casa com ela mesma."],
+  ["Contestação: a parcela 1 venceu no dia em que a Cielo descontou. Onde entra esse desconto?",["No MI, na 8972","No MR do dia, debitando a 2161018/1001","Em um AJ","Não entra"],1,"Foi o que se fez no MR-39 de 30/11/2026; as parcelas futuras foram ao MI na 8972."],
+  ["Carta Cielo da escola: 12.541,80. Sub 11: 15.373,72. Sub 8972: 2.786,92. Qual a diferença a explicar?",["2.831,92","45,00","0,00","2.786,92"],1,"15.373,72 − 2.786,92 = 12.586,80; menos a carta = 45,00 (aluguel pendente)."],
+  ["O cancelamento deve ser lançado em qual departamento?",["3310000 sempre","O mesmo da venda","O da Sede","Qualquer um"],1,"A alocação não cruza departamento."],
+  ["Qual destas atitudes está fora do padrão atual?",["Lançar a 8972 por vencimento","Compensar sub 11 × 8972 por MI antes do repasse","Devolver a comissão na 4121089","Alocar 8972 no MR"],1,"Foi feito antes de out/2026; hoje a baixa é no MR."],
+  ["O relatório Contas a Receber do AASI mostra débitos em aberto. Para chegar na carta da Cielo você:",["Usa o número direto","Subtrai os créditos da 8972 em aberto e as contestações não lançadas","Soma a 8972","Soma o aluguel"],1,"Carta = analítico − 8972 em aberto − contestações pendentes."],
+  ["Situação que não se encaixa em A, B ou C (ex.: recibo estornado no 7Edu com valor parcial). O que fazer?",["Lançar na 2139090 e ver depois","Usar AJ","Montar junto com o contador","Ignorar"],2,"Na dúvida, pare e pergunte."]
+],
+checklist:["Explico cancelamento × contestação","Sei por que as parcelas ficam abertas na sub 11","Monto o MI do cancelamento com a 8972 por vencimento","Decido entre 2139090 e 2161018 (situações A, B e C)","Coloco a Data em cada linha da 8972 no CSV","Baixo 11 × 8972 no MR do repasse","Aloco cada subconta com o seu par","Concilio 11 − 8972 − tarifas com a carta Cielo"]
+},
+
+
+/* ======================================================================
+   MATERIAL 7 — 7EDU: LOTES ED E CAIXA DAS ESCOLAS
+   ====================================================================== */
+{
+n:7, parte:"Fazer", titulo:"7Edu – lotes ED e caixa das escolas",
 resumo:"Como os recebimentos dos alunos chegam ao AASI, como conferir o caixa do tesoureiro contra os comprovantes e o que nunca se mexe num ED.",
 html:`
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 5.1</span><h2>Do caixa da escola ao AASI</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.1</span><h2>Do caixa da escola ao AASI</h2>
   <p class="why">O 7Edu é o sistema escolar. Tudo o que o aluno paga passa por ele e chega ao AASI como lote ED.</p></div>
   <div class="flow" style="--cols:4">
     <div class="st"><span class="n">1</span><b>Caixa</b><p>O tesoureiro recebe e emite o recibo (Rec.N).</p></div>
@@ -1087,7 +1644,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 5.2</span><h2>O lançamento de um recebimento</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.2</span><h2>O lançamento de um recebimento</h2>
   <p class="why">Mensalidade de R$ 800,00 de um aluno do CAM, Fund. I, paga por Pix com R$ 12,00 de juros.</p></div>
   <div class="ts">
     <div class="t"><div class="tn"><code>2162001 / 3822</code>depto 3310000</div><div class="tb"><div>812,00</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
@@ -1107,7 +1664,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 5.3</span><h2>Forma de pagamento → conta</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.3</span><h2>Forma de pagamento → conta</h2>
   <p class="why">A conta de débito do recibo depende de <b>como</b> o dinheiro entrou. É aqui que mais se erra.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Forma</th><th>Conta</th><th>Subconta</th><th>Depto</th></tr></thead>
@@ -1125,7 +1682,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 5.4</span><h2>Conferir o lote contra o PDF do caixa</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.4</span><h2>Conferir o lote contra o PDF do caixa</h2>
   <p class="why">O PDF <i>FC - ESCOLA - dd-mm-aaaa</i> tem três partes. A terceira é a que decide a conta.</p></div>
   <div class="pair">
     <div class="box"><span class="k">Parte 1</span><h3>Fechamento de Caixa</h3><p>Total, dinheiro e remessa.</p></div>
@@ -1137,7 +1694,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 5.5</span><h2>O que nunca se mexe</h2></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 7.5</span><h2>O que nunca se mexe</h2></div>
   <div class="pair">
     <div class="box"><span class="k">Regra 1</span><h3>ED não se cancela</h3><p>"Nós só reclassificamos, nunca cancelamos nada de ED." Corrige-se a conta de débito; o recibo fica.</p></div>
     <div class="box"><span class="k">Regra 2</span><h3>Não mexer na 1132011</h3><p>Ela tem de fechar com o 7Edu. Juros, descontos e contas a receber só mudam com duplicidade provada por anexo.</p></div>
@@ -1179,14 +1736,14 @@ checklist:["Explico o caminho caixa → fechamento → conferência → ED","Mon
 },
 
 /* ======================================================================
-   MATERIAL 6 — DRACMA: LOTES PG
+   MATERIAL 8 — DRACMA: LOTES PG
    ====================================================================== */
 {
-n:6, parte:"Fazer", titulo:"Dracma – lotes PG",
+n:8, parte:"Fazer", titulo:"Dracma – lotes PG",
 resumo:"Análise contábil das notas, as contas de provisionamento, retenções, serviços PJ, pagamento e estorno, e as correções mais comuns.",
 html:`
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 6.1</span><h2>Onde você entra no Dracma</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 8.1</span><h2>Onde você entra no Dracma</h2>
   <p class="why">No Material 0 você viu o fluxo R-A-F-C-P. O auxiliar atua no <b>C</b> (Análise Contábil) e na geração dos lotes.</p></div>
   <div class="flow" style="--cols:4">
     <div class="st"><span class="n">1</span><b>Análise Contábil</b><p>Aba Contábil: Gerar Contabilização, conferir contas, Marcar como Pronto.</p></div>
@@ -1199,7 +1756,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 6.2</span><h2>O provisionamento</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 8.2</span><h2>O provisionamento</h2>
   <p class="why">Lote "Dracma - Provisionamento": registra a despesa e a dívida antes de pagar.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Lado</th><th>Conta</th><th>Restr.</th><th>Depto</th></tr></thead>
@@ -1232,7 +1789,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 6.3</span><h2>Serviços PJ e imobilizado</h2></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 8.3</span><h2>Serviços PJ e imobilizado</h2></div>
   <div class="prose">
     <p><b>Nota de serviço PJ</b> vai na conta <span class="mono">41225xx</span> do item da LC 116 (aba Fiscal): grupo 1 → 4122501, grupo 4 → 4122504, grupo 7 → 4122507… A <b>subconta é o item</b> (ex.: 1.05 → 0105).</p>
     <p>Quando o serviço <b>não é despesa do período</b>, uma <b>redutora</b> anula a 41225xx no mesmo lote e o débito vai para a conta certa:</p>
@@ -1248,7 +1805,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 6.4</span><h2>Pagamento e estorno</h2></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 8.4</span><h2>Pagamento e estorno</h2></div>
   <div class="pair">
     <div class="box"><span class="k">Dracma - Pagamento - dd/mm</span><h3>Pagamento</h3><p>D 2130101 / 2135005 · C banco (quase sempre Santander 130053327). Juros por atraso: D <span class="mono">4126010</span>. Histórico <span class="mono">Pgto. NFe 123 Fornecedor Vcto. dd/mm/aaaa</span>.</p></div>
     <div class="box"><span class="k">Dracma - Estorno</span><h3>Estorno</h3><p>O lançamento invertido, com "Localização: PG-xx". Usado para corrigir um provisionamento: estorna e provisiona de novo certo.</p></div>
@@ -1256,7 +1813,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 6.5</span><h2>As correções mais comuns</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 8.5</span><h2>As correções mais comuns</h2>
   <p class="why">Levantadas de 350 estornos reais. Se você acertar estas na análise, o estorno nem precisa existir.</p></div>
   <div class="tw"><table>
     <thead><tr><th>Situação</th><th>Errado</th><th>Certo</th></tr></thead>
@@ -1308,14 +1865,14 @@ checklist:["Sei onde atuo no fluxo do Dracma","Escolho o passivo pelo beneficiá
 },
 
 /* ======================================================================
-   MATERIAL 7 — AVISOS (AANS) E EASYSCHOOL
+   MATERIAL 9 — AVISOS (AANS) E EASYSCHOOL
    ====================================================================== */
 {
-n:7, parte:"Fazer", titulo:"Avisos (AANS) e EasySchool",
+n:9, parte:"Fazer", titulo:"Avisos (AANS) e EasySchool",
 resumo:"O lote MI de Avisos: o que chega de outras entidades e para onde vai. E o lote MR de recebimentos do EasySchool (formaturas e eventos).",
 html:`
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 7.1</span><h2>Avisos na prática</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 9.1</span><h2>Avisos na prática</h2>
   <p class="why">No Material 0 você aprendeu o conceito. Aqui está o que chega de verdade na ANP Educação e como vira lançamento.</p></div>
   <div class="prose">
     <p>No AANS, em <b>Aviso › Para Receber</b>, chegam os valores que outras entidades lançaram contra a 1622. A contabilidade <b>analisa</b> (documento, conta, departamento) e o chefe <b>aprova</b>. Os aprovados entram no AASI num lote <b>MI "Avisos"</b>.</p>
@@ -1331,7 +1888,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 7.2</span><h2>Os avisos que mais chegam</h2></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 9.2</span><h2>Os avisos que mais chegam</h2></div>
   <div class="tw"><table>
     <thead><tr><th>Aviso</th><th>Débito na 1622</th><th>Depto</th></tr></thead>
     <tbody>
@@ -1348,7 +1905,7 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 7.3</span><h2>EasySchool: formaturas e eventos</h2>
+  <div class="sec-head"><span class="eyebrow">Módulo 9.3</span><h2>EasySchool: formaturas e eventos</h2>
   <p class="why">Taxas de formatura, viagens e eventos são cobradas no EasySchool, fora do 7Edu. O lote é MR "Recebimentos - EasySchool".</p></div>
   <div class="ts">
     <div class="t"><div class="tn"><code>2139090 / 254</code>Cartão EasySchool · 3310000</div><div class="tb"><div>cartão</div><div></div></div><div class="tl"><span>D</span><span>C</span></div></div>
@@ -1372,10 +1929,10 @@ html:`
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow">Módulo 7.4</span><h2>Fechando a trilha</h2></div>
+  <div class="sec-head"><span class="eyebrow">Módulo 9.4</span><h2>Fechando a trilha</h2></div>
   <div class="prose">
-    <p>Com os Materiais 3 a 7 você cobre os lotes do dia a dia: <b>MB</b>, <b>ED</b>, <b>MI de cartões e avisos</b>, <b>MR de cartões e EasySchool</b> e <b>PG</b>. Os MI de ajuste ("Movimento Contábil") continuam com o contador.</p>
-    <p>O que une tudo é o Material 2: <b>cada lote que você faz cria um lado que alguém vai alocar</b>. Histórico certo, subconta certa e departamento certo são o que deixam a alocação fácil.</p>
+    <p>Com os Materiais 4 a 9 você cobre os lotes do dia a dia: <b>MB</b>, <b>ED</b>, <b>MI de cartões e avisos</b>, <b>MR de cartões e EasySchool</b> e <b>PG</b>. Os MI de ajuste ("Movimento Contábil") continuam com o contador.</p>
+    <p>O que une tudo é o Material 3: <b>cada lote que você faz cria um lado que alguém vai alocar</b>. Histórico certo, subconta certa e departamento certo são o que deixam a alocação fácil.</p>
   </div>
 </section>
 `,
@@ -1556,7 +2113,7 @@ function pedir(n){
 }
 function home(){
   tela="home";window.scrollTo(0,0);
-  const partes=[["Base","Material 0 · A base","O conteúdo do Laboratório Contábil II: estrutura da IASD, plano de contas, cartões, avisos e Dracma."],
+  const partes=[["Base","Materiais 0 e 1 · A base","O Laboratório Contábil II (estrutura da IASD, plano de contas, cartões, avisos e Dracma) e o Excel que você vai usar na rotina."],
                 ["Saber","Parte 1 · O que você precisa saber","Como a ANP Educação está organizada no AASI e como os lançamentos se amarram."],
                 ["Fazer","Parte 2 · O que você vai fazer","Os lotes da rotina diária, um material por tipo de lote."]];
   let h=barra()+`<div class="parte"><div class="how">
