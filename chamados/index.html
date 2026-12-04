@@ -167,6 +167,7 @@ const STATUS = {
   analise:     { rotulo: 'Em análise interna',     cor: 'text-violet-300 border-violet-500/40 bg-violet-500/10', icone: 'search' },
   autorizando: { rotulo: 'Sendo aberto no ASOS',   cor: 'text-sky-300 border-sky-500/40 bg-sky-500/10',       icone: 'loader' },
   autorizado:  { rotulo: 'Chamado aberto',         cor: 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10', icone: 'check-circle' },
+  encerrado:   { rotulo: 'Encerrado',              cor: 'text-slate-300 border-slate-500/40 bg-slate-500/10', icone: 'archive' },
   recusado:    { rotulo: 'Não autorizado',         cor: 'text-rose-300 border-rose-500/40 bg-rose-500/10',    icone: 'x-circle' },
 };
 
@@ -340,7 +341,7 @@ $('form-nova').addEventListener('submit', async (e) => {
 
 /* ---------- LISTA ---------- */
 function montarFiltros() {
-  const ops = [['pendente','Pendentes'],['analise','Em análise'],['autorizado','Abertos'],['recusado','Recusados'],['todos','Todos']];
+  const ops = [['pendente','Pendentes'],['analise','Em análise'],['autorizado','Abertos'],['recusado','Encerrados'],['todos','Todos']];
   $('filtros').innerHTML = ops.map(([v, r]) =>
     `<button data-f="${v}" class="chip filtro border border-slate-700 rounded-lg px-3 py-1.5 ${v === filtroStatus ? 'on' : ''}">${r} <span class="opacity-60" data-n="${v}"></span></button>`).join('');
   const sel = $('filtro-ala');
@@ -362,7 +363,7 @@ function escutar() {
   }, (e) => { console.error(e); aviso('Sem conexão com o servidor.', 'bg-rose-600'); });
 }
 
-const grupo = (s) => s === 'autorizando' ? 'pendente' : s;
+const grupo = (s) => s === 'autorizando' ? 'pendente' : s === 'encerrado' ? 'recusado' : s;
 const dataBR = (ms) => ms ? new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 
 function desenhar() {
@@ -413,11 +414,17 @@ function linhaDoTempo(c) {
   // A observação de quem mandou para análise é interna: só a preceptoria vê.
   const obsInterna = usuario.papel === 'admin' && c.analiseObs ? ` — ${esc(c.analiseObs)}` : '';
   if (c.analiseMs) itens.push(`Enviado para análise interna em ${dataBR(c.analiseMs)}${obsInterna}`);
-  if (c.status === 'autorizado' && c.asosId) {
+  if (c.asosIdAnterior) itens.push(`O chamado anterior nº ${esc(c.asosIdAnterior)} foi arquivado pela manutenção e a preceptoria abriu um novo.`);
+  if ((c.status === 'autorizado' || c.status === 'encerrado') && c.asosId) {
     const sit = c.asosStatus || 'Não atribuída';
     itens.push(`Chamado <b class="text-slate-200">nº ${esc(c.asosId)}</b> aberto no ASOS em ${dataBR(c.autorizadoMs)}`);
-    itens.push(`Situação na manutenção: <b class="${SITUACAO_ASOS[sit] || 'text-slate-200'}">${esc(sit)}</b>${c.asosResponsavel ? ` · responsável: ${esc(c.asosResponsavel)}` : ''}${c.asosAtualizadoMs ? ` <span class="opacity-60">(atualizado ${dataBR(c.asosAtualizadoMs)})</span>` : ''}`);
+    if (c.status === 'autorizado' && sit === 'Arquivada') {
+      itens.push(`<span class="text-rose-300"><b>Arquivado pela manutenção sem conclusão.</b> A preceptoria já foi avisada e vai abrir um novo chamado ou explicar o motivo.</span>`);
+    } else if (c.status === 'autorizado') {
+      itens.push(`Situação na manutenção: <b class="${SITUACAO_ASOS[sit] || 'text-slate-200'}">${esc(sit)}</b>${c.asosResponsavel ? ` · responsável: ${esc(c.asosResponsavel)}` : ''}${c.asosAtualizadoMs ? ` <span class="opacity-60">(atualizado ${dataBR(c.asosAtualizadoMs)})</span>` : ''}`);
+    }
   }
+  if (c.status === 'encerrado') itens.push(`<span class="text-slate-300"><b>Encerrado pela preceptoria</b>${c.motivoEncerramento ? `: ${esc(c.motivoEncerramento)}` : ''}</span>`);
   if (c.custo === 'aluno') itens.push(`<span class="text-orange-300"><b>Custo por conta do aluno</b> (mau uso)${c.parecer ? ` — ${esc(c.parecer)}` : ''}</span>`);
   else if (c.custo === 'instituicao' && c.parecer) itens.push(`Parecer da análise: ${esc(c.parecer)}`);
   if (!itens.length) return '';

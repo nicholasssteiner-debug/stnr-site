@@ -13,9 +13,13 @@ const URL_ASOS = 'https://sistemas.usb.org.br/asos/tarefas/tarefas.php';
 const CAMPOS_LISTA = ['protocolo', 'protocoloNum', 'nome', 'ra', 'quarto', 'ala', 'categoria', 'titulo', 'local', 'descricao',
   'status', 'statusAnterior', 'criadoMs',
   'analisePor', 'analiseMs', 'analiseObs', 'custo', 'parecer',
-  'asosId', 'asosStatus', 'asosResponsavel', 'asosAtualizadoMs', 'autorizadoPor', 'autorizadoMs',
-  'motivoRecusa', 'recusadoPor', 'recusadoMs', 'autorizandoMs', 'autorizandoPor'];
-const PRECISA_ACAO = (s) => s === 'pendente' || s === 'analise';
+  'asosId', 'asosIdAnterior', 'asosStatus', 'asosResponsavel', 'asosAtualizadoMs', 'autorizadoPor', 'autorizadoMs',
+  'motivoRecusa', 'recusadoPor', 'recusadoMs', 'autorizandoMs', 'autorizandoPor',
+  'motivoEncerramento', 'encerradoPor', 'encerradoMs'];
+// "Arquivada" sem antes ter sido "Concluída" = a manutenção apagou/arquivou o chamado sem fazer
+// (a sincronização para de olhar quando chega em "Concluída"). Volta para a preceptoria decidir.
+const arquivadoSemConcluir = (c) => c.status === 'autorizado' && c.asosStatus === 'Arquivada';
+const PRECISA_ACAO = (c) => c.status === 'pendente' || c.status === 'analise' || arquivadoSemConcluir(c);
 
 /* ---------- autenticação anônima ---------- */
 async function token() {
@@ -116,10 +120,12 @@ async function mudarSePuder(id, permitidos, campos) {
   const c = await ler(id);
   const travada = c.status === 'autorizando' && Date.now() - (c.autorizandoMs || 0) < 3 * 60 * 1000;
   if (travada) throw new Error(`${c.autorizandoPor || 'Outra pessoa'} está abrindo este chamado agora.`);
-  const status = c.status === 'autorizando' ? (c.statusAnterior || 'pendente') : c.status; // trava vencida
+  let status = c.status === 'autorizando' ? (c.statusAnterior || 'pendente') : c.status; // trava vencida
+  if (arquivadoSemConcluir(c)) status = 'arquivado';
   if (!permitidos.includes(status)) {
     if (status === 'autorizado') throw new Error(`Esta requisição já virou o chamado nº ${c.asosId}.`);
     if (status === 'recusado') throw new Error('Esta requisição já foi recusada.');
+    if (status === 'encerrado') throw new Error('Esta requisição já foi encerrada.');
     throw new Error('A situação desta requisição mudou. Atualize a lista.');
   }
   await atualizar(id, typeof campos === 'function' ? campos(c, status) : campos, c._updateTime);
@@ -138,7 +144,8 @@ const acoes = {
     { status: 'recusado', motivoRecusa: motivo, recusadoPor: por, recusadoMs: Date.now() }).then(() => true),
 
   // Trava antes de preencher o ASOS. Devolve a requisição completa (com a foto).
-  reservar: ({ id, por, custo, parecer }) => mudarSePuder(id, ['pendente', 'analise'], (_c, status) => ({
+  reservar: ({ id, por, custo, parecer }) => mudarSePuder(id, ['pendente', 'analise', 'arquivado'], (c, status) => ({
+    ...(status === 'arquivado' ? { asosIdAnterior: c.asosId } : {}),
     status: 'autorizando', statusAnterior: status, autorizandoPor: por, autorizandoMs: Date.now(),
     custo: custo || 'instituicao', parecer: parecer || '',
   })),
@@ -151,9 +158,14 @@ const acoes = {
   liberar: async ({ id }) => {
     const c = await ler(id);
     if (c.status !== 'autorizando') return true;
-    await atualizar(id, { status: c.statusAnterior || 'pendente', autorizandoPor: null, autorizandoMs: null }, c._updateTime);
+    const volta = c.statusAnterior === 'arquivado' ? 'autorizado' : (c.statusAnterior || 'pendente');
+    await atualizar(id, { status: volta, autorizandoPor: null, autorizandoMs: null }, c._updateTime);
     return true;
   },
+
+  // Chamado arquivado no ASOS sem conclusão e que a preceptoria decidiu não reabrir.
+  encerrar: ({ id, motivo, por }) => mudarSePuder(id, ['arquivado'],
+    { status: 'encerrado', motivoEncerramento: motivo, encerradoPor: por, encerradoMs: Date.now() }).then(() => true),
 
   // Situação das tarefas lida no ASOS por quem tem a extensão: repassa para o aluno ver.
   sincronizar: async ({ itens }) => {
@@ -177,7 +189,7 @@ chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
 
 /* ---------- notificações ---------- */
 async function atualizarSelo(lista) {
-  const acao = lista.filter(c => PRECISA_ACAO(c.status));
+  const acao = lista.filter(PRECISA_ACAO);
   const n = acao.length;
   await chrome.action.setBadgeBackgroundColor({ color: '#dc2626' });
   await chrome.action.setBadgeText({ text: n ? String(n > 99 ? '99+' : n) : '' });
@@ -195,7 +207,17 @@ async function atualizarSelo(lista) {
       message: novas.length === 1 ? `Quarto ${c.quarto} · ${c.categoria}: ${c.titulo}` : novas.map(x => `Quarto ${x.quarto}: ${x.titulo}`).slice(0, 3).join('\n'),
     });
   }
-  const todas = [...new Set([...avisadas, ...lista.map(c => c.id)])].slice(-500);
+  // Também avisa quando um chamado aberto é arquivado/excluído no ASOS sem ser concluído.
+  const arquivadas = lista.filter(c => arquivadoSemConcluir(c) && !jaVistas.has(c.id + ':arq'));
+  if (arquivadas.length) {
+    const c = arquivadas[0];
+    chrome.notifications.create('chamados-arq-' + Date.now(), {
+      type: 'basic', iconUrl: 'icone128.png', priority: 2,
+      title: `Chamado nº ${c.asosId} arquivado sem conclusão`,
+      message: `${c.protocolo || ''} · Quarto ${c.quarto}: ${c.titulo}. Abra um novo chamado ou encerre a requisição.`,
+    });
+  }
+  const todas = [...new Set([...avisadas, ...lista.map(c => c.id), ...arquivadas.map(c => c.id + ':arq')])].slice(-500);
   await chrome.storage.local.set({ avisadas: todas.length ? todas : ['_'] });
 }
 

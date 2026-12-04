@@ -20,7 +20,13 @@
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const dataBR = (ms) => ms ? new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-  const grupo = (c) => (c.status === 'autorizando' ? (c.statusAnterior || 'pendente') : c.status || 'pendente');
+  // Arquivada no ASOS sem ter sido concluída: a manutenção apagou/arquivou sem fazer.
+  const arquivado = (c) => c.status === 'autorizado' && c.asosStatus === 'Arquivada';
+  const grupo = (c) => {
+    if (c.status === 'autorizando') return c.statusAnterior === 'arquivado' ? 'autorizado' : (c.statusAnterior || 'pendente');
+    if (c.status === 'encerrado') return 'recusado';
+    return c.status || 'pendente';
+  };
   const travada = (c) => c.status === 'autorizando' && Date.now() - (c.autorizandoMs || 0) < 3 * 60 * 1000;
 
   function bg(acao, dados = {}) {
@@ -242,21 +248,35 @@
           <button class="btn no" data-recusar="${c.id}">Recusar</button>
         </div></div>`;
     }
+    if (g === 'autorizado' && arquivado(c)) {
+      return `${presa}<div class="caixa" style="background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.5)">
+        <div><b style="color:#fecaca">⚠ O chamado nº ${esc(c.asosId)} foi arquivado/excluído no ASOS sem ser concluído.</b><br>
+        O aluno está vendo "arquivado pela manutenção". Decida o que fazer:</div>
+        <div class="acoes" style="margin-top:0">
+          <button class="btn ok" data-aprovar="${c.id}">↻ Abrir chamado novo</button>
+          <button class="btn no" data-encerrar="${c.id}">Encerrar requisição</button>
+        </div></div>`;
+    }
     if (g === 'autorizado') {
-      return `<span class="tag t-ok">ASOS nº ${esc(c.asosId)} · ${esc(c.asosStatus || 'Não atribuída')}${c.asosResponsavel ? ` · ${esc(c.asosResponsavel)}` : ''}</span>
+      return `${c.asosIdAnterior ? `<span class="tag t-wait">Reaberto · chamado anterior nº ${esc(c.asosIdAnterior)} foi arquivado</span><br>` : ''}<span class="tag t-ok">ASOS nº ${esc(c.asosId)} · ${esc(c.asosStatus || 'Não atribuída')}${c.asosResponsavel ? ` · ${esc(c.asosResponsavel)}` : ''}</span>
         ${c.custo === 'aluno' ? `<span class="tag t-aluno">Custo do aluno (mau uso)</span>` : ''}
         <div class="info" style="margin-top:6px">Aprovado por ${esc(c.autorizadoPor || '')} em ${dataBR(c.autorizadoMs)}${c.analiseMs ? ' · passou por análise interna' : ''}</div>`;
+    }
+    if (c.status === 'encerrado') {
+      return `<span class="tag t-no">Encerrada por ${esc(c.encerradoPor || '')} · ${dataBR(c.encerradoMs)} (chamado nº ${esc(c.asosId)} arquivado no ASOS)</span><div class="desc" style="margin-top:6px">Motivo: ${esc(c.motivoEncerramento)}</div>`;
     }
     return `<span class="tag t-no">Recusado por ${esc(c.recusadoPor || '')} · ${dataBR(c.recusadoMs)}</span><div class="desc" style="margin-top:6px">Motivo: ${esc(c.motivoRecusa)}</div>`;
   }
 
   function desenhar() {
-    const acao = chamados.filter(c => ['pendente', 'analise'].includes(grupo(c)));
     const pend = chamados.filter(c => grupo(c) === 'pendente').length;
-    $('selo').textContent = acao.length;
-    $('selo').classList.toggle('zero', acao.length === 0);
-    $('selo').classList.toggle('pulsa', pend > 0);
-    $('abaLateral').title = acao.length ? `${pend} pendente(s), ${acao.length - pend} em análise` : 'Nenhuma requisição aguardando';
+    const emAnalise = chamados.filter(c => grupo(c) === 'analise').length;
+    const arquivados = chamados.filter(c => arquivado(c)).length;
+    const total = pend + emAnalise + arquivados;
+    $('selo').textContent = total;
+    $('selo').classList.toggle('zero', total === 0);
+    $('selo').classList.toggle('pulsa', pend + arquivados > 0);
+    $('abaLateral').title = total ? `${pend} pendente(s), ${emAnalise} em análise, ${arquivados} arquivado(s) no ASOS sem conclusão` : 'Nenhuma requisição aguardando';
     if (raiz.activeElement !== $('meuNome')) $('meuNome').value = meuNome;
     if (!aberto) return;
     // Não redesenha enquanto alguém digita um parecer (perderia o cursor).
@@ -267,18 +287,17 @@
     const base = chamados.filter(c => (!ala || c.ala === ala) &&
       (!busca || [c.protocolo, c.nome, c.ra, c.quarto, c.titulo, c.descricao, c.categoria, c.asosId].join(' ').toLowerCase().includes(busca)));
     const contar = (g) => base.filter(c => grupo(c) === g).length;
-    $('abas').innerHTML = [['pendente', 'Pendentes', true], ['analise', 'Em análise', true], ['autorizado', 'Abertos'], ['recusado', 'Recusados']]
-      .map(([v, r, alerta]) => {
-        const n = contar(v);
-        return `<button class="aba ${v === aba ? 'on' : ''}" data-aba="${v}">${r}${alerta && n ? `<span class="bolinha">${n}</span>` : ` (${n})`}</button>`;
-      }).join('');
+    const alertas = { pendente: contar('pendente'), analise: contar('analise'), autorizado: base.filter(arquivado).length, recusado: 0 };
+    $('abas').innerHTML = [['pendente', 'Pendentes'], ['analise', 'Em análise'], ['autorizado', 'Abertos'], ['recusado', 'Encerrados']]
+      .map(([v, r]) => `<button class="aba ${v === aba ? 'on' : ''}" data-aba="${v}">${r}${alertas[v] ? `<span class="bolinha">${alertas[v]}</span>` : ` (${contar(v)})`}</button>`).join('');
 
-    const lista = base.filter(c => grupo(c) === aba);
+    // Arquivados sem conclusão primeiro, para não passarem despercebidos.
+    const lista = base.filter(c => grupo(c) === aba).sort((a, b) => arquivado(b) - arquivado(a));
     let html = ultimoErro ? `<div class="erro">${esc(ultimoErro)}</div>` : '';
     if (!lista.length) html += `<div class="vazio">${carregando ? 'Carregando…' : 'Nada por aqui.'}</div>`;
     html += lista.map(c => {
       if (c.temFoto && (aba === 'pendente' || aba === 'analise')) carregarFoto(c.id);
-      return `<div class="card ${aba === 'pendente' ? 'novo' : ''}">${cabecalho(c)}${rodape(c)}</div>`;
+      return `<div class="card ${aba === 'pendente' || arquivado(c) ? 'novo' : ''}">${cabecalho(c)}${rodape(c)}</div>`;
     }).join('');
     $('lista').innerHTML = html;
   }
@@ -298,6 +317,7 @@
     if (d.verfoto) { carregarFoto(d.verfoto); desenhar(); return; }
     if (d.ampliar) { const w = window.open(); if (w) w.document.write(`<img src="${fotos[d.ampliar]}" style="max-width:100%">`); return; }
     if (d.recusar) return recusar(d.recusar, t);
+    if (d.encerrar) return encerrar(d.encerrar, t);
     if (d.analise) return analise(d.analise, t);
     if (d.aprovar) return aprovar(d.aprovar, t);
   });
@@ -316,6 +336,16 @@
     if (motivo === null) return;
     botao.disabled = true;
     try { await bg('recusar', { id, motivo: motivo.trim() || 'Não informado', por: meuNome }); toast('Requisição recusada.'); }
+    catch (e) { toast(e.message, true); }
+    await carregar();
+  }
+
+  async function encerrar(id, botao) {
+    if (!exigirNome()) return;
+    const motivo = prompt('O chamado foi arquivado/excluído no ASOS. Por que a requisição vai ser encerrada? (o aluno vai ver)\nEx.: "Já foi resolvido", "Manutenção avaliou que não precisa".');
+    if (motivo === null) return;
+    botao.disabled = true;
+    try { await bg('encerrar', { id, motivo: motivo.trim() || 'Não informado', por: meuNome }); toast('Requisição encerrada.'); }
     catch (e) { toast(e.message, true); }
     await carregar();
   }
@@ -339,6 +369,7 @@
       c.protocolo ? `Protocolo do aluno: ${c.protocolo}` : null,
       `Solicitado por: ${c.nome} (RA ${c.ra})`,
       `Quarto ${c.quarto} - Ala ${c.ala}`,
+      c.status === 'autorizado' && c.asosStatus === 'Arquivada' && c.asosId ? `Reaberto: o chamado anterior nº ${c.asosId} foi arquivado sem conclusão.` : null,
       custo === 'aluno' ? `CUSTO POR CONTA DO ALUNO (mau uso).${parecer ? ' Parecer: ' + parecer : ''}` : (parecer ? `Parecer da preceptoria: ${parecer}` : null),
       `Requisição feita em ${dataBR(c.criadoMs)} e aprovada pela preceptoria (${meuNome}) em ${dataBR(Date.now())}.`,
     ].filter(l => l !== null);
@@ -349,7 +380,11 @@
     if (!exigirNome()) return;
     const atual = chamados.find(x => x.id === id);
     const emAnalise = atual && grupo(atual) === 'analise';
-    const { custo, parecer } = emAnalise ? (rascunhos[id] || { custo: 'instituicao', parecer: '' }) : { custo: 'instituicao', parecer: '' };
+    const reabrindo = atual && arquivado(atual);
+    if (reabrindo && !confirm(`O chamado nº ${atual.asosId} foi arquivado no ASOS. Abrir um chamado NOVO para ${atual.protocolo || 'esta requisição'}?`)) return;
+    const { custo, parecer } = emAnalise ? (rascunhos[id] || { custo: 'instituicao', parecer: '' })
+      : reabrindo ? { custo: atual.custo || 'instituicao', parecer: atual.parecer || '' } // mantém a decisão de custo anterior
+      : { custo: 'instituicao', parecer: '' };
     if (emAnalise && custo === 'aluno' && !parecer.trim()) { toast('Escreva o parecer explicando o mau uso antes de aprovar com custo para o aluno.', true); return; }
 
     botao.disabled = true; botao.textContent = 'Abrindo no ASOS…';

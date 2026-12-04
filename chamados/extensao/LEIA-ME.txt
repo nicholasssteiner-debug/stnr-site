@@ -1,4 +1,4 @@
-EXTENSÃO "CHAMADOS DO RESIDENCIAL" PARA O ASOS  (versão 1.1)
+EXTENSÃO "CHAMADOS DO RESIDENCIAL" PARA O ASOS  (versão 1.2)
 =============================================================
 
 O que faz
@@ -24,6 +24,19 @@ Fluxo da preceptoria
   nome, RA, quarto e a decisão de custo), centro de custo e foto. O ASOS salva
   cada campo na hora, então o chamado já fica criado. Confira e clique fora do
   formulário para fechar.
+
+E se alguém apagar (arquivar) o chamado no ASOS?
+- No ASOS, "excluir" um chamado é arquivá-lo (situação "Arquivada"). Se isso
+  acontecer ANTES de o chamado ser concluído, a extensão percebe na próxima vez
+  que alguém da preceptoria abrir o ASOS:
+    * a requisição volta a contar na bolinha vermelha e chega um aviso do Windows;
+    * na aba "Abertos" ela aparece em vermelho, com duas opções:
+        - Abrir chamado novo: cria outro chamado no ASOS com o mesmo protocolo,
+          avisando na descrição que o anterior foi arquivado;
+        - Encerrar requisição: pede o motivo, e o aluno vê esse motivo.
+    * o aluno vê "Arquivado pela manutenção sem conclusão" até vocês decidirem.
+- Se for arquivado DEPOIS de concluído, é o fluxo normal: o aluno continua
+  vendo "Concluída".
 
 Acompanhamento pelo aluno
 - Sempre que alguém da preceptoria abre o ASOS com a extensão, ela lê a situação
