@@ -7,12 +7,12 @@ import { initUserWorkspaces, createNewWorkspace, openNewWorkspaceModal, closeNew
 import { renderPlanoContas, addAccount, deleteAccount, promptSubAccount, cancelSubAccountMode, updateDatalists, importDefaultChart, openAccountRules, closeAccountRules, saveAccountRules } from './accounts.js';
 import { renderCCConfig, addCostCenter, deleteCostCenter } from './costCenters.js';
 import { initNovoLote, cancelEditLote, handleLineContaSearch, handleLineCcSearch, updateLoteLine, setLoteLineText, onLoteValueInput, addNovoLoteLine, removeLoteLine, saveNovoLote, renderConsultaLotes, toggleBatch, editBatch, deleteBatch, postBatch, unpostBatch, reverseBatch, onLoteDocTypeChange, onLoteDateChange } from './lotes.js';
-import { initAlocacao, setAlocacaoAccount, setAlocacaoSub, setAlocacaoCc, setAlocacaoShow, toggleAllocSelect, clearAllocSelection, allocateSelected, autoAllocatePairs, unallocateSet } from './allocation.js';
+import { initAlocacao, setAlocacaoAccount, setAlocacaoSub, setAlocacaoCc, setAlocacaoShow, toggleAllocSelect, onAllocAmountInput, balanceAllocSelection, clearAllocSelection, allocateSelected, autoAllocatePairs, unallocateSet } from './allocation.js';
 import { renderPeriodos, closeMonth, reopenMonth } from './periods.js';
 import { initRazao, renderRazaoContent, onRazaoContaChange, onRazaoSubChange, renderBalancete, renderBalanco, setPeriod, setCostCenter, clearPeriod } from './reports.js';
 import { openClosingModal, closeClosingModal, onClosingDateChange, onClosingDestChange, confirmClosing } from './closing.js';
 import { renderConfiguracaoDRE, toggleDreConfig, renderDRE } from './dre.js';
-import { initConciliacao, setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, onStatementInput, toggleReconcile, reconcileAllVisible } from './reconcile.js';
+import { initConciliacao, setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile, importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement } from './reconcile.js';
 import { renderDracmaPanel, linkDracma, syncDracmaNow, openDracmaWorkspace, autoSyncDracma } from './dracma.js';
 
 // ---------- Telas ----------
@@ -53,7 +53,7 @@ Object.assign(window, {
     cancelEditLote, handleLineContaSearch, handleLineCcSearch, updateLoteLine, setLoteLineText, onLoteValueInput, addNovoLoteLine, removeLoteLine, saveNovoLote,
     renderConsultaLotes, toggleBatch, editBatch, deleteBatch, postBatch, unpostBatch, reverseBatch, onLoteDocTypeChange, onLoteDateChange,
     // alocação de pendências
-    setAlocacaoAccount, setAlocacaoSub, setAlocacaoCc, setAlocacaoShow, toggleAllocSelect, clearAllocSelection, allocateSelected, autoAllocatePairs, unallocateSet,
+    setAlocacaoAccount, setAlocacaoSub, setAlocacaoCc, setAlocacaoShow, toggleAllocSelect, onAllocAmountInput, balanceAllocSelection, clearAllocSelection, allocateSelected, autoAllocatePairs, unallocateSet,
     // fechamento de mês
     closeMonth, reopenMonth,
     // relatórios
@@ -63,7 +63,8 @@ Object.assign(window, {
     // DRE
     toggleDreConfig,
     // conciliação
-    setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, onStatementInput, toggleReconcile, reconcileAllVisible,
+    setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile,
+    importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement,
     // integração DRACMA
     renderDracmaPanel, linkDracma, syncDracmaNow, openDracmaWorkspace,
 });

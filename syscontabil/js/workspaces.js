@@ -8,7 +8,7 @@
 // esbarrar no limite de 1 MiB por documento do Firestore. Atividades antigas que ainda
 // tenham `state.batches` embutido são migradas automaticamente na primeira abertura.
 import { db, collection, doc, setDoc, getDoc, getDocs, deleteDoc, writeBatch } from './firebase.js';
-import { state, session, resetState, normalizeState, normalizeBatch, createDefaultState } from './state.js';
+import { state, session, resetState, normalizeState, normalizeBatch, normalizeStatement, createDefaultState } from './state.js';
 import { escapeHtml, formatDateTimeBR, padSeq } from './utils.js';
 import { showToast, showConfirm, refreshIcons } from './ui.js';
 
@@ -21,10 +21,12 @@ export const setOnWorkspaceLoaded = (fn) => { onWorkspaceLoaded = fn; };
 const wsRef = (wsId) => doc(db, 'users', session.user.uid, 'workspaces', wsId);
 const batchesRef = (wsId) => collection(db, 'users', session.user.uid, 'workspaces', wsId, 'batches');
 const batchRef = (wsId, batchId) => doc(db, 'users', session.user.uid, 'workspaces', wsId, 'batches', batchId);
+const statementsRef = (wsId) => collection(db, 'users', session.user.uid, 'workspaces', wsId, 'statements');
+const statementRef = (wsId, id) => doc(db, 'users', session.user.uid, 'workspaces', wsId, 'statements', id);
 
 // Estado da atividade sem os lotes (que vivem na subcoleção)
 const stateWithoutBatches = () => {
-    const { batches, ...rest } = state;
+    const { batches, statements, ...rest } = state;
     return rest;
 };
 
@@ -74,6 +76,29 @@ export const persistBatch = async (batch) => {
     }
 };
 
+// ---------- Extratos (conciliação) ----------
+export const persistStatement = async (stmt) => {
+    if (!session.user || !session.workspaceId) return;
+    try {
+        await setDoc(statementRef(session.workspaceId, stmt.id), stmt);
+        persistState();
+    } catch (e) {
+        console.error('Erro ao salvar extrato:', e);
+        showToast('Erro ao salvar o extrato na nuvem.', 'error');
+    }
+};
+
+export const removeStatement = async (id) => {
+    if (!session.user || !session.workspaceId) return;
+    try {
+        await deleteDoc(statementRef(session.workspaceId, id));
+        persistState();
+    } catch (e) {
+        console.error('Erro ao excluir extrato:', e);
+        showToast('Erro ao excluir o extrato na nuvem.', 'error');
+    }
+};
+
 export const removeBatch = async (batchId) => {
     if (!session.user || !session.workspaceId) return;
     try {
@@ -94,7 +119,11 @@ const writeBatchesChunked = async (wsId, batches) => {
 };
 
 const deleteAllBatches = async (wsId) => {
-    const qs = await getDocs(batchesRef(wsId));
+    for (const ref of [batchesRef(wsId), statementsRef(wsId)]) await deleteAllIn(ref);
+};
+
+const deleteAllIn = async (collRef) => {
+    const qs = await getDocs(collRef);
     const refs = qs.docs.map(d => d.ref);
     for (let i = 0; i < refs.length; i += CHUNK) {
         const wb = writeBatch(db);
@@ -143,6 +172,8 @@ const loadWorkspaceData = async (wsId) => {
     }
 
     normalized.batches = batches;
+    const st = await getDocs(statementsRef(wsId));
+    normalized.statements = st.docs.map(d => normalizeStatement({ id: d.id, ...d.data() }));
     return { normalized, needsRewrite, createdAt: data.createdAt };
 };
 
@@ -206,6 +237,7 @@ export const createWorkspace = async (name, copy, chartId = 'padrao') => {
             updatedAt: now,
         });
         if (state.batches.length) await writeBatchesChunked(id, state.batches);
+        for (const s of state.statements || []) await setDoc(statementRef(id, s.id), s);
 
         document.getElementById('current-workspace-name').innerText = name;
         session.workspaces.unshift({ id, workspaceName: name, updatedAt: now });

@@ -1,66 +1,71 @@
-// Conciliação de partidas: marca cada lançamento de uma conta (ex.: banco) como
-// conciliado com o extrato e mostra o que ainda está pendente.
+// Conciliação (como a do AASI): o extrato da conta (banco, aplicação, fatura do cartão...)
+// é importado (OFX/CSV) ou digitado, e cada conjunto de conciliação (CO-0001...) casa
+// partidas do razão com itens do extrato cuja soma é zero:
+//     Σ partidas (débito +, crédito −) − Σ itens do extrato (+ entrada/débito, − saída/crédito) = 0
+// Um conjunto fica em uma só conta/subconta e um só departamento. O que sobra dos dois lados
+// é a pendência: lançado e não está no extrato, ou está no extrato e não foi lançado.
+//
+// Partida conciliada: reconciled + recSet (o lote fica travado). Partida com `reconciled`
+// sem `recSet` é marcação da versão anterior (sem extrato) e pode ser desmarcada.
 import { state } from './state.js';
-import { toCents, formatCents, formatDateBR, escapeHtml, applyMoneyMask } from './utils.js';
-import { showToast, refreshIcons } from './ui.js';
-import { persistBatch } from './workspaces.js';
-import { getAccount, hasChildren, isSelfOrDescendant, isDebitNature, codeFromInput, getStandardAccounts, getSubAccounts, displayCode } from './accounts.js';
+import { toCents, fromCents, formatCents, formatCentsPlain, formatDateBR, escapeHtml, padSeq, todayISO, applyMoneyMask } from './utils.js';
+import { showToast, showConfirm, refreshIcons } from './ui.js';
+import { persistBatch, persistStatement, removeStatement, persistState } from './workspaces.js';
+import { getAccount, hasChildren, isDebitNature, codeFromInput, getStandardAccounts, getSubAccounts, displayCode, isPostingAccount, isSelfOrDescendant } from './accounts.js';
 import { getCostCenterName } from './costCenters.js';
 import { postedBatches, batchRef } from './batchMeta.js';
-import { period, periodLabel, entryInScope, refreshCcSelectors, fillSubAccountSelect } from './reports.js';
+import { period, periodLabel, refreshCcSelectors, fillSubAccountSelect } from './reports.js';
+import { parseStatementFile, decodeFile } from './statementImport.js';
 
-const view = { accountCode: '', filter: 'todas', statementCents: 0 };
-
-const sortChrono = (a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt - b.createdAt) || a.id.localeCompare(b.id);
-
-// Partidas da conta selecionada (com índice dentro do lote, para poder marcar)
-const collectEntries = (acc) => {
-    const list = [];
-    for (const batch of [...postedBatches()].sort(sortChrono)) {
-        batch.entries.forEach((entry, index) => {
-            if (isSelfOrDescendant(entry.accountCode, acc.code) && entryInScope(entry)) list.push({ batch, entry, index });
-        });
-    }
-    return list;
-};
-
-const inPeriod = (date) => (!period.from || date >= period.from) && (!period.to || date <= period.to);
-
-// Seleção em dois níveis: Conta (padrão 0.0.00.000) → Subconta (último nível).
-// A conciliação acontece sempre na conta do último nível que tem lançamentos:
-// se a conta do padrão for analítica, ela mesma; se tiver subcontas, uma delas.
 const sel = { conta: '', sub: '' };
+const view = { filter: 'pendentes' };
+const selL = new Set();   // `${batchId}|${index}`
+const selS = new Set();   // id do item do extrato
+let ledger = [], stmt = [];
 
-const usedCodes = () => {
-    const used = new Set();
-    for (const b of postedBatches()) for (const e of b.entries) used.add(e.accountCode);
-    return used;
+const DAY = 86400000;
+const signed = (e) => (e.type === 'D' ? 1 : -1) * toCents(e.value);
+const withSuffix = (cents) => cents === 0 ? formatCents(0) : `${formatCents(Math.abs(cents))} ${cents > 0 ? 'D' : 'C'}`;
+const inPeriod = (date) => (!period.from || date >= period.from) && (!period.to || date <= period.to);
+const untilEnd = (date) => !period.to || date <= period.to;
+const sortChrono = (a, b) => (a.date || '').localeCompare(b.date || '') || String(a.key).localeCompare(String(b.key));
+
+// Conta do último nível escolhida (a própria conta ou a subconta)
+const targetCode = () => {
+    const code = sel.sub || sel.conta;
+    return code && getAccount(code) && !hasChildren(code) ? code : '';
 };
 
-// Contas do padrão que têm lançamentos (nelas ou nas suas subcontas)
-const reconcilableContas = () => {
-    const used = usedCodes();
-    // Analíticas, ou contas que têm subcontas (grupos como "1.1" não entram)
-    return getStandardAccounts().filter(a => a.role !== 'result'
-        && (!hasChildren(a.code) || getSubAccounts(a.code).length > 0)
-        && [...used].some(c => isSelfOrDescendant(c, a.code)));
+// Departamento do extrato: o selecionado; com um só centro de custo, ele
+const stmtCc = () => period.cc || (state.costCenters.length === 1 ? state.costCenters[0].id : '');
+
+const collect = () => {
+    const code = targetCode();
+    ledger = []; stmt = [];
+    if (!code) return;
+    for (const batch of postedBatches()) batch.entries.forEach((entry, index) => {
+        if (entry.accountCode !== code || (period.cc && entry.ccId !== period.cc)) return;
+        ledger.push({ batch, entry, index, key: `${batch.id}|${index}`, date: batch.date, cents: signed(entry), rec: !!entry.reconciled });
+    });
+    for (const s of state.statements || []) {
+        if (s.accountCode !== code || (period.cc && s.ccId !== period.cc)) continue;
+        for (const item of s.items) stmt.push({ stmt: s, item, key: item.id, date: item.date, cents: toCents(item.value), rec: !!item.recSet });
+    }
+    ledger.sort(sortChrono); stmt.sort(sortChrono);
 };
+
+const visible = (x) => view.filter === 'pendentes' ? (!x.rec && untilEnd(x.date))
+    : view.filter === 'conciliadas' ? (x.rec && inPeriod(x.date))
+    : (inPeriod(x.date) || (!x.rec && untilEnd(x.date)));
+
+// ---------- Seleção de conta ----------
+const conciliableContas = () => getStandardAccounts().filter(a => isPostingAccount(a.code));
 
 export const initConciliacao = () => {
     refreshCcSelectors();
     document.getElementById('conc-period-label').innerText = periodLabel();
-    document.getElementById('dl-contas-conc').innerHTML = reconcilableContas()
-        .map(a => `<option value="${escapeHtml(`${a.code} - ${a.name}`)}${hasChildren(a.code) ? ' (sintética)' : ''}"></option>`).join('');
-    renderConciliacao();
-};
-
-const applySelection = () => {
-    const conta = getAccount(sel.conta);
-    const target = sel.sub ? getAccount(sel.sub) : conta;
-    view.accountCode = target && !hasChildren(target.code) ? target.code : '';
-    if (conta && hasChildren(conta.code) && !sel.sub) {
-        showToast(`${conta.code} é sintética: escolha a subconta (último nível) para conciliar.`, 'error');
-    }
+    document.getElementById('dl-contas-conc').innerHTML = conciliableContas()
+        .map(a => `<option value="${escapeHtml(`${a.code} - ${a.name}`)}${getSubAccounts(a.code).length ? ' (com subcontas)' : ''}"></option>`).join('');
     renderConciliacao();
 };
 
@@ -68,128 +73,294 @@ export const setConciliacaoAccount = (text) => {
     const acc = getAccount(codeFromInput(text));
     sel.conta = acc ? acc.code : '';
     sel.sub = '';
+    selL.clear(); selS.clear();
     if (acc) document.getElementById('conc-acc-select').value = `${acc.code} - ${acc.name}`;
-    else if (text.trim()) showToast('Conta não encontrada. Selecione uma conta com lançamentos.', 'error');
-    const subSel = document.getElementById('conc-sub-select');
-    const n = fillSubAccountSelect(subSel, sel.conta, { onlyWithEntries: true, allLabel: 'Selecione a subconta...' });
-    if (acc && n === 0 && hasChildren(acc.code)) subSel.innerHTML = '<option value="">Nenhuma subconta com lançamentos</option>';
-    applySelection();
-};
-
-export const setConciliacaoSub = (value) => {
-    sel.sub = value || '';
-    applySelection();
-};
-export const setConciliacaoFilter = (value) => {
-    view.filter = value;
+    else if (text.trim()) showToast('Conta não encontrada.', 'error');
+    fillSubAccountSelect(document.getElementById('conc-sub-select'), sel.conta, { allLabel: 'Selecione a subconta...' });
+    if (acc && hasChildren(acc.code)) showToast(`${acc.code} tem subcontas: escolha a subconta para conciliar.`, 'error');
     renderConciliacao();
 };
 
-export const onStatementInput = (input) => {
-    view.statementCents = applyMoneyMask(input);
-    updateSummary();
-};
+export const setConciliacaoSub = (value) => { sel.sub = value || ''; selL.clear(); selS.clear(); renderConciliacao(); };
+export const setConciliacaoFilter = (value) => { view.filter = value; renderConciliacao(); };
 
-// Saldo na natureza da conta, em centavos, para um conjunto de partidas
-const balanceOf = (acc, items) => {
-    const debit = isDebitNature(acc);
-    let bal = 0;
-    for (const { entry } of items) {
-        const cents = toCents(entry.value);
-        bal += (entry.type === 'D') === debit ? cents : -cents;
-    }
-    return bal;
-};
-
-const suffix = (acc, bal) => bal === 0 ? '' : ((isDebitNature(acc) ? bal > 0 : bal < 0) ? ' D' : ' C');
-
-let lastItems = [];
-
-const updateSummary = () => {
-    const acc = getAccount(view.accountCode);
-    if (!acc) return;
-    // Posição até a data final (o extrato é uma posição, não um movimento)
-    const untilEnd = collectEntries(acc).filter(x => !period.to || x.batch.date <= period.to);
-    const reconciled = untilEnd.filter(x => x.entry.reconciled);
-    const pending = untilEnd.filter(x => !x.entry.reconciled);
-
-    const book = balanceOf(acc, untilEnd);
-    const rec = balanceOf(acc, reconciled);
-    const pend = balanceOf(acc, pending);
-    const diff = view.statementCents - rec;
-
-    document.getElementById('conc-saldo-contabil').innerText = formatCents(Math.abs(book)) + suffix(acc, book);
-    document.getElementById('conc-saldo-conciliado').innerText = formatCents(Math.abs(rec)) + suffix(acc, rec);
-    document.getElementById('conc-saldo-pendente').innerText = `${formatCents(Math.abs(pend))}${suffix(acc, pend)} (${pending.length})`;
-    const diffEl = document.getElementById('conc-diferenca');
-    diffEl.innerText = view.statementCents === 0 ? '--' : (diff === 0 ? 'Conferido ✓' : formatCents(diff));
-    diffEl.classList.toggle('text-danger', view.statementCents !== 0 && diff !== 0);
-    diffEl.classList.toggle('text-ok', view.statementCents !== 0 && diff === 0);
-};
+// ---------- Tela ----------
+const recBadge = (setId) => `<span class="badge badge-green">${escapeHtml(setId)}</span><button class="icon-btn" title="Desfazer o conjunto ${escapeHtml(setId)}" onclick="undoRecSet('${escapeHtml(setId)}')"><i data-lucide="unlink" class="w-3.5 h-3.5"></i></button>`;
 
 export const renderConciliacao = () => {
-    const acc = getAccount(view.accountCode);
+    const code = targetCode();
+    const acc = getAccount(code);
     const area = document.getElementById('conc-content-area');
     if (!acc) { area.classList.add('hidden'); return; }
     area.classList.remove('hidden');
+    collect();
 
     document.getElementById('conc-acc-info').innerText =
-        `${acc.sub ? `Subconta ${acc.sub} de ${acc.parent}` : `Conta ${acc.code}`} - ${acc.name} · ${periodLabel()}`;
+        `${acc.sub ? `Subconta ${acc.sub} de ${acc.parent}` : `Conta ${acc.code}`} - ${acc.name} · Natureza ${isDebitNature(acc) ? 'devedora' : 'credora'} · ${periodLabel()}`;
 
-    const all = collectEntries(acc).filter(x => inPeriod(x.batch.date));
-    lastItems = all.filter(x =>
-        view.filter === 'todas' ||
-        (view.filter === 'pendentes' && !x.entry.reconciled) ||
-        (view.filter === 'conciliadas' && x.entry.reconciled));
+    // Resumo até a data final
+    const L = ledger.filter(x => untilEnd(x.date)), S = stmt.filter(x => untilEnd(x.date));
+    const sum = (arr) => arr.reduce((s, x) => s + x.cents, 0);
+    const book = sum(L), ext = sum(S);
+    const pendL = L.filter(x => !x.rec), pendS = S.filter(x => !x.rec);
+    const check = (book - sum(pendL)) - (ext - sum(pendS));
+    document.getElementById('conc-saldo-contabil').innerText = withSuffix(book);
+    document.getElementById('conc-saldo-extrato').innerText = S.length ? withSuffix(ext) : '--';
+    document.getElementById('conc-pend-razao').innerText = `${withSuffix(sum(pendL))} (${pendL.length})`;
+    document.getElementById('conc-pend-extrato').innerText = `${withSuffix(sum(pendS))} (${pendS.length})`;
+    const chk = document.getElementById('conc-conferencia');
+    chk.innerText = !S.length ? 'sem extrato' : check === 0 ? 'Fecha ✓' : withSuffix(check);
+    chk.classList.toggle('text-ok', !!S.length && check === 0);
+    chk.classList.toggle('text-danger', !!S.length && check !== 0);
+    chk.title = 'Contábil − pendências do razão deve ser igual a Extrato − pendências do extrato. Se não fecha, falta o saldo inicial do extrato ou há marcação antiga sem extrato.';
 
-    const tbody = document.getElementById('conc-tbody');
-    if (lastItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty">${all.length ? 'Nenhuma partida com esse filtro.' : 'Nenhum movimento no período.'}</td></tr>`;
-    } else {
-        tbody.innerHTML = lastItems.map(({ batch, entry, index }) => {
-            const cents = toCents(entry.value);
-            const rec = !!entry.reconciled;
-            return `
-                <tr class="${rec ? 'row-reconciled' : ''}">
-                    <td class="text-center"><input type="checkbox" class="chk" ${rec ? 'checked' : ''} onchange="toggleReconcile('${escapeHtml(batch.id)}', ${index}, this.checked)" title="${rec ? 'Conciliada em ' + new Date(entry.reconciledAt || 0).toLocaleDateString('pt-BR') : 'Marcar como conciliada'}"></td>
-                    <td>${formatDateBR(batch.date)}</td>
-                    <td class="font-mono whitespace-nowrap" title="${escapeHtml(batch.id)}">${escapeHtml(batchRef(batch))}</td>
-                    <td>${escapeHtml(entry.memo || batch.description)}${entry.accountCode !== acc.code ? ` <span class="muted">(${escapeHtml(displayCode(entry.accountCode))})</span>` : ''}</td>
-                    <td class="muted text-xs">${escapeHtml(entry.ccId)} - ${escapeHtml(getCostCenterName(entry.ccId))}</td>
-                    <td class="text-right">${entry.type === 'D' ? formatCents(cents) : ''}</td>
-                    <td class="text-right">${entry.type === 'C' ? formatCents(cents) : ''}</td>
-                    <td class="text-center"><span class="badge ${rec ? 'badge-green' : 'badge-orange'}">${rec ? 'Conciliada' : 'Pendente'}</span></td>
-                </tr>`;
+    // Razão
+    const vL = ledger.filter(visible);
+    document.getElementById('conc-ledger-tbody').innerHTML = vL.length === 0
+        ? `<tr><td colspan="7" class="empty">${view.filter === 'pendentes' ? 'Nenhuma partida pendente ✓' : 'Nenhuma partida.'}</td></tr>`
+        : vL.map(x => {
+            const e = x.entry, c = Math.abs(x.cents);
+            const status = e.recSet ? recBadge(e.recSet)
+                : e.reconciled ? `<span class="badge badge-gray" title="Marcada na versão anterior, sem extrato">marcada</span><button class="icon-btn" title="Desmarcar" onclick="undoLegacyReconcile('${escapeHtml(x.batch.id)}', ${x.index})"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`
+                : '<span class="badge badge-orange">pendente</span>';
+            return `<tr class="${x.rec ? 'row-reconciled' : ''}">
+                <td class="text-center">${x.rec ? '' : `<input type="checkbox" class="chk" ${selL.has(x.key) ? 'checked' : ''} onchange="toggleRecSelect('L', '${escapeHtml(x.key)}', this.checked)">`}</td>
+                <td class="whitespace-nowrap">${formatDateBR(x.date)}</td>
+                <td class="font-mono whitespace-nowrap text-xs" title="${escapeHtml(x.batch.id)}">${escapeHtml(batchRef(x.batch))}</td>
+                <td class="text-sm">${escapeHtml(e.memo || x.batch.description)}${period.cc ? '' : ` <span class="muted text-xs">(${escapeHtml(e.ccId)})</span>`}</td>
+                <td class="text-right whitespace-nowrap">${x.cents > 0 ? formatCents(c) : ''}</td>
+                <td class="text-right whitespace-nowrap">${x.cents < 0 ? formatCents(c) : ''}</td>
+                <td class="whitespace-nowrap">${status}</td></tr>`;
         }).join('');
-    }
 
-    document.getElementById('conc-count').innerText = `${lastItems.length} partida(s) · ${all.filter(x => !x.entry.reconciled).length} pendente(s) no período`;
-    updateSummary();
+    // Extrato
+    const vS = stmt.filter(visible);
+    document.getElementById('conc-stmt-tbody').innerHTML = vS.length === 0
+        ? `<tr><td colspan="7" class="empty">${stmt.length ? (view.filter === 'pendentes' ? 'Nenhum item pendente ✓' : 'Nenhum item.') : 'Nenhum extrato: importe o arquivo (OFX/CSV) ou digite os itens.'}</td></tr>`
+        : vS.map(x => {
+            const it = x.item, c = Math.abs(x.cents);
+            return `<tr class="${x.rec ? 'row-reconciled' : ''}">
+                <td class="text-center">${x.rec ? '' : `<input type="checkbox" class="chk" ${selS.has(x.key) ? 'checked' : ''} onchange="toggleRecSelect('S', '${escapeHtml(x.key)}', this.checked)">`}</td>
+                <td class="whitespace-nowrap">${formatDateBR(x.date)}</td>
+                <td class="text-sm">${escapeHtml(it.history)}${it.begin ? ' <span class="badge badge-accent">saldo inicial</span>' : ''}</td>
+                <td class="text-xs muted">${escapeHtml(it.doc)}</td>
+                <td class="text-right whitespace-nowrap">${x.cents > 0 ? formatCents(c) : ''}</td>
+                <td class="text-right whitespace-nowrap">${x.cents < 0 ? formatCents(c) : ''}</td>
+                <td class="whitespace-nowrap">${x.rec ? recBadge(it.recSet) : `<span class="badge badge-orange">pendente</span><button class="icon-btn danger" title="Excluir item do extrato" onclick="deleteStatementItem('${escapeHtml(x.key)}')"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`}</td></tr>`;
+        }).join('');
+
+    // Importações desta conta
+    const imports = (state.statements || []).filter(s => s.accountCode === code && (!period.cc || s.ccId === period.cc));
+    document.getElementById('conc-imports').innerHTML = imports.length
+        ? 'Extratos: ' + imports.map(s => `<span class="whitespace-nowrap">${escapeHtml(s.fileName || s.id)} (${s.items.length} itens, depto ${escapeHtml(getCostCenterName(s.ccId))})<button class="icon-btn danger" title="Excluir este extrato" onclick="deleteStatement('${escapeHtml(s.id)}')"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></span>`).join(' · ')
+        : '';
+
+    for (const k of [...selL]) if (!vL.some(x => x.key === k && !x.rec)) selL.delete(k);
+    for (const k of [...selS]) if (!vS.some(x => x.key === k && !x.rec)) selS.delete(k);
+    updateSelectionBar();
     refreshIcons();
 };
 
-const setReconciled = (entry, checked) => {
-    if (checked) { entry.reconciled = true; entry.reconciledAt = Date.now(); }
-    else { delete entry.reconciled; delete entry.reconciledAt; }
+const selectedLists = () => ({
+    l: ledger.filter(x => selL.has(x.key) && !x.rec),
+    s: stmt.filter(x => selS.has(x.key) && !x.rec),
+});
+
+const updateSelectionBar = () => {
+    const { l, s } = selectedLists();
+    const sl = l.reduce((t, x) => t + x.cents, 0), ss = s.reduce((t, x) => t + x.cents, 0);
+    const diff = sl - ss;
+    document.getElementById('conc-sel-info').innerHTML = (l.length || s.length)
+        ? `Razão: <b>${l.length}</b> · ${withSuffix(sl)} &nbsp;|&nbsp; Extrato: <b>${s.length}</b> · ${withSuffix(ss)} &nbsp;|&nbsp; Diferença <b class="${diff === 0 ? 'text-ok' : 'text-danger'}">${diff === 0 ? 'zero ✓' : withSuffix(diff)}</b>`
+        : 'Marque partidas do razão e itens do extrato que se correspondem (a soma tem que bater) e clique em Conciliar.';
+    document.getElementById('conc-btn').disabled = !((l.length + s.length) >= 2 && diff === 0);
 };
 
-export const toggleReconcile = async (batchId, index, checked) => {
+export const toggleRecSelect = (side, key, checked) => {
+    const set = side === 'L' ? selL : selS;
+    if (checked) set.add(key); else set.delete(key);
+    updateSelectionBar();
+};
+
+export const selectAllVisible = (side) => {
+    const list = (side === 'L' ? ledger : stmt).filter(x => visible(x) && !x.rec);
+    const set = side === 'L' ? selL : selS;
+    const all = list.every(x => set.has(x.key));
+    for (const x of list) all ? set.delete(x.key) : set.add(x.key);
+    renderConciliacao();
+};
+
+// ---------- Conjuntos ----------
+const nextRecId = () => {
+    const used = new Set();
+    for (const b of state.batches) for (const e of b.entries) if (e.recSet) used.add(e.recSet);
+    for (const s of state.statements || []) for (const i of s.items) if (i.recSet) used.add(i.recSet);
+    let seq = Math.max(1, Number(state.nextRecSeq) || 1);
+    while (used.has(`CO-${padSeq(seq)}`)) seq++;
+    state.nextRecSeq = seq + 1;
+    return `CO-${padSeq(seq)}`;
+};
+
+const persistTouched = async (l, s) => {
+    for (const b of new Map(l.map(x => [x.batch.id, x.batch])).values()) await persistBatch(b);
+    for (const st of new Map(s.map(x => [x.stmt.id, x.stmt])).values()) await persistStatement(st);
+    persistState();
+};
+
+const makeSet = (l, s, { silent = false } = {}) => {
+    const fail = (m) => { if (!silent) showToast(m, 'error'); return ''; };
+    if (l.length + s.length < 2) return fail('Selecione ao menos dois itens.');
+    const ccs = new Set([...l.map(x => x.entry.ccId), ...s.map(x => x.stmt.ccId)]);
+    if (ccs.size > 1) return fail('A conciliação não cruza departamentos (como no AASI): selecione itens do mesmo departamento.');
+    const diff = l.reduce((t, x) => t + x.cents, 0) - s.reduce((t, x) => t + x.cents, 0);
+    if (diff !== 0) return fail(`A soma não bate: diferença de ${withSuffix(diff)}.`);
+    const id = nextRecId(), at = Date.now();
+    for (const x of l) { x.entry.reconciled = true; x.entry.reconciledAt = at; x.entry.recSet = id; }
+    for (const x of s) { x.item.recSet = id; x.item.recAt = at; }
+    return id;
+};
+
+export const reconcileSelected = async () => {
+    const { l, s } = selectedLists();
+    const id = makeSet(l, s);
+    if (!id) return;
+    selL.clear(); selS.clear();
+    renderConciliacao();
+    await persistTouched(l, s);
+    showToast(`Conjunto ${id} conciliado: ${l.length} partida(s) do razão e ${s.length} item(ns) do extrato.`);
+};
+
+// Conciliação automática: cada item pendente do extrato com UMA partida pendente de mesmo
+// valor, mesmo departamento e data até 5 dias de diferença (a mais próxima).
+export const autoReconcile = () => {
+    collect();
+    const pendL = ledger.filter(x => !x.rec && untilEnd(x.date));
+    const pendS = stmt.filter(x => !x.rec && untilEnd(x.date));
+    const used = new Set(), pairs = [];
+    for (const s of pendS) {
+        let best = null, bestGap = Infinity;
+        for (const l of pendL) {
+            if (used.has(l.key) || l.cents !== s.cents || l.entry.ccId !== s.stmt.ccId) continue;
+            const gap = Math.abs(new Date(l.date) - new Date(s.date)) / DAY;
+            if (gap <= 5 && gap < bestGap) { best = l; bestGap = gap; }
+        }
+        if (best) { used.add(best.key); pairs.push([best, s]); }
+    }
+    if (!pairs.length) { showToast('Nenhum par automático: não há item do extrato com partida de mesmo valor até 5 dias de diferença.', 'error'); return; }
+    showConfirm(`Encontrados ${pairs.length} par(es) extrato × razão de mesmo valor (até 5 dias de diferença). Conciliar cada par como um conjunto?`, async () => {
+        const l = [], s = [];
+        for (const [a, b] of pairs) if (makeSet([a], [b], { silent: true })) { l.push(a); s.push(b); }
+        selL.clear(); selS.clear();
+        renderConciliacao();
+        await persistTouched(l, s);
+        showToast(`${l.length} par(es) conciliado(s).`);
+    });
+};
+
+export const undoRecSet = (setId) => {
+    const l = [], s = [];
+    for (const batch of state.batches) batch.entries.forEach((entry, index) => { if (entry.recSet === setId) l.push({ batch, entry, index }); });
+    for (const st of state.statements || []) for (const item of st.items) if (item.recSet === setId) s.push({ stmt: st, item });
+    if (!l.length && !s.length) return;
+    showConfirm(`Desfazer o conjunto ${setId} (${l.length} partida(s) e ${s.length} item(ns) do extrato)? Eles voltam a ficar pendentes.`, async () => {
+        for (const { entry } of l) { delete entry.reconciled; delete entry.reconciledAt; delete entry.recSet; }
+        for (const { item } of s) { delete item.recSet; delete item.recAt; }
+        renderConciliacao();
+        await persistTouched(l, s);
+        showToast(`Conjunto ${setId} desfeito.`);
+    });
+};
+
+export const undoLegacyReconcile = async (batchId, index) => {
     const batch = state.batches.find(b => b.id === batchId);
     const entry = batch?.entries[index];
-    if (!entry) return;
-    setReconciled(entry, checked);
+    if (!entry || entry.recSet) return;
+    delete entry.reconciled; delete entry.reconciledAt;
     renderConciliacao();
     await persistBatch(batch);
 };
 
-// Marca/desmarca todas as partidas visíveis (uma gravação por lote)
-export const reconcileAllVisible = async (checked) => {
-    if (lastItems.length === 0) return;
-    const touched = new Map();
-    for (const { batch, entry } of lastItems) {
-        if (!!entry.reconciled !== checked) { setReconciled(entry, checked); touched.set(batch.id, batch); }
-    }
+// ---------- Extrato: importar, digitar, excluir ----------
+const requireTarget = () => {
+    const code = targetCode();
+    if (!code) { showToast('Escolha a conta (e a subconta, se houver) antes.', 'error'); return null; }
+    const cc = stmtCc();
+    if (!cc) { showToast('Escolha o departamento do extrato no filtro "Departamento".', 'error'); return null; }
+    return { code, cc };
+};
+
+const itemKey = (i) => i.fitid ? `F:${i.fitid}` : `${i.date}|${Math.round(i.value * 100)}|${i.history}|${i.doc}`;
+
+export const importStatementFile = async (input) => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const t = requireTarget();
+    if (!t) return;
+    const text = decodeFile(await file.arrayBuffer());
+    const { format, items } = parseStatementFile(text, file.name);
+    if (!items.length) { showToast(`Nenhum lançamento reconhecido no arquivo ${format}. CSV: data; histórico; documento; valor (ou coluna D/C).`, 'error'); return; }
+
+    const existing = new Set((state.statements || []).filter(s => s.accountCode === t.code && s.ccId === t.cc).flatMap(s => s.items.map(itemKey)));
+    const id = `EXT-${Date.now()}`;
+    const fresh = items.map((i, n) => ({ id: `${id}-${n + 1}`, date: i.date, history: i.history, doc: i.doc || '', value: fromCents(i.value), ...(i.fitid ? { fitid: i.fitid } : {}) }))
+        .filter(i => !existing.has(itemKey(i)));
+    const dup = items.length - fresh.length;
+    if (!fresh.length) { showToast(`Todos os ${items.length} itens já foram importados antes nesta conta.`, 'error'); return; }
+    const total = fresh.reduce((s, i) => s + toCents(i.value), 0);
+    showConfirm(`Importar ${fresh.length} item(ns) do ${format} "${file.name}" para ${t.code}, depto ${getCostCenterName(t.cc)}? Saldo do movimento: ${withSuffix(total)} (positivo = débito na conta).${dup ? ` ${dup} item(ns) repetido(s) serão ignorados.` : ''}`, async () => {
+        const st = { id, accountCode: t.code, ccId: t.cc, fileName: file.name, importedAt: Date.now(), items: fresh };
+        state.statements = [...(state.statements || []), st];
+        view.filter = 'pendentes';
+        document.getElementById('conc-filter').value = 'pendentes';
+        renderConciliacao();
+        await persistStatement(st);
+        showToast(`${fresh.length} item(ns) importado(s). Use "Conciliar automático" ou marque os pares.`);
+    });
+};
+
+export const onManualStmtValue = (input) => applyMoneyMask(input);
+
+export const addManualStatementItem = async () => {
+    const t = requireTarget();
+    if (!t) return;
+    const date = document.getElementById('conc-new-date').value;
+    const history = document.getElementById('conc-new-hist').value.trim();
+    const doc = document.getElementById('conc-new-doc').value.trim();
+    const cents = applyMoneyMask(document.getElementById('conc-new-value'));
+    const dc = document.getElementById('conc-new-dc').value;
+    const begin = document.getElementById('conc-new-begin').checked;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('Informe a data do item do extrato.', 'error'); return; }
+    if (!cents) { showToast('Informe o valor.', 'error'); return; }
+    const sid = `MANUAL-${t.code.replace(/[^\w-]/g, '_')}-${t.cc.replace(/[^\w-]/g, '_')}`;
+    let st = (state.statements || []).find(s => s.id === sid);
+    if (!st) { st = { id: sid, accountCode: t.code, ccId: t.cc, fileName: 'Digitado', importedAt: Date.now(), items: [] }; state.statements = [...(state.statements || []), st]; }
+    st.items.push({ id: `${sid}-${Date.now()}`, date, history: history || (begin ? 'Saldo inicial do extrato' : 'Item digitado'), doc, value: fromCents(dc === 'C' ? -cents : cents), ...(begin ? { begin: true } : {}) });
+    ['conc-new-hist', 'conc-new-doc', 'conc-new-value'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('conc-new-begin').checked = false;
     renderConciliacao();
-    for (const batch of touched.values()) await persistBatch(batch);
-    showToast(checked ? `${lastItems.length} partida(s) conciliada(s).` : 'Marcações removidas.');
+    await persistStatement(st);
+    showToast('Item incluído no extrato.');
+};
+
+export const deleteStatementItem = async (itemId) => {
+    const st = (state.statements || []).find(s => s.items.some(i => i.id === itemId));
+    const item = st?.items.find(i => i.id === itemId);
+    if (!item || item.recSet) return;
+    st.items = st.items.filter(i => i.id !== itemId);
+    selS.delete(itemId);
+    if (!st.items.length) { state.statements = state.statements.filter(s => s.id !== st.id); renderConciliacao(); await removeStatement(st.id); }
+    else { renderConciliacao(); await persistStatement(st); }
+};
+
+export const deleteStatement = (id) => {
+    const st = (state.statements || []).find(s => s.id === id);
+    if (!st) return;
+    if (st.items.some(i => i.recSet)) { showToast('Este extrato tem itens conciliados: desfaça os conjuntos antes de excluir.', 'error'); return; }
+    showConfirm(`Excluir o extrato "${st.fileName || st.id}" (${st.items.length} itens)?`, async () => {
+        state.statements = state.statements.filter(s => s.id !== id);
+        renderConciliacao();
+        await removeStatement(id);
+        showToast('Extrato excluído.');
+    });
 };

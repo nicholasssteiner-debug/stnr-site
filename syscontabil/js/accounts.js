@@ -420,7 +420,7 @@ export const saveAccountRules = (e) => {
     if (!acc) { closeAccountRules(); return; }
     const subType = document.getElementById('rules-subtype').value;
     const alloc = document.getElementById('rules-alloc').checked;
-    const allocated = state.batches.some(b => b.entries.some(x => x.allocSet && isSelfOrDescendant(x.accountCode, acc.code)));
+    const allocated = state.batches.some(b => b.entries.some(x => x.allocs?.length && isSelfOrDescendant(x.accountCode, acc.code)));
     if (!alloc && allocated) { showToast(`A conta ${acc.code} tem partidas alocadas: desaloque-as antes de desligar a alocação.`, 'error'); return; }
     // Grava sempre (inclusive vazio/false) para que a regra do plano não volte ao reabrir
     acc.subType = subType;

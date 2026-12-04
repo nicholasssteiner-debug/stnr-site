@@ -276,7 +276,7 @@
                 </div>
             </section>
 
-            <!-- ---------- Conciliação de partidas ---------- -->
+            <!-- ---------- Conciliação (extrato × razão, como no AASI) ---------- -->
             <section id="view-conciliacao" class="view-section hidden flex flex-col gap-6">
                 <div class="card">
                     <div class="period-bar no-print">
@@ -285,69 +285,83 @@
                         <div><label class="lbl">Departamento</label><select class="input period-cc" onchange="setCostCenter(this.value)"><option value="">0 - Todos (totalizador)</option></select></div>
                         <button class="btn btn-ghost btn-sm" onclick="clearPeriod()">Limpar filtros</button>
                         <div class="ml-auto flex gap-2">
-                            <button class="btn btn-ghost btn-sm" onclick="exportTableCSV('conc-table', 'conciliacao.csv')"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>
+                            <button class="btn btn-ghost btn-sm" onclick="exportTableCSV('conc-ledger-table,conc-stmt-table', 'conciliacao.csv')"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>
                             <button class="btn btn-ghost btn-sm" onclick="printPage()"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir</button>
                         </div>
                     </div>
-                    <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="lbl" for="conc-acc-select">Conta (padrão 0.0.00.000)</label>
-                            <input type="text" list="dl-contas-conc" id="conc-acc-select" onchange="setConciliacaoAccount(this.value)" placeholder="Contas com lançamentos" class="input" autocomplete="off">
+                            <label class="lbl" for="conc-acc-select">Conta (banco, aplicação, cartão de crédito...)</label>
+                            <input type="text" list="dl-contas-conc" id="conc-acc-select" onchange="setConciliacaoAccount(this.value)" placeholder="Pesquise pelo código ou nome" class="input" autocomplete="off">
                             <p id="conc-period-label" class="text-xs muted mt-2"></p>
                         </div>
                         <div>
-                            <label class="lbl" for="conc-sub-select">Subconta (último nível)</label>
+                            <label class="lbl" for="conc-sub-select">Subconta (conta bancária, cartão...)</label>
                             <select id="conc-sub-select" class="input" onchange="setConciliacaoSub(this.value)" disabled><option value="">Selecione a conta primeiro</option></select>
                         </div>
-                        <div>
-                            <label class="lbl" for="conc-extrato">Saldo do extrato na data final (R$)</label>
-                            <input type="text" inputmode="numeric" id="conc-extrato" oninput="onStatementInput(this)" placeholder="0,00" class="input money text-right" autocomplete="off">
-                        </div>
                     </div>
+                    <p class="px-6 pb-4 text-xs muted">Como no AASI: importe o extrato (OFX do banco ou da fatura do cartão, ou CSV) e case as partidas do razão com os itens do extrato. Cada conjunto precisa somar zero e ficar num só departamento. O que sobra são as pendências dos dois lados.</p>
                 </div>
 
                 <div id="conc-content-area" class="card overflow-hidden hidden">
                     <div class="card-head flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="text-xl font-bold">Conciliação de Partidas</h3>
+                            <h3 class="text-xl font-bold">Conciliação</h3>
                             <p id="conc-acc-info" class="muted text-sm">--</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 no-print">
-                            <select class="input w-auto" onchange="setConciliacaoFilter(this.value)">
-                                <option value="todas">Todas</option>
+                            <select id="conc-filter" class="input w-auto" onchange="setConciliacaoFilter(this.value)">
                                 <option value="pendentes">Só pendentes</option>
                                 <option value="conciliadas">Só conciliadas</option>
+                                <option value="todas">Todas</option>
                             </select>
-                            <button class="btn btn-ghost btn-sm" onclick="reconcileAllVisible(true)"><i data-lucide="check-check" class="w-4 h-4"></i> Marcar visíveis</button>
-                            <button class="btn btn-ghost btn-sm" onclick="reconcileAllVisible(false)"><i data-lucide="x" class="w-4 h-4"></i> Desmarcar visíveis</button>
+                            <label class="btn btn-primary btn-sm cursor-pointer" title="OFX do banco/cartão ou CSV (data; histórico; documento; valor ou D/C)"><i data-lucide="upload" class="w-4 h-4"></i> Importar extrato<input type="file" accept=".ofx,.csv,.txt" class="hidden" onchange="importStatementFile(this)"></label>
+                            <button class="btn btn-ghost btn-sm" onclick="autoReconcile()" title="Casa item do extrato com partida de mesmo valor, até 5 dias de diferença"><i data-lucide="wand-2" class="w-4 h-4"></i> Conciliar automático</button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-[var(--border)] border-b border-stnr-border">
+                    <div class="grid grid-cols-2 lg:grid-cols-5 divide-x divide-[var(--border)] border-b border-stnr-border">
                         <div class="stat"><span class="stat-label">Saldo contábil</span><span id="conc-saldo-contabil" class="stat-value">--</span></div>
-                        <div class="stat"><span class="stat-label">Conciliado</span><span id="conc-saldo-conciliado" class="stat-value text-ok">--</span></div>
-                        <div class="stat"><span class="stat-label">Pendente</span><span id="conc-saldo-pendente" class="stat-value text-warn">--</span></div>
-                        <div class="stat"><span class="stat-label">Extrato − conciliado</span><span id="conc-diferenca" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Saldo do extrato</span><span id="conc-saldo-extrato" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Pendente no razão</span><span id="conc-pend-razao" class="stat-value text-warn">--</span></div>
+                        <div class="stat"><span class="stat-label">Pendente no extrato</span><span id="conc-pend-extrato" class="stat-value text-warn">--</span></div>
+                        <div class="stat"><span class="stat-label">Conferência</span><span id="conc-conferencia" class="stat-value">--</span></div>
                     </div>
 
-                    <div class="overflow-x-auto">
-                        <table class="tbl min-w-[900px]" id="conc-table">
-                            <thead>
-                                <tr>
-                                    <th class="w-10 text-center">✓</th>
-                                    <th class="w-28">Data</th>
-                                    <th class="w-32">Lote</th>
-                                    <th>Histórico</th>
-                                    <th class="w-40">C. Custo</th>
-                                    <th class="w-36 text-right">Débito</th>
-                                    <th class="w-36 text-right">Crédito</th>
-                                    <th class="w-32 text-center">Situação</th>
-                                </tr>
-                            </thead>
-                            <tbody id="conc-tbody"></tbody>
-                        </table>
+                    <div class="p-3 border-b border-stnr-border flex flex-wrap items-center gap-3 no-print">
+                        <span id="conc-sel-info" class="text-sm flex-1"></span>
+                        <button id="conc-btn" class="btn btn-primary btn-sm" onclick="reconcileSelected()" disabled><i data-lucide="link-2" class="w-4 h-4"></i> Conciliar selecionados</button>
                     </div>
-                    <div class="p-3 text-xs muted border-t border-stnr-border" id="conc-count"></div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 xl:divide-x divide-[var(--border)]">
+                        <div class="overflow-x-auto">
+                            <div class="group-title flex items-center justify-between">Razão (lançamentos atualizados) <button class="btn btn-ghost btn-sm no-print" onclick="selectAllVisible('L')">Marcar/desmarcar todos</button></div>
+                            <table class="tbl compact min-w-[560px]" id="conc-ledger-table">
+                                <thead><tr><th class="w-8 text-center">✓</th><th class="w-24">Data</th><th class="w-28">Lote</th><th>Histórico</th><th class="w-28 text-right">Débito</th><th class="w-28 text-right">Crédito</th><th class="w-28">Situação</th></tr></thead>
+                                <tbody id="conc-ledger-tbody"></tbody>
+                            </table>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <div class="group-title flex items-center justify-between">Extrato <button class="btn btn-ghost btn-sm no-print" onclick="selectAllVisible('S')">Marcar/desmarcar todos</button></div>
+                            <table class="tbl compact min-w-[560px]" id="conc-stmt-table">
+                                <thead><tr><th class="w-8 text-center">✓</th><th class="w-24">Data</th><th>Histórico</th><th class="w-20">Doc.</th><th class="w-28 text-right" title="Entrada no banco / pagamento da fatura">Débito (+)</th><th class="w-28 text-right" title="Saída do banco / compra no cartão">Crédito (−)</th><th class="w-28">Situação</th></tr></thead>
+                                <tbody id="conc-stmt-tbody"></tbody>
+                            </table>
+                            <div class="p-3 border-t border-stnr-border no-print">
+                                <div class="text-xs muted mb-2">Incluir item no extrato à mão (ex.: saldo inicial, linha que não veio no arquivo):</div>
+                                <div class="flex flex-wrap items-end gap-2">
+                                    <input type="date" id="conc-new-date" class="input w-40">
+                                    <input type="text" id="conc-new-hist" class="input flex-1 min-w-[10rem]" placeholder="Histórico" autocomplete="off">
+                                    <input type="text" id="conc-new-doc" class="input w-24" placeholder="Doc." autocomplete="off">
+                                    <input type="text" inputmode="numeric" id="conc-new-value" class="input w-32 text-right money" placeholder="0,00" oninput="onManualStmtValue(this)" autocomplete="off">
+                                    <select id="conc-new-dc" class="input w-auto"><option value="D">D (+)</option><option value="C">C (−)</option></select>
+                                    <label class="inline-flex items-center gap-1 text-xs muted"><input type="checkbox" id="conc-new-begin" class="chk"> saldo inicial</label>
+                                    <button class="btn btn-ghost btn-sm" onclick="addManualStatementItem()"><i data-lucide="plus" class="w-4 h-4"></i> Incluir</button>
+                                </div>
+                                <div id="conc-imports" class="text-xs muted mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -369,7 +383,7 @@
                             <select id="aloc-cc" class="input" onchange="setAlocacaoCc(this.value)"></select>
                         </div>
                     </div>
-                    <p class="px-6 pb-4 text-xs muted">Como no AASI: cada débito da pendência é casado com o(s) crédito(s) que o baixam. O conjunto precisa somar zero e ficar na mesma subconta e no mesmo departamento. Só lotes atualizados aparecem; partida alocada trava a edição do lote.</p>
+                    <p class="px-6 pb-4 text-xs muted">Como no AASI: cada débito da pendência é casado com o(s) crédito(s) que o baixam. O conjunto precisa somar zero e ficar na mesma subconta e no mesmo departamento. Pode alocar só parte de uma partida (o resto fica em aberto). Só lotes atualizados aparecem; partida alocada trava a edição do lote.</p>
                 </div>
 
                 <div id="aloc-content-area" class="card overflow-hidden hidden">
@@ -397,6 +411,7 @@
                     <div class="p-3 border-b border-stnr-border flex flex-wrap items-center gap-3 no-print">
                         <span id="aloc-sel-info" class="text-sm flex-1"></span>
                         <button class="btn btn-ghost btn-sm" onclick="clearAllocSelection()">Limpar seleção</button>
+                        <button id="aloc-partial-btn" class="btn btn-ghost btn-sm hidden" onclick="balanceAllocSelection()" title="Reduz a maior partida do lado que sobra: alocação parcial, o resto fica em aberto"><i data-lucide="scissors" class="w-4 h-4"></i> Fechar com alocação parcial</button>
                         <button id="aloc-btn" class="btn btn-primary btn-sm" onclick="allocateSelected()" disabled><i data-lucide="link-2" class="w-4 h-4"></i> Alocar selecionadas</button>
                     </div>
                     <div class="overflow-x-auto">
@@ -410,9 +425,10 @@
                                     <th class="w-20">Depto</th>
                                     <th>Histórico</th>
                                     <th class="w-24">Venc.</th>
-                                    <th class="w-32 text-right">Débito</th>
-                                    <th class="w-32 text-right">Crédito</th>
-                                    <th class="w-36 text-center">Situação</th>
+                                    <th class="w-36 text-right">Valor</th>
+                                    <th class="w-28 text-right">Em aberto</th>
+                                    <th class="w-32">A alocar</th>
+                                    <th class="w-44">Situação</th>
                                 </tr>
                             </thead>
                             <tbody id="aloc-tbody"></tbody>

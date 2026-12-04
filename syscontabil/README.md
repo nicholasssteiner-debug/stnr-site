@@ -70,10 +70,15 @@ workspaces ─► firebase, state, utils, ui
   subcontas (botão "+" desabilitado e validação no cadastro/importação).
 - Conciliação só em contas do último nível (analíticas) com lançamentos; contas sintéticas
   são recusadas. Razão e Balancete funcionam em qualquer nível (o sintético agrega as filhas).
-- Conciliação: cada partida pode ser marcada como conciliada (`reconciled`, `reconciledAt`
-  gravados no lote). A tela compara o saldo conciliado com o saldo do extrato e lista
-  as partidas pendentes; a marcação sobrevive à edição do lote quando conta, D/C e
-  valor não mudam.
+- Conciliação (como no AASI): o extrato da conta (banco, aplicação, fatura do cartão 2.1.3.9.009...)
+  é importado em OFX/CSV (`statementImport.js`) ou digitado item a item (inclusive saldo inicial) e
+  fica na subcoleção `statements` da atividade (`{id, accountCode, ccId, fileName, items[]}`; valor em
+  reais no sentido do razão: + débito/entrada, − crédito/saída ou compra no cartão). Conjuntos
+  `CO-0001` (contador `nextRecSeq`) casam partidas do razão com itens do extrato somando zero, numa só
+  conta e departamento; "Conciliar automático" casa mesmo valor com até 5 dias. Partida conciliada
+  ganha `reconciled` + `recSet` e trava o lote. Conferência: (saldo contábil − pendente no razão) =
+  (saldo do extrato − pendente no extrato). Importação repetida é ignorada (FITID ou data+valor+histórico).
+  `reconciled` sem `recSet` é marcação da versão antiga e pode ser desmarcada.
 - Plano de contas padrão (`chartOfAccounts.js`): 4 níveis (1.1.01.001), 340 contas, cobre
   Ativo/Passivo/PL, receitas de vendas e de serviços, deduções, CMV, CSP, despesas por
   natureza, resultado financeiro e IRPJ/CSLL. `validateChart` garante pai existente, tipo
@@ -130,8 +135,10 @@ workspaces ─► firebase, state, utils, ui
   as regras vêm do AASI (`CHAR_2` e `BIT_1` do V_CHART_UPD: 210 com subconta, 55 de alocação); no padrão
   só contas de pendência têm `alloc`. Regra gravada na conta (inclusive vazia/false) prevalece sobre a do plano.
 - **Alocação** (tela própria): casa partidas da mesma conta/subconta e departamento com soma zero em
-  um conjunto `allocSet` (AL-0001; contador `nextAllocSeq`). Mostra saldo em aberto e vencidas; "Alocar pares
-  de mesmo valor" casa D×C 1 para 1. Partida alocada trava edição, exclusão e desatualização do lote.
+  um conjunto (AL-0001; contador `nextAllocSeq`), gravado na partida como `allocs: [{set, cents, at}]`.
+  Alocação parcial como no AASI: escolhe-se quanto alocar de cada partida ("Fechar com alocação parcial"
+  reduz a maior do lado que sobra) e o resto fica em aberto para outro conjunto. `allocSet` antigo é
+  convertido. "Alocar pares de mesmo valor" casa D×C de mesmo saldo em aberto. Partida alocada trava edição, exclusão e desatualização do lote.
 - **Contas fora de natureza**: filtro no Balancete (saldo contrário à natureza da conta).
 
 Regerar as regras do religioso: `Projetos\Plano de Contas Religioso\extrair_regras_aasi.py`.

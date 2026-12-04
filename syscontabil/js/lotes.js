@@ -15,7 +15,7 @@ import { showToast, showConfirm, navigate, refreshIcons } from './ui.js';
 import { persistBatch, removeBatch } from './workspaces.js';
 import { getAccount, getAccountName, codeFromInput, displayCode, isPostingAccount, getSubAccounts, POSTING_DIGITS, isAllocAccount, requiredSubType, hasDirectEntries } from './accounts.js';
 import { getCostCenter, getCostCenterName } from './costCenters.js';
-import { DOC_TYPES, docTypeName, nextDocNum, batchRef, nextBatchId, isPosted, isMonthClosed, closedMsg, hasAllocatedEntries, subTypeName, monthLabel } from './batchMeta.js';
+import { DOC_TYPES, docTypeName, nextDocNum, batchRef, nextBatchId, isPosted, isMonthClosed, closedMsg, hasAllocatedEntries, hasReconSets, subTypeName, monthLabel } from './batchMeta.js';
 
 const form = { editingId: null, docType: 'MI', lines: [] };
 let lineSeq = 0;
@@ -243,6 +243,7 @@ export const saveNovoLote = async (post = true) => {
     if (form.editingId && !editing) { showToast('Lote não encontrado.', 'error'); return; }
     if (editing && isMonthClosed(editing.date)) { showToast(closedMsg(editing.date), 'error'); return; }
     if (editing && hasAllocatedEntries(editing)) { showToast('O lote tem partidas alocadas: desaloque-as na tela Alocação antes de editar.', 'error'); return; }
+    if (editing && hasReconSets(editing)) { showToast('O lote tem partidas conciliadas com o extrato: desfaça a conciliação antes de editar.', 'error'); return; }
 
     const entries = [];
     for (const l of form.lines) {
@@ -364,7 +365,7 @@ export const renderConsultaLotes = () => {
                                 <td class="text-xs">${e.due ? formatDateBR(e.due) : ''}</td>
                                 <td class="text-center"><span class="badge ${e.type === 'D' ? 'badge-blue' : 'badge-orange'}">${e.type}</span></td>
                                 <td class="text-right font-medium">${formatCents(toCents(e.value))}</td>
-                                <td class="text-center">${e.allocSet ? `<span class="badge badge-green" title="Alocada no conjunto ${escapeHtml(e.allocSet)}">${escapeHtml(e.allocSet)}</span>` : ''}${e.reconciled ? ' <span class="badge badge-green" title="Conciliada">✓</span>' : ''}</td>
+                                <td class="text-center">${(e.allocs || []).map(a => `<span class="badge badge-green" title="${formatCents(Math.abs(a.cents))} alocado no conjunto ${escapeHtml(a.set)}">${escapeHtml(a.set)}</span>`).join(' ')}${e.reconciled ? ` <span class="badge badge-green" title="Conciliada${e.recSet ? ' no conjunto ' + escapeHtml(e.recSet) : ''}">${e.recSet ? escapeHtml(e.recSet) : '✓'}</span>` : ''}</td>
                             </tr>`).join('')}
                     </tbody>
                 </table>
@@ -402,6 +403,7 @@ export const toggleBatch = (id) => {
 const lockReason = (batch) => {
     if (isMonthClosed(batch.date)) return closedMsg(batch.date);
     if (hasAllocatedEntries(batch)) return 'O lote tem partidas alocadas: desaloque-as na tela Alocação primeiro.';
+    if (hasReconSets(batch)) return 'O lote tem partidas conciliadas com o extrato: desfaça a conciliação primeiro.';
     return '';
 };
 

@@ -55,7 +55,9 @@ export const isMonthClosed = (date) => !!date && (state.closedMonths || []).incl
 export const closedMsg = (date) => `O mês ${monthLabel(monthOf(date))} está fechado. Reabra o mês em Fechamento de Mês para alterar.`;
 
 // ---------- Alocação ----------
-export const hasAllocatedEntries = (b) => b.entries.some(e => e.allocSet);
+export const hasAllocatedEntries = (b) => b.entries.some(e => e.allocs?.length);
+// Conciliação feita contra o extrato (conjunto): trava o lote como a alocação
+export const hasReconSets = (b) => b.entries.some(e => e.recSet);
 
 // ---------- Tipos de subconta (CHAR_2 do AASI) ----------
 export const SUB_TYPES = {
