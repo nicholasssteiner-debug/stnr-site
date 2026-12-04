@@ -15,7 +15,11 @@ const CAMPOS_LISTA = ['protocolo', 'protocoloNum', 'nome', 'ra', 'quarto', 'ala'
   'analisePor', 'analiseMs', 'analiseObs', 'custo', 'parecer',
   'asosId', 'asosIdAnterior', 'asosStatus', 'asosResponsavel', 'asosAtualizadoMs', 'autorizadoPor', 'autorizadoMs',
   'motivoRecusa', 'recusadoPor', 'recusadoMs', 'autorizandoMs', 'autorizandoPor',
-  'motivoEncerramento', 'encerradoPor', 'encerradoMs'];
+  'motivoEncerramento', 'encerradoPor', 'encerradoMs', 'historicoAsos'];
+const FINAIS_ASOS = ['Concluída', 'Arquivada'];
+const ASOS_PAGINA = 'https://sistemas.usb.org.br/asos/tarefas/tarefas.php';
+const ASOS_API = 'https://sistemas.usb.org.br/asos/tarefas/tarefas_controller.php';
+const SINC_SOZINHO_A_CADA = 10 * 60 * 1000;
 // "Arquivada" sem antes ter sido "Concluída" = a manutenção apagou/arquivou o chamado sem fazer
 // (a sincronização para de olhar quando chega em "Concluída"). Volta para a preceptoria decidir.
 const arquivadoSemConcluir = (c) => c.status === 'autorizado' && c.asosStatus === 'Arquivada';
@@ -68,13 +72,60 @@ function deFirestore(v) {
   if ('doubleValue' in v) return v.doubleValue;
   if ('booleanValue' in v) return v.booleanValue;
   if ('timestampValue' in v) return Date.parse(v.timestampValue);
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(deFirestore);
+  if ('mapValue' in v) return Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, deFirestore(x)]));
   return null;
 }
 function paraFirestore(x) {
   if (x === null || x === undefined) return { nullValue: null };
   if (typeof x === 'number') return Number.isInteger(x) ? { integerValue: String(x) } : { doubleValue: x };
   if (typeof x === 'boolean') return { booleanValue: x };
+  if (Array.isArray(x)) return { arrayValue: { values: x.map(paraFirestore) } };
+  if (typeof x === 'object') return { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, v]) => [k, paraFirestore(v)])) } };
   return { stringValue: String(x) };
+}
+
+/* ---------- histórico do ASOS → linha do tempo do aluno ---------- */
+// "ter, 08/09/26, às 17:54" -> milissegundos
+function dataAsos(txt) {
+  const m = String(txt || '').match(/(\d{2})\/(\d{2})\/(\d{2,4}),?\s*(?:às)?\s*(\d{2}):(\d{2})/);
+  if (!m) return null;
+  const ano = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
+  return new Date(ano, Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5])).getTime();
+}
+
+// Só o que interessa ao aluno: situação, setor, responsável, arquivamento.
+// Custos, anexos, descrição e observações internas ficam de fora.
+function linhasAsos(historico, asosId) {
+  if (!Array.isArray(historico)) return [];
+  const linhas = [];
+  for (const e of historico) {
+    const ms = dataAsos(e.data_criacao_formatada);
+    if (!ms) continue;
+    const tipo = String(e.tipo_historico_id);
+    const info = (e.info_adicional || '').trim();
+    const quem = (e.nome_usuario || '').trim();
+    let texto = null;
+    if (tipo === '16' && info) texto = `Situação na manutenção: ${info}${quem ? ` (${quem})` : ''}`;
+    else if (tipo === '17' && info) texto = `Encaminhado ao setor de ${info}`;
+    else if (tipo === '26') texto = 'Chamado arquivado na manutenção';
+    else if (/respons[aá]ve/i.test(e.descricao || '')) texto = `${quem ? quem + ' ' : ''}${e.descricao}${info ? ' ' + info : ''}`.trim();
+    if (texto) linhas.push({ ms, texto, asosId: String(asosId), tipo });
+  }
+  return linhas.sort((a, b) => a.ms - b.ms);
+}
+
+// Compara o que veio do ASOS com o que está salvo; devolve só o que mudou (ou null).
+function calcularAtualizacao(c, dados, historico) {
+  if (!dados || !dados.tarefa_status_descricao) return null; // sem permissão para ver a tarefa
+  const status = dados.tarefa_status_descricao;
+  const resp = dados.responsavel_nome || null;
+  const outros = (c.historicoAsos || []).filter(h => h.asosId !== String(c.asosId)); // de chamados anteriores (reabertos)
+  const novos = linhasAsos(historico, c.asosId);
+  const hist = (novos.length ? outros.concat(novos) : (c.historicoAsos || [])).sort((a, b) => a.ms - b.ms);
+  const assinatura = (h) => (h || []).map(x => x.ms + x.texto).join('|');
+  if (status === c.asosStatus && resp === (c.asosResponsavel || null) && assinatura(hist) === assinatura(c.historicoAsos)) return null;
+  return { asosStatus: status, asosResponsavel: resp, historicoAsos: hist, asosAtualizadoMs: Date.now() };
 }
 function docParaObjeto(d) {
   const o = { id: d.name.split('/').pop(), _updateTime: d.updateTime };
@@ -167,18 +218,54 @@ const acoes = {
   encerrar: ({ id, motivo, por }) => mudarSePuder(id, ['arquivado'],
     { status: 'encerrado', motivoEncerramento: motivo, encerradoPor: por, encerradoMs: Date.now() }).then(() => true),
 
-  // Situação das tarefas lida no ASOS por quem tem a extensão: repassa para o aluno ver.
-  sincronizar: async ({ itens }) => {
-    let mudou = 0;
-    for (const it of itens) {
-      try {
-        await atualizar(it.id, { asosStatus: it.asosStatus, asosResponsavel: it.asosResponsavel || null, asosAtualizadoMs: Date.now() });
-        mudou++;
-      } catch (e) { console.warn('[Chamados] sincronizar', it.id, e.message); }
-    }
-    return mudou;
-  },
+  // Dados e histórico das tarefas lidos na página do ASOS: repassa ao site o que mudou.
+  // itens: [{ id, dados, historico }] com as respostas cruas do ASOS.
+  sincronizar: async ({ itens }) => aplicarSincronizacao(itens),
 };
+
+async function aplicarSincronizacao(itens) {
+  let mudou = 0;
+  for (const it of itens) {
+    try {
+      const c = await ler(it.id);
+      if (c.status !== 'autorizado' || !c.asosId) continue;
+      const campos = calcularAtualizacao(c, it.dados, it.historico);
+      if (campos) { await atualizar(it.id, campos); mudou++; }
+    } catch (e) { console.warn('[Chamados] sincronizar', it.id, e.message); }
+  }
+  return mudou;
+}
+
+// Consulta o ASOS direto daqui (sem a página aberta), usando a sessão do usuário no
+// navegador. Se ele não estiver logado no ASOS, simplesmente não faz nada.
+async function postAsos(token, operacao, tarefaId) {
+  const r = await fetch(ASOS_API, {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': token },
+    body: new URLSearchParams({ operacao, tarefa_id: String(tarefaId) }),
+  });
+  try { return JSON.parse(await r.text()); } catch { return null; }
+}
+
+async function sincronizarSozinho(lista) {
+  const { ultimaSincSozinho = 0 } = await chrome.storage.local.get('ultimaSincSozinho');
+  if (Date.now() - ultimaSincSozinho < SINC_SOZINHO_A_CADA) return;
+  const abertos = lista.filter(c => c.status === 'autorizado' && c.asosId && !FINAIS_ASOS.includes(c.asosStatus));
+  if (!abertos.length) return;
+  await chrome.storage.local.set({ ultimaSincSozinho: Date.now() });
+  const html = await fetch(ASOS_PAGINA, { credentials: 'include' }).then(r => r.text()).catch(() => '');
+  const token = (html.match(/window\.csrfToken\s*=\s*"([a-f0-9]+)"/) || [])[1];
+  if (!token) return; // não está logado no ASOS neste navegador
+  const itens = [];
+  for (const c of abertos) {
+    const dados = await postAsos(token, 'buscar_dados_tarefa', c.asosId);
+    if (!dados || !dados.tarefa_status_descricao) continue;
+    const historico = await postAsos(token, 'buscar_historico_tarefa', c.asosId);
+    itens.push({ id: c.id, dados, historico });
+  }
+  const n = await aplicarSincronizacao(itens);
+  if (n) await listar(); // atualiza o selo vermelho (ex.: chamado arquivado sem conclusão)
+}
 
 chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
   const fn = acoes[msg && msg.acao];
@@ -222,7 +309,10 @@ async function atualizarSelo(lista) {
 }
 
 async function verificar() {
-  try { await listar(); } catch (e) { console.warn('[Chamados] verificar', e.message); }
+  try {
+    const lista = await listar();
+    await sincronizarSozinho(lista);
+  } catch (e) { console.warn('[Chamados] verificar', e.message); }
 }
 
 chrome.runtime.onInstalled.addListener(() => { chrome.alarms.create('verificar', { periodInMinutes: 1 }); verificar(); });

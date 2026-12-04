@@ -200,11 +200,9 @@
     const abertos = chamados.filter(c => c.status === 'autorizado' && c.asosId && !FINAIS_ASOS.includes(c.asosStatus));
     if (!abertos.length) return;
     const { res } = await falarComPagina('consultar', 'consulta', { ids: abertos.map(c => c.asosId) });
-    const mudaram = abertos
-      .filter(c => res[c.asosId] && (res[c.asosId].status !== c.asosStatus || (res[c.asosId].responsavel || null) !== (c.asosResponsavel || null)))
-      .map(c => ({ id: c.id, asosStatus: res[c.asosId].status, asosResponsavel: res[c.asosId].responsavel }));
-    if (!mudaram.length) return;
-    try { await bg('sincronizar', { itens: mudaram }); await carregar(); } catch (e) { console.warn('[Chamados] sinc', e); }
+    const itens = abertos.filter(c => res[c.asosId]).map(c => ({ id: c.id, dados: res[c.asosId].dados, historico: res[c.asosId].historico }));
+    if (!itens.length) return;
+    try { const n = await bg('sincronizar', { itens }); if (n) await carregar(); } catch (e) { console.warn('[Chamados] sinc', e); }
   }
 
   function carregarFoto(id) {

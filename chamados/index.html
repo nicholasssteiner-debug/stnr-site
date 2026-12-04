@@ -409,26 +409,57 @@ const SITUACAO_ASOS = {
   'Não atribuída': 'text-amber-300', 'Atribuída': 'text-sky-300', 'Fazendo': 'text-cyan-300',
   'Parada': 'text-orange-300', 'Concluída': 'text-emerald-300', 'Arquivada': 'text-slate-400',
 };
+// Resumo da situação atual + linha do tempo agrupada por dia.
+// As datas da manutenção vêm do histórico do próprio ASOS (horário real de cada mudança).
 function linhaDoTempo(c) {
-  const itens = [];
-  // A observação de quem mandou para análise é interna: só a preceptoria vê.
-  const obsInterna = usuario.papel === 'admin' && c.analiseObs ? ` — ${esc(c.analiseObs)}` : '';
-  if (c.analiseMs) itens.push(`Enviado para análise interna em ${dataBR(c.analiseMs)}${obsInterna}`);
-  if (c.asosIdAnterior) itens.push(`O chamado anterior nº ${esc(c.asosIdAnterior)} foi arquivado pela manutenção e a preceptoria abriu um novo.`);
-  if ((c.status === 'autorizado' || c.status === 'encerrado') && c.asosId) {
+  const resumo = [];
+  if (c.status === 'autorizado' && c.asosId) {
     const sit = c.asosStatus || 'Não atribuída';
-    itens.push(`Chamado <b class="text-slate-200">nº ${esc(c.asosId)}</b> aberto no ASOS em ${dataBR(c.autorizadoMs)}`);
-    if (c.status === 'autorizado' && sit === 'Arquivada') {
-      itens.push(`<span class="text-rose-300"><b>Arquivado pela manutenção sem conclusão.</b> A preceptoria já foi avisada e vai abrir um novo chamado ou explicar o motivo.</span>`);
-    } else if (c.status === 'autorizado') {
-      itens.push(`Situação na manutenção: <b class="${SITUACAO_ASOS[sit] || 'text-slate-200'}">${esc(sit)}</b>${c.asosResponsavel ? ` · responsável: ${esc(c.asosResponsavel)}` : ''}${c.asosAtualizadoMs ? ` <span class="opacity-60">(atualizado ${dataBR(c.asosAtualizadoMs)})</span>` : ''}`);
+    if (sit === 'Arquivada') {
+      resumo.push(`<span class="text-rose-300"><b>Arquivado pela manutenção sem conclusão.</b> A preceptoria já foi avisada e vai abrir um novo chamado ou explicar o motivo.</span>`);
+    } else {
+      resumo.push(`Agora: <b class="${SITUACAO_ASOS[sit] || 'text-slate-200'}">${esc(sit)}</b> · chamado nº ${esc(c.asosId)}${c.asosResponsavel ? ` · responsável: ${esc(c.asosResponsavel)}` : ''}`);
     }
   }
-  if (c.status === 'encerrado') itens.push(`<span class="text-slate-300"><b>Encerrado pela preceptoria</b>${c.motivoEncerramento ? `: ${esc(c.motivoEncerramento)}` : ''}</span>`);
-  if (c.custo === 'aluno') itens.push(`<span class="text-orange-300"><b>Custo por conta do aluno</b> (mau uso)${c.parecer ? ` — ${esc(c.parecer)}` : ''}</span>`);
-  else if (c.custo === 'instituicao' && c.parecer) itens.push(`Parecer da análise: ${esc(c.parecer)}`);
-  if (!itens.length) return '';
-  return `<ul class="mb-3 text-xs text-slate-400 space-y-1 border-l-2 border-slate-700 pl-3">${itens.map(i => `<li>${i}</li>`).join('')}</ul>`;
+  if (c.custo === 'aluno') resumo.push(`<span class="text-orange-300"><b>Custo por conta do aluno</b> (mau uso)${c.parecer ? ` — ${esc(c.parecer)}` : ''}</span>`);
+  else if (c.custo === 'instituicao' && c.parecer) resumo.push(`Parecer da análise: ${esc(c.parecer)}`);
+
+  // A observação de quem mandou para análise é interna: só a preceptoria vê.
+  const obsInterna = usuario.papel === 'admin' && c.analiseObs ? ` — ${esc(c.analiseObs)}` : '';
+  const eventos = [];
+  if (c.criadoMs) eventos.push({ ms: c.criadoMs, html: `Requisição enviada${c.protocolo ? ` (${esc(c.protocolo)})` : ''}` });
+  if (c.analiseMs) eventos.push({ ms: c.analiseMs, html: `Enviada para análise interna${obsInterna}` });
+  if (c.autorizadoMs && c.asosId) eventos.push({ ms: c.autorizadoMs, html: c.asosIdAnterior
+    ? `Preceptoria abriu um <b class="text-slate-200">novo chamado nº ${esc(c.asosId)}</b> (o nº ${esc(c.asosIdAnterior)} foi arquivado)`
+    : `Aprovada pela preceptoria · <b class="text-slate-200">chamado nº ${esc(c.asosId)}</b> aberto na manutenção` });
+  (Array.isArray(c.historicoAsos) ? c.historicoAsos : []).forEach(h => {
+    const destaque = /Concluída/.test(h.texto) ? 'text-emerald-300' : /arquivad/i.test(h.texto) ? 'text-rose-300' : 'text-slate-300';
+    eventos.push({ ms: h.ms, html: `<span class="${destaque}">${esc(h.texto)}</span>` });
+  });
+  if (c.recusadoMs) eventos.push({ ms: c.recusadoMs, html: `<span class="text-rose-300">Não autorizada pela preceptoria</span>` });
+  if (c.encerradoMs) eventos.push({ ms: c.encerradoMs, html: `<span class="text-slate-200"><b>Encerrada pela preceptoria</b>${c.motivoEncerramento ? `: ${esc(c.motivoEncerramento)}` : ''}</span>` });
+  eventos.sort((a, b) => a.ms - b.ms);
+
+  const dias = [];
+  for (const e of eventos) {
+    const dia = new Date(e.ms).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+    if (!dias.length || dias[dias.length - 1].dia !== dia) dias.push({ dia, itens: [] });
+    dias[dias.length - 1].itens.push(e);
+  }
+  const hora = (ms) => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const verificado = c.status === 'autorizado' && c.asosAtualizadoMs
+    ? `<div class="text-[10px] text-slate-600 mt-1">Última verificação no ASOS: ${dataBR(c.asosAtualizadoMs)}</div>` : '';
+
+  return `${resumo.length ? `<div class="mb-3 text-xs text-slate-300 space-y-1 bg-slate-950/60 border border-slate-800 rounded-lg p-2.5">${resumo.map(r => `<div>${r}</div>`).join('')}</div>` : ''}
+    ${dias.length > 1 || eventos.length > 1 ? `<details class="mb-3 group" ${c.status === 'autorizado' ? 'open' : ''}>
+      <summary class="text-[11px] font-bold uppercase tracking-widest text-slate-500 cursor-pointer select-none mb-2">Histórico dia a dia (${eventos.length})</summary>
+      <ol class="border-l-2 border-slate-700 pl-3 space-y-2">
+        ${dias.map(d => `<li>
+          <div class="text-[11px] font-bold text-cyan-400/80 capitalize">${esc(d.dia)}</div>
+          <ul class="text-xs text-slate-400 space-y-0.5 mt-0.5">${d.itens.map(e => `<li><span class="text-slate-600 tabular-nums">${hora(e.ms)}</span> · ${e.html}</li>`).join('')}</ul>
+        </li>`).join('')}
+      </ol>${verificado}
+    </details>` : verificado}`;
 }
 
 /* ---------- INÍCIO ---------- */

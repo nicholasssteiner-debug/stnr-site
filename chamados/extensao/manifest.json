@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chamados do Residencial — ASOS",
   "short_name": "Chamados Res.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Mostra dentro do ASOS as requisições dos alunos do Residencial Masculino, com análise interna, e abre o chamado oficial com um clique ao aprovar.",
   "icons": { "16": "icone16.png", "48": "icone48.png", "128": "icone128.png" },
   "action": {

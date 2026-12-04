@@ -85,21 +85,21 @@
   // Lê a situação das tarefas pela mesma consulta que o ASOS usa ao abrir um card
   // (buscar_dados_tarefa, só leitura). Se o usuário não puder ver a tarefa, ela é pulada:
   // outro membro da preceptoria que possa vê-la atualiza quando abrir o ASOS.
-  function consultarTarefa(id) {
+  function lerAsos(operacao, id) {
     return new Promise((resolve) => {
       jQuery.ajax({
         url: 'tarefas_controller.php', type: 'POST', global: false, // global:false = sem o "carregando" do ASOS
-        data: { operacao: 'buscar_dados_tarefa', tarefa_id: id },
-        success: (txt) => {
-          try {
-            const j = typeof txt === 'string' ? JSON.parse(txt) : txt;
-            if (j && j.tarefa_status_descricao) resolve({ status: j.tarefa_status_descricao, responsavel: j.responsavel_nome || null });
-            else resolve(null);
-          } catch { resolve(null); }
-        },
+        data: { operacao, tarefa_id: id },
+        success: (txt) => { try { resolve(typeof txt === 'string' ? JSON.parse(txt) : txt); } catch { resolve(null); } },
         error: () => resolve(null),
       });
     });
+  }
+  // Dados (situação, responsável) e histórico com datas. Só leitura.
+  async function consultarTarefa(id) {
+    const dados = await lerAsos('buscar_dados_tarefa', id);
+    if (!dados || !dados.tarefa_status_descricao) return null;
+    return { dados, historico: await lerAsos('buscar_historico_tarefa', id) };
   }
 
   window.addEventListener('message', async (ev) => {
