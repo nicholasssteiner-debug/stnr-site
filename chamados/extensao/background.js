@@ -1,12 +1,21 @@
 // Fala com o Firestore do LIMPO (projeto vaza-84361) pela API REST, com login anônimo,
 // do mesmo jeito que o site stnr.com.br/chamados. Fica no service worker para não
 // depender da política de segurança (CSP) da página do ASOS.
+//
+// Também cuida das notificações: a cada minuto confere as requisições e mostra a
+// contagem em vermelho no ícone da extensão, além de um aviso do Windows a cada
+// requisição nova.
 
 const API_KEY = 'AIzaSyD_BQH9Re7ynHnGyynxbY2dOMS5MlgN7Jc';
 const BASE = 'https://firestore.googleapis.com/v1/projects/vaza-84361/databases/(default)/documents';
 const COLECAO = 'chamados-residencial';
-const CAMPOS_LISTA = ['nome', 'ra', 'quarto', 'ala', 'categoria', 'titulo', 'local', 'descricao', 'status',
-  'criadoMs', 'asosId', 'autorizadoPor', 'autorizadoMs', 'motivoRecusa', 'recusadoPor', 'recusadoMs', 'autorizandoMs', 'autorizandoPor'];
+const URL_ASOS = 'https://sistemas.usb.org.br/asos/tarefas/tarefas.php';
+const CAMPOS_LISTA = ['protocolo', 'protocoloNum', 'nome', 'ra', 'quarto', 'ala', 'categoria', 'titulo', 'local', 'descricao',
+  'status', 'statusAnterior', 'criadoMs',
+  'analisePor', 'analiseMs', 'analiseObs', 'custo', 'parecer',
+  'asosId', 'asosStatus', 'asosResponsavel', 'asosAtualizadoMs', 'autorizadoPor', 'autorizadoMs',
+  'motivoRecusa', 'recusadoPor', 'recusadoMs', 'autorizandoMs', 'autorizandoPor'];
+const PRECISA_ACAO = (s) => s === 'pendente' || s === 'analise';
 
 /* ---------- autenticação anônima ---------- */
 async function token() {
@@ -55,7 +64,6 @@ function deFirestore(v) {
   if ('doubleValue' in v) return v.doubleValue;
   if ('booleanValue' in v) return v.booleanValue;
   if ('timestampValue' in v) return Date.parse(v.timestampValue);
-  if ('nullValue' in v) return null;
   return null;
 }
 function paraFirestore(x) {
@@ -70,61 +78,94 @@ function docParaObjeto(d) {
   return o;
 }
 
-/* ---------- operações ---------- */
+/* ---------- leitura ---------- */
 async function listar() {
   // Busca sem o campo da foto (pesado); a foto vem depois, sob demanda.
-  const corpo = {
-    structuredQuery: {
-      from: [{ collectionId: COLECAO }],
-      select: { fields: CAMPOS_LISTA.map(f => ({ fieldPath: f })) },
-    },
-  };
-  const res = await api(`${BASE}:runQuery`, { method: 'POST', body: JSON.stringify(corpo) });
+  const res = await api(`${BASE}:runQuery`, { method: 'POST', body: JSON.stringify({
+    structuredQuery: { from: [{ collectionId: COLECAO }], select: { fields: CAMPOS_LISTA.map(f => ({ fieldPath: f })) } },
+  }) });
   const lista = res.filter(x => x.document).map(x => docParaObjeto(x.document));
-  // Descobre quem tem foto (o select não diz se o campo é nulo ou não existe).
   const comFoto = await api(`${BASE}:runQuery`, { method: 'POST', body: JSON.stringify({
     structuredQuery: { from: [{ collectionId: COLECAO }], select: { fields: [{ fieldPath: '__name__' }] },
       where: { fieldFilter: { field: { fieldPath: 'foto' }, op: 'GREATER_THAN', value: { stringValue: '' } } } },
   }) });
   const ids = new Set(comFoto.filter(x => x.document).map(x => x.document.name.split('/').pop()));
   lista.forEach(c => { c.temFoto = ids.has(c.id); });
-  return lista.sort((a, b) => (b.criadoMs || 0) - (a.criadoMs || 0));
+  lista.sort((a, b) => (b.criadoMs || 0) - (a.criadoMs || 0));
+  atualizarSelo(lista); // aproveita para manter o número vermelho em dia
+  return lista;
 }
 
-async function ler(id) {
-  return docParaObjeto(await api(`${BASE}/${COLECAO}/${id}`));
-}
+async function ler(id) { return docParaObjeto(await api(`${BASE}/${COLECAO}/${id}`)); }
 
 async function atualizar(id, campos, updateTime) {
   const mascara = Object.keys(campos).map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
   const pre = updateTime ? `&currentDocument.updateTime=${encodeURIComponent(updateTime)}` : '&currentDocument.exists=true';
   const fields = Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, paraFirestore(v)]));
-  return docParaObjeto(await api(`${BASE}/${COLECAO}/${id}?${mascara}${pre}`, { method: 'PATCH', body: JSON.stringify({ fields }) }));
-}
-
-// Trava a requisição para que duas pessoas não abram o mesmo chamado ao mesmo tempo.
-async function reservar(id, por) {
-  const c = await ler(id);
-  const travadaHaPouco = c.status === 'autorizando' && Date.now() - (c.autorizandoMs || 0) < 3 * 60 * 1000;
-  if (c.status === 'autorizado') throw new Error(`Esta requisição já virou o chamado nº ${c.asosId}.`);
-  if (c.status === 'recusado') throw new Error('Esta requisição já foi recusada.');
-  if (travadaHaPouco) throw new Error(`${c.autorizandoPor || 'Outra pessoa'} está abrindo este chamado agora.`);
   try {
-    await atualizar(id, { status: 'autorizando', autorizandoPor: por, autorizandoMs: Date.now() }, c._updateTime);
+    return docParaObjeto(await api(`${BASE}/${COLECAO}/${id}?${mascara}${pre}`, { method: 'PATCH', body: JSON.stringify({ fields }) }));
   } catch (e) {
-    if (e.codigo === 'FAILED_PRECONDITION') throw new Error('A requisição mudou enquanto você clicava. Atualize a lista.');
+    if (e.codigo === 'FAILED_PRECONDITION') throw new Error('Outra pessoa mexeu nesta requisição agora. Atualize a lista.');
     throw e;
   }
-  return c; // inclui a foto
 }
 
+// Lê, confere se a requisição está numa das situações permitidas e grava com trava
+// (updateTime), para duas pessoas da preceptoria não decidirem a mesma coisa ao mesmo tempo.
+async function mudarSePuder(id, permitidos, campos) {
+  const c = await ler(id);
+  const travada = c.status === 'autorizando' && Date.now() - (c.autorizandoMs || 0) < 3 * 60 * 1000;
+  if (travada) throw new Error(`${c.autorizandoPor || 'Outra pessoa'} está abrindo este chamado agora.`);
+  const status = c.status === 'autorizando' ? (c.statusAnterior || 'pendente') : c.status; // trava vencida
+  if (!permitidos.includes(status)) {
+    if (status === 'autorizado') throw new Error(`Esta requisição já virou o chamado nº ${c.asosId}.`);
+    if (status === 'recusado') throw new Error('Esta requisição já foi recusada.');
+    throw new Error('A situação desta requisição mudou. Atualize a lista.');
+  }
+  await atualizar(id, typeof campos === 'function' ? campos(c, status) : campos, c._updateTime);
+  return c;
+}
+
+/* ---------- ações do painel ---------- */
 const acoes = {
   listar: () => listar(),
   foto: async ({ id }) => (await ler(id)).foto || null,
-  reservar: ({ id, por }) => reservar(id, por),
-  concluir: ({ id, asosId, por }) => atualizar(id, { status: 'autorizado', asosId: String(asosId), autorizadoPor: por, autorizadoMs: Date.now() }),
-  liberar: ({ id }) => atualizar(id, { status: 'pendente', autorizandoPor: null, autorizandoMs: null }),
-  recusar: ({ id, motivo, por }) => atualizar(id, { status: 'recusado', motivoRecusa: motivo, recusadoPor: por, recusadoMs: Date.now() }),
+
+  analise: ({ id, obs, por }) => mudarSePuder(id, ['pendente'],
+    { status: 'analise', analisePor: por, analiseMs: Date.now(), analiseObs: obs || '' }).then(() => true),
+
+  recusar: ({ id, motivo, por }) => mudarSePuder(id, ['pendente', 'analise'],
+    { status: 'recusado', motivoRecusa: motivo, recusadoPor: por, recusadoMs: Date.now() }).then(() => true),
+
+  // Trava antes de preencher o ASOS. Devolve a requisição completa (com a foto).
+  reservar: ({ id, por, custo, parecer }) => mudarSePuder(id, ['pendente', 'analise'], (_c, status) => ({
+    status: 'autorizando', statusAnterior: status, autorizandoPor: por, autorizandoMs: Date.now(),
+    custo: custo || 'instituicao', parecer: parecer || '',
+  })),
+
+  concluir: ({ id, asosId, por }) => atualizar(id, {
+    status: 'autorizado', asosId: String(asosId), autorizadoPor: por, autorizadoMs: Date.now(),
+    asosStatus: 'Não atribuída', asosAtualizadoMs: Date.now(),
+  }).then(() => true),
+
+  liberar: async ({ id }) => {
+    const c = await ler(id);
+    if (c.status !== 'autorizando') return true;
+    await atualizar(id, { status: c.statusAnterior || 'pendente', autorizandoPor: null, autorizandoMs: null }, c._updateTime);
+    return true;
+  },
+
+  // Situação das tarefas lida no ASOS por quem tem a extensão: repassa para o aluno ver.
+  sincronizar: async ({ itens }) => {
+    let mudou = 0;
+    for (const it of itens) {
+      try {
+        await atualizar(it.id, { asosStatus: it.asosStatus, asosResponsavel: it.asosResponsavel || null, asosAtualizadoMs: Date.now() });
+        mudou++;
+      } catch (e) { console.warn('[Chamados] sincronizar', it.id, e.message); }
+    }
+    return mudou;
+  },
 };
 
 chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
@@ -133,3 +174,43 @@ chrome.runtime.onMessage.addListener((msg, _remetente, responder) => {
   fn(msg).then(dados => responder({ ok: true, dados }), e => responder({ ok: false, erro: e.message || String(e) }));
   return true; // resposta assíncrona
 });
+
+/* ---------- notificações ---------- */
+async function atualizarSelo(lista) {
+  const acao = lista.filter(c => PRECISA_ACAO(c.status));
+  const n = acao.length;
+  await chrome.action.setBadgeBackgroundColor({ color: '#dc2626' });
+  await chrome.action.setBadgeText({ text: n ? String(n > 99 ? '99+' : n) : '' });
+  await chrome.action.setTitle({ title: n ? `${n} requisição(ões) aguardando a preceptoria` : 'Chamados do Residencial — nada pendente' });
+
+  // Aviso do Windows só para pendentes que ainda não foram avisadas.
+  const { avisadas = [] } = await chrome.storage.local.get('avisadas');
+  const jaVistas = new Set(avisadas);
+  const novas = lista.filter(c => c.status === 'pendente' && !jaVistas.has(c.id));
+  if (avisadas.length && novas.length) { // na primeira execução só registra, sem avisar tudo de uma vez
+    const c = novas[0];
+    chrome.notifications.create('chamados-' + Date.now(), {
+      type: 'basic', iconUrl: 'icone128.png', priority: 2,
+      title: novas.length === 1 ? `Nova requisição ${c.protocolo || ''}` : `${novas.length} novas requisições`,
+      message: novas.length === 1 ? `Quarto ${c.quarto} · ${c.categoria}: ${c.titulo}` : novas.map(x => `Quarto ${x.quarto}: ${x.titulo}`).slice(0, 3).join('\n'),
+    });
+  }
+  const todas = [...new Set([...avisadas, ...lista.map(c => c.id)])].slice(-500);
+  await chrome.storage.local.set({ avisadas: todas.length ? todas : ['_'] });
+}
+
+async function verificar() {
+  try { await listar(); } catch (e) { console.warn('[Chamados] verificar', e.message); }
+}
+
+chrome.runtime.onInstalled.addListener(() => { chrome.alarms.create('verificar', { periodInMinutes: 1 }); verificar(); });
+chrome.runtime.onStartup.addListener(() => { chrome.alarms.create('verificar', { periodInMinutes: 1 }); verificar(); });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'verificar') verificar(); });
+
+async function abrirAsos() {
+  const [aba] = await chrome.tabs.query({ url: 'https://sistemas.usb.org.br/asos/tarefas/*' });
+  if (aba) { await chrome.tabs.update(aba.id, { active: true }); await chrome.windows.update(aba.windowId, { focused: true }); }
+  else await chrome.tabs.create({ url: URL_ASOS });
+}
+chrome.notifications.onClicked.addListener((id) => { chrome.notifications.clear(id); abrirAsos(); });
+chrome.action.onClicked.addListener(() => abrirAsos());

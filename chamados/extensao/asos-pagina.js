@@ -82,8 +82,35 @@
     return { tarefaId, fotoOk };
   }
 
+  // Lê a situação das tarefas pela mesma consulta que o ASOS usa ao abrir um card
+  // (buscar_dados_tarefa, só leitura). Se o usuário não puder ver a tarefa, ela é pulada:
+  // outro membro da preceptoria que possa vê-la atualiza quando abrir o ASOS.
+  function consultarTarefa(id) {
+    return new Promise((resolve) => {
+      jQuery.ajax({
+        url: 'tarefas_controller.php', type: 'POST', global: false, // global:false = sem o "carregando" do ASOS
+        data: { operacao: 'buscar_dados_tarefa', tarefa_id: id },
+        success: (txt) => {
+          try {
+            const j = typeof txt === 'string' ? JSON.parse(txt) : txt;
+            if (j && j.tarefa_status_descricao) resolve({ status: j.tarefa_status_descricao, responsavel: j.responsavel_nome || null });
+            else resolve(null);
+          } catch { resolve(null); }
+        },
+        error: () => resolve(null),
+      });
+    });
+  }
+
   window.addEventListener('message', async (ev) => {
-    if (ev.source !== window || !ev.data || ev.data.origem !== ORIGEM || ev.data.tipo !== 'preencher') return;
+    if (ev.source !== window || !ev.data || ev.data.origem !== ORIGEM) return;
+    if (ev.data.tipo === 'consultar') {
+      const res = {};
+      if (window.jQuery) for (const id of ev.data.ids) res[id] = await consultarTarefa(id);
+      window.postMessage({ origem: ORIGEM, tipo: 'consulta', pedido: ev.data.pedido, res }, location.origin);
+      return;
+    }
+    if (ev.data.tipo !== 'preencher') return;
     const { pedido, dados } = ev.data;
     try {
       const r = await preencher(dados);

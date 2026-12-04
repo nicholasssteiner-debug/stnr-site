@@ -1,25 +1,45 @@
-EXTENSÃO "CHAMADOS DO RESIDENCIAL" PARA O ASOS
-================================================
+EXTENSÃO "CHAMADOS DO RESIDENCIAL" PARA O ASOS  (versão 1.1)
+=============================================================
 
 O que faz
-- Quando você abre o ASOS (sistemas.usb.org.br/asos/tarefas), aparece o botão
-  "Requisições" no canto inferior esquerdo, com o número de pedidos pendentes.
-- O painel mostra as requisições que os alunos fizeram em stnr.com.br/chamados,
-  com filtros por situação, ala e busca.
-- "Autorizar e abrir chamado": a extensão abre o formulário do ASOS e preenche
-  sozinha o título, o local, a descrição (com nome, RA e quarto do aluno), o centro
-  de custo "Residencial Masculino" e a foto. O ASOS salva cada campo na hora,
-  então o chamado já fica criado. Confira e clique fora do formulário para fechar.
-- "Recusar": pede o motivo, e o aluno vê esse motivo no site.
+- No ASOS (sistemas.usb.org.br/asos/tarefas) aparece uma aba "REQUISIÇÕES" na
+  lateral direita. A bolinha vermelha mostra quantas requisições esperam a
+  preceptoria (pendentes + em análise). O ícone da extensão na barra do Chrome
+  mostra o mesmo número em vermelho, e chega um aviso do Windows a cada
+  requisição nova (confere a cada minuto, mesmo com o ASOS fechado).
+- Cada requisição tem um protocolo (ex.: RM-2026-0001). O aluno usa esse número
+  para acompanhar o pedido em stnr.com.br/chamados.
+
+Fluxo da preceptoria
+- PENDENTE: três caminhos.
+    * Recusar: pede o motivo, e o aluno vê esse motivo.
+    * Análise interna: para verificar se houve mau uso e quem paga o conserto.
+      A observação que você escreve aqui é interna: o aluno não vê.
+    * Aprovar direto: abre o chamado no ASOS na hora, com custo da instituição.
+- EM ANÁLISE: escolha quem paga (Instituição ou Aluno por mau uso) e escreva o
+  parecer, que o aluno vê. Se o custo for do aluno, o parecer é obrigatório.
+  Depois, é só Aprovar e abrir o chamado, ou Recusar.
+- Ao aprovar, a extensão preenche sozinha o formulário do ASOS:
+  título "RM-2026-0001 · Categoria: problema - Quarto X", local, descrição (com
+  nome, RA, quarto e a decisão de custo), centro de custo e foto. O ASOS salva
+  cada campo na hora, então o chamado já fica criado. Confira e clique fora do
+  formulário para fechar.
+
+Acompanhamento pelo aluno
+- Sempre que alguém da preceptoria abre o ASOS com a extensão, ela lê a situação
+  dos chamados abertos (Não atribuída, Atribuída, Fazendo, Parada, Concluída) e
+  o responsável, e repassa ao site. O aluno vê tudo, não importa quem abriu o
+  chamado. Se você não tiver permissão para ver uma tarefa no ASOS, ela é pulada
+  e outro membro da preceptoria que a veja atualiza.
 
 Como instalar (Chrome ou Edge)
 1. Descompacte este .zip numa pasta que não vá ser apagada.
 2. Abra chrome://extensions (no Edge: edge://extensions).
 3. Ligue o "Modo do desenvolvedor".
 4. Clique em "Carregar sem compactação" e escolha a pasta descompactada.
-5. Abra ou recarregue o ASOS. Na primeira autorização, ela pede o seu nome,
-   que fica registrado como quem autorizou.
+5. Abra ou recarregue o ASOS. Na primeira decisão, ela pede o seu nome, que
+   fica registrado em cada aprovação, análise ou recusa.
 
 Atualizar
-- Troque os arquivos da pasta pelos da versão nova e clique em "Recarregar" no
-  cartão da extensão em chrome://extensions. Depois, recarregue o ASOS.
+- Troque os arquivos da pasta pelos da versão nova, clique em "Recarregar" no
+  cartão da extensão em chrome://extensions e recarregue o ASOS.
