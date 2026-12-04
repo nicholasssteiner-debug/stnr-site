@@ -1,0 +1,25 @@
+EXTENSÃO "CHAMADOS DO RESIDENCIAL" PARA O ASOS
+================================================
+
+O que faz
+- Quando você abre o ASOS (sistemas.usb.org.br/asos/tarefas), aparece o botão
+  "Requisições" no canto inferior esquerdo, com o número de pedidos pendentes.
+- O painel mostra as requisições que os alunos fizeram em stnr.com.br/chamados,
+  com filtros por situação, ala e busca.
+- "Autorizar e abrir chamado": a extensão abre o formulário do ASOS e preenche
+  sozinha o título, o local, a descrição (com nome, RA e quarto do aluno), o centro
+  de custo "Residencial Masculino" e a foto. O ASOS salva cada campo na hora,
+  então o chamado já fica criado. Confira e clique fora do formulário para fechar.
+- "Recusar": pede o motivo, e o aluno vê esse motivo no site.
+
+Como instalar (Chrome ou Edge)
+1. Descompacte este .zip numa pasta que não vá ser apagada.
+2. Abra chrome://extensions (no Edge: edge://extensions).
+3. Ligue o "Modo do desenvolvedor".
+4. Clique em "Carregar sem compactação" e escolha a pasta descompactada.
+5. Abra ou recarregue o ASOS. Na primeira autorização, ela pede o seu nome,
+   que fica registrado como quem autorizou.
+
+Atualizar
+- Troque os arquivos da pasta pelos da versão nova e clique em "Recarregar" no
+  cartão da extensão em chrome://extensions. Depois, recarregue o ASOS.

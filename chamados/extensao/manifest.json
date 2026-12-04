@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Chamados do Residencial — ASOS",
+  "short_name": "Chamados Res.",
+  "version": "1.0.0",
+  "description": "Mostra dentro do ASOS as requisições dos alunos do Residencial Masculino e abre o chamado oficial com um clique ao autorizar.",
+  "icons": { "16": "icone16.png", "48": "icone48.png", "128": "icone128.png" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://sistemas.usb.org.br/*",
+    "https://identitytoolkit.googleapis.com/*",
+    "https://securetoken.googleapis.com/*",
+    "https://firestore.googleapis.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://sistemas.usb.org.br/asos/tarefas/*"],
+      "js": ["asos-pagina.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://sistemas.usb.org.br/asos/tarefas/*"],
+      "js": ["painel.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

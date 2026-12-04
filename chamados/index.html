@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chamados · Residencial Masculino</title>
+<meta name="theme-color" content="#0a0f1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.545.0/dist/umd/lucide.min.js"></script>
+<style>
+  body { font-family: 'JetBrains Mono', monospace; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+  .chip.on { background:#164e63; border-color:#06b6d4; color:#22d3ee; }
+  .campo { width:100%; background:#020617; border:1px solid #334155; border-radius:.75rem; padding:.7rem .9rem; color:#e2e8f0; }
+  .campo:focus { outline:none; border-color:#22d3ee; box-shadow:0 0 0 1px #22d3ee; }
+  .rotulo { display:block; font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.12em; margin-bottom:.4rem; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen selection:bg-cyan-500/30">
+
+<!-- LOGIN -->
+<div id="tela-login" class="min-h-screen flex items-center justify-center p-4">
+  <div class="bg-slate-900/80 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] w-full max-w-md">
+    <div class="text-center mb-7">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-950 border border-cyan-500/50 shadow-[0_0_15px_rgba(34,211,238,0.3)] mb-4">
+        <i data-lucide="wrench" class="w-8 h-8 text-cyan-400"></i>
+      </div>
+      <h1 class="text-3xl font-black text-slate-100 tracking-widest mb-1">CHAMADOS</h1>
+      <h2 class="text-[10px] font-bold text-cyan-400 uppercase tracking-widest">Residencial Masculino · Manutenção</h2>
+      <p class="text-xs text-slate-500 mt-4 border-t border-slate-800 pt-3">
+        Mesmo acesso do LIMPO: número do quarto como login e o nome da Ala como senha (junto e minúsculo).
+      </p>
+    </div>
+    <form id="form-login" class="space-y-4">
+      <div id="erro-login" hidden class="bg-rose-500/10 border border-rose-500/50 text-rose-400 text-sm p-3 rounded-lg text-center"></div>
+      <div>
+        <label class="rotulo" for="login-usuario">Login</label>
+        <input id="login-usuario" class="campo" required autocapitalize="none" autocorrect="off" autocomplete="username" spellcheck="false" placeholder="Ex.: 214">
+      </div>
+      <div>
+        <label class="rotulo" for="login-senha">Senha</label>
+        <input id="login-senha" type="password" class="campo" required autocapitalize="none" autocorrect="off" autocomplete="current-password" spellcheck="false" placeholder="••••••••">
+      </div>
+      <button class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold tracking-widest uppercase text-sm transition">Entrar</button>
+    </form>
+    <a href="extensao-asos.zip" download class="block text-center text-[11px] text-slate-600 hover:text-cyan-400 mt-6">Preceptoria: baixar a extensão para o ASOS</a>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="tela-app" hidden class="max-w-3xl mx-auto p-4 pb-16">
+  <header class="flex items-center justify-between gap-3 py-3 mb-4 border-b border-slate-800">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-full bg-slate-900 border border-cyan-500/40 flex items-center justify-center shrink-0"><i data-lucide="wrench" class="w-5 h-5 text-cyan-400"></i></div>
+      <div class="min-w-0">
+        <div id="usuario-nome" class="font-bold text-slate-100 truncate"></div>
+        <div id="usuario-papel" class="text-[10px] font-bold uppercase tracking-widest text-slate-500"></div>
+      </div>
+    </div>
+    <button id="btn-sair" class="flex items-center gap-2 text-xs text-slate-400 hover:text-rose-400 border border-slate-800 rounded-lg px-3 py-2"><i data-lucide="log-out" class="w-4 h-4"></i>Sair</button>
+  </header>
+
+  <!-- ALUNO: nova requisição -->
+  <section id="sec-nova" hidden class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 mb-6">
+    <h3 class="font-bold text-slate-100 mb-1 flex items-center gap-2"><i data-lucide="plus-circle" class="w-5 h-5 text-cyan-400"></i>Nova requisição</h3>
+    <p class="text-xs text-slate-500 mb-5">A preceptoria analisa e, se autorizar, abre o chamado oficial de manutenção.</p>
+    <form id="form-nova" class="space-y-4">
+      <div class="grid sm:grid-cols-[1fr_10rem] gap-4">
+        <div><label class="rotulo" for="f-nome">Seu nome completo</label><input id="f-nome" class="campo" required maxlength="80" autocomplete="name"></div>
+        <div><label class="rotulo" for="f-ra">RA</label><input id="f-ra" class="campo" required maxlength="20" inputmode="numeric"></div>
+      </div>
+
+      <div>
+        <span class="rotulo">Tipo de problema</span>
+        <div id="f-categorias" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <label class="rotulo" for="f-titulo">Qual é o problema? (resumo)</label>
+        <input id="f-titulo" class="campo" required maxlength="70" placeholder="Ex.: Chuveiro não esquenta">
+      </div>
+
+      <div>
+        <span class="rotulo">Onde?</span>
+        <div class="flex flex-wrap gap-2 mb-2">
+          <button type="button" class="chip on local-op text-xs border border-slate-700 rounded-lg px-3 py-2" data-op="quarto" id="op-quarto"></button>
+          <button type="button" class="chip local-op text-xs border border-slate-700 rounded-lg px-3 py-2" data-op="outro">Outro lugar do residencial</button>
+        </div>
+        <input id="f-local-outro" class="campo" hidden maxlength="80" placeholder="Ex.: Banheiro coletivo do 2º andar">
+      </div>
+
+      <div>
+        <label class="rotulo" for="f-descricao">Detalhes</label>
+        <textarea id="f-descricao" class="campo resize-none" rows="4" required maxlength="1000" placeholder="Explique o que está acontecendo, desde quando, se piorou etc."></textarea>
+      </div>
+
+      <div>
+        <span class="rotulo">Foto (opcional)</span>
+        <label class="flex items-center gap-3 cursor-pointer border border-dashed border-slate-700 rounded-xl p-3 hover:border-cyan-500/60">
+          <i data-lucide="camera" class="w-5 h-5 text-slate-400"></i>
+          <span id="foto-texto" class="text-sm text-slate-400">Tirar ou escolher uma foto</span>
+          <input id="f-foto" type="file" accept="image/*" class="hidden">
+        </label>
+        <div id="foto-previa" hidden class="mt-3 relative inline-block">
+          <img class="max-h-48 rounded-lg border border-slate-700">
+          <button type="button" id="btn-tirar-foto" class="absolute -top-2 -right-2 bg-rose-600 rounded-full w-7 h-7 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <div id="erro-nova" hidden class="bg-rose-500/10 border border-rose-500/50 text-rose-400 text-sm p-3 rounded-lg"></div>
+      <button id="btn-enviar" class="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-bold tracking-widest uppercase text-sm transition flex items-center justify-center gap-2">
+        <i data-lucide="send" class="w-4 h-4"></i>Enviar para a preceptoria
+      </button>
+    </form>
+  </section>
+
+  <!-- LISTA -->
+  <section>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <h3 id="titulo-lista" class="font-bold text-slate-100 flex items-center gap-2"><i data-lucide="list" class="w-5 h-5 text-cyan-400"></i><span></span></h3>
+      <div id="filtros" class="flex flex-wrap gap-2 text-xs"></div>
+    </div>
+    <div id="filtros-admin" hidden class="grid sm:grid-cols-[1fr_12rem] gap-2 mb-3">
+      <input id="busca" class="campo text-sm" placeholder="Buscar por nome, RA, quarto ou problema">
+      <select id="filtro-ala" class="campo text-sm"><option value="">Todas as alas</option></select>
+    </div>
+    <div id="lista" class="space-y-3"></div>
+    <p id="lista-vazia" hidden class="text-center text-sm text-slate-500 py-10 border border-dashed border-slate-800 rounded-2xl"></p>
+  </section>
+</div>
+
+<div id="aviso" hidden class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-sm font-bold px-4 py-3 rounded-xl shadow-lg z-50"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, updateDoc, onSnapshot, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// Mesmas alas, quartos e senhas do LIMPO (LIMPO.html). Se mudar lá, mude aqui.
+const ALAS = [
+  { nome: 'Lamborghini', quartos: [101,102,103,104,105,106,107,108] },
+  { nome: 'MC Laren',    quartos: [201,202,203,204,205,206,207,208] },
+  { nome: 'Kombi',       quartos: [209,210,211,212,213,214,215,216,217] },
+  { nome: 'Audi',        quartos: [218,219,220,221,222,223,224,225] },
+  { nome: 'Ferrari',     quartos: [301,302,303,304,305,306,307,308] },
+  { nome: 'Fusca',       quartos: [309,310,311,312,313,314,315,316,317,318,319,320,321] },
+  { nome: 'Porsche',     quartos: [322,323,324,325,326,327,328,329] },
+  { nome: 'BMW',         quartos: [330,331,332,333,334,335,336,337] },
+];
+const USUARIOS = {
+  'steiner':     { senha: '626233',    papel: 'admin', nome: 'Steiner' },
+  'preceptoria': { senha: 'Iap@iasd',  papel: 'admin', nome: 'Preceptoria' },
+  'monitor':     { senha: 'rmasc@iasd',papel: 'admin', nome: 'Monitor' },
+};
+ALAS.forEach(a => a.quartos.forEach(q => {
+  USUARIOS[String(q)] = { senha: a.nome.toLowerCase().replace(/\s+/g, ''), papel: 'aluno', nome: `Quarto ${q}`, quarto: String(q), ala: a.nome };
+}));
+
+const CATEGORIAS = ['Elétrica','Hidráulica','Móveis','Portas e fechaduras','Ventilador / ar','Paredes e pintura','Janelas e vidros','Outros'];
+const STATUS = {
+  pendente:    { rotulo: 'Aguardando preceptoria', cor: 'text-amber-300 border-amber-500/40 bg-amber-500/10', icone: 'clock' },
+  autorizando: { rotulo: 'Sendo aberto no ASOS',   cor: 'text-sky-300 border-sky-500/40 bg-sky-500/10',       icone: 'loader' },
+  autorizado:  { rotulo: 'Chamado aberto',         cor: 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10', icone: 'check-circle' },
+  recusado:    { rotulo: 'Não autorizado',         cor: 'text-rose-300 border-rose-500/40 bg-rose-500/10',    icone: 'x-circle' },
+};
+
+const app = initializeApp({
+  apiKey: "AIzaSyD_BQH9Re7ynHnGyynxbY2dOMS5MlgN7Jc",
+  authDomain: "vaza-84361.firebaseapp.com",
+  projectId: "vaza-84361",
+  storageBucket: "vaza-84361.firebasestorage.app",
+  appId: "1:362255002224:web:ea3eb4d7c6d37ceb4062b5",
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+const COL = collection(db, 'chamados-residencial');
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icones = () => window.lucide && lucide.createIcons();
+
+let usuario = null, cancelarEscuta = null, chamados = [], filtroStatus = 'pendente';
+let categoria = 'Outros', localOp = 'quarto', fotoDataUrl = null;
+
+function aviso(txt, cor = 'bg-emerald-600') {
+  const el = $('aviso'); el.textContent = txt; el.className = `fixed bottom-4 left-1/2 -translate-x-1/2 ${cor} text-white text-sm font-bold px-4 py-3 rounded-xl shadow-lg z-50`;
+  el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => el.hidden = true, 3500);
+}
+
+/* ---------- LOGIN ---------- */
+async function entrar(login, senha, lembrar) {
+  const u = USUARIOS[login];
+  if (!u || u.senha !== senha) throw new Error('Credenciais inválidas.');
+  try { await signInAnonymously(auth); }
+  catch (e) { console.error(e); throw new Error('Não foi possível conectar ao servidor. Verifique a internet.'); }
+  usuario = { login, ...u };
+  if (lembrar) localStorage.setItem('chamados-login', JSON.stringify({ login, senha }));
+  abrirApp();
+}
+
+$('form-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('erro-login'); err.hidden = true;
+  try { await entrar($('login-usuario').value.trim().toLowerCase(), $('login-senha').value.trim(), true); }
+  catch (ex) { err.textContent = ex.message; err.hidden = false; }
+});
+
+$('btn-sair').addEventListener('click', () => {
+  localStorage.removeItem('chamados-login');
+  cancelarEscuta && cancelarEscuta(); usuario = null;
+  $('tela-app').hidden = true; $('tela-login').hidden = false;
+  $('login-senha').value = '';
+});
+
+function abrirApp() {
+  $('tela-login').hidden = true; $('tela-app').hidden = false;
+  const admin = usuario.papel === 'admin';
+  $('usuario-nome').textContent = admin ? usuario.nome : `Quarto ${usuario.quarto} · Ala ${usuario.ala}`;
+  $('usuario-papel').textContent = admin ? 'Preceptoria / Monitor' : 'Estudante';
+  $('sec-nova').hidden = admin;
+  $('filtros-admin').hidden = !admin;
+  $('titulo-lista').querySelector('span').textContent = admin ? 'Requisições dos alunos' : 'Requisições do seu quarto';
+  filtroStatus = admin ? 'pendente' : 'todos';
+  if (!admin) prepararFormulario();
+  montarFiltros();
+  escutar();
+  icones();
+}
+
+/* ---------- FORMULÁRIO DO ALUNO ---------- */
+function prepararFormulario() {
+  const salvo = JSON.parse(localStorage.getItem('chamados-aluno') || '{}');
+  $('f-nome').value = salvo.nome || '';
+  $('f-ra').value = salvo.ra || '';
+  $('op-quarto').textContent = `Meu quarto (${usuario.quarto})`;
+  $('f-categorias').innerHTML = CATEGORIAS.map(c =>
+    `<button type="button" data-cat="${esc(c)}" class="chip cat text-xs border border-slate-700 rounded-lg px-3 py-2 ${c === categoria ? 'on' : ''}">${esc(c)}</button>`).join('');
+}
+
+$('f-categorias').addEventListener('click', (e) => {
+  const b = e.target.closest('.cat'); if (!b) return;
+  categoria = b.dataset.cat;
+  document.querySelectorAll('.cat').forEach(x => x.classList.toggle('on', x === b));
+});
+document.querySelectorAll('.local-op').forEach(b => b.addEventListener('click', () => {
+  localOp = b.dataset.op;
+  document.querySelectorAll('.local-op').forEach(x => x.classList.toggle('on', x === b));
+  $('f-local-outro').hidden = localOp !== 'outro';
+  $('f-local-outro').required = localOp === 'outro';
+  if (localOp === 'outro') $('f-local-outro').focus();
+}));
+
+// Reduz a foto para caber no documento do Firestore (limite de 1 MB por documento).
+function comprimirFoto(arquivo) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let lado = 1280, qualidade = 0.72, url;
+      for (let i = 0; i < 6; i++) {
+        const k = Math.min(1, lado / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        url = c.toDataURL('image/jpeg', qualidade);
+        if (url.length < 600000) break;
+        lado *= 0.8; qualidade -= 0.08;
+      }
+      URL.revokeObjectURL(img.src);
+      resolve(url);
+    };
+    img.onerror = () => reject(new Error('Não consegui ler essa imagem.'));
+    img.src = URL.createObjectURL(arquivo);
+  });
+}
+
+$('f-foto').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    fotoDataUrl = await comprimirFoto(f);
+    $('foto-previa').querySelector('img').src = fotoDataUrl;
+    $('foto-previa').hidden = false;
+    $('foto-texto').textContent = 'Trocar foto';
+  } catch (ex) { aviso(ex.message, 'bg-rose-600'); }
+});
+$('btn-tirar-foto').addEventListener('click', () => {
+  fotoDataUrl = null; $('f-foto').value = '';
+  $('foto-previa').hidden = true; $('foto-texto').textContent = 'Tirar ou escolher uma foto';
+});
+
+$('form-nova').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('erro-nova'); err.hidden = true;
+  const nome = $('f-nome').value.trim().replace(/\s+/g, ' ');
+  const ra = $('f-ra').value.trim();
+  const titulo = $('f-titulo').value.trim().replace(/\s+/g, ' ');
+  const descricao = $('f-descricao').value.trim();
+  const localOutro = $('f-local-outro').value.trim();
+  if (nome.split(' ').length < 2) { err.textContent = 'Escreva seu nome e sobrenome.'; err.hidden = false; return; }
+  if (localOp === 'outro' && !localOutro) { err.textContent = 'Diga onde fica o problema.'; err.hidden = false; return; }
+
+  const local = localOp === 'quarto'
+    ? `Residencial Masculino - Quarto ${usuario.quarto} (Ala ${usuario.ala})`
+    : `Residencial Masculino - ${localOutro}`;
+
+  localStorage.setItem('chamados-aluno', JSON.stringify({ nome, ra }));
+  const btn = $('btn-enviar'); btn.disabled = true;
+  try {
+    await addDoc(COL, {
+      nome, ra, quarto: usuario.quarto, ala: usuario.ala,
+      categoria, titulo, local, descricao,
+      foto: fotoDataUrl || null,
+      status: 'pendente',
+      criadoEm: serverTimestamp(), criadoMs: Date.now(),
+    });
+    $('f-titulo').value = ''; $('f-descricao').value = ''; $('f-local-outro').value = '';
+    $('btn-tirar-foto').click();
+    aviso('Requisição enviada! Acompanhe o status abaixo.');
+  } catch (ex) {
+    console.error(ex);
+    err.textContent = 'Não foi possível enviar. Verifique a internet e tente de novo.'; err.hidden = false;
+  } finally { btn.disabled = false; }
+});
+
+/* ---------- LISTA ---------- */
+function montarFiltros() {
+  const ops = [['pendente','Pendentes'],['autorizado','Abertos'],['recusado','Recusados'],['todos','Todos']];
+  $('filtros').innerHTML = ops.map(([v, r]) =>
+    `<button data-f="${v}" class="chip filtro border border-slate-700 rounded-lg px-3 py-1.5 ${v === filtroStatus ? 'on' : ''}">${r} <span class="opacity-60" data-n="${v}"></span></button>`).join('');
+  const sel = $('filtro-ala');
+  if (sel.options.length === 1) ALAS.forEach(a => sel.insertAdjacentHTML('beforeend', `<option>${esc(a.nome)}</option>`));
+}
+$('filtros').addEventListener('click', (e) => {
+  const b = e.target.closest('.filtro'); if (!b) return;
+  filtroStatus = b.dataset.f; montarFiltros(); desenhar();
+});
+$('busca').addEventListener('input', () => desenhar());
+$('filtro-ala').addEventListener('change', () => desenhar());
+
+function escutar() {
+  cancelarEscuta && cancelarEscuta();
+  const q = usuario.papel === 'admin' ? COL : query(COL, where('quarto', '==', usuario.quarto));
+  cancelarEscuta = onSnapshot(q, (snap) => {
+    chamados = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoMs || 0) - (a.criadoMs || 0));
+    desenhar();
+  }, (e) => { console.error(e); aviso('Sem conexão com o servidor.', 'bg-rose-600'); });
+}
+
+const grupo = (s) => s === 'autorizando' ? 'pendente' : s;
+const dataBR = (ms) => ms ? new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+
+function desenhar() {
+  const admin = usuario.papel === 'admin';
+  const busca = $('busca').value.trim().toLowerCase();
+  const ala = $('filtro-ala').value;
+  const base = chamados.filter(c => (!ala || c.ala === ala) &&
+    (!busca || [c.nome, c.ra, c.quarto, c.titulo, c.descricao, c.categoria].join(' ').toLowerCase().includes(busca)));
+  ['pendente','autorizado','recusado','todos'].forEach(f => {
+    const n = f === 'todos' ? base.length : base.filter(c => grupo(c.status) === f).length;
+    const el = document.querySelector(`[data-n="${f}"]`); if (el) el.textContent = n;
+  });
+  const lista = base.filter(c => filtroStatus === 'todos' || grupo(c.status) === filtroStatus);
+  $('lista-vazia').hidden = lista.length > 0;
+  $('lista-vazia').textContent = admin ? 'Nenhuma requisição neste filtro.' : 'Nenhuma requisição ainda.';
+  $('lista').innerHTML = lista.map(c => {
+    const st = STATUS[c.status] || STATUS.pendente;
+    return `<article class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+      <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-cyan-400/80">${esc(c.categoria)} · Quarto ${esc(c.quarto)} · Ala ${esc(c.ala)}</div>
+          <div class="font-bold text-slate-100">${esc(c.titulo)}</div>
+        </div>
+        <span class="text-[11px] font-bold border rounded-full px-2.5 py-1 flex items-center gap-1 ${st.cor}"><i data-lucide="${st.icone}" class="w-3.5 h-3.5"></i>${st.rotulo}${c.asosId ? ` · nº ${esc(c.asosId)}` : ''}</span>
+      </div>
+      <p class="text-sm text-slate-300 whitespace-pre-line">${esc(c.descricao)}</p>
+      ${c.foto ? `<img src="${c.foto}" class="mt-3 max-h-56 rounded-lg border border-slate-700" loading="lazy">` : ''}
+      <div class="mt-3 text-xs text-slate-500 flex flex-wrap gap-x-4 gap-y-1">
+        <span><i data-lucide="user" class="w-3 h-3 inline"></i> ${esc(c.nome)} · RA ${esc(c.ra)}</span>
+        <span><i data-lucide="map-pin" class="w-3 h-3 inline"></i> ${esc(c.local)}</span>
+        <span><i data-lucide="calendar" class="w-3 h-3 inline"></i> ${dataBR(c.criadoMs)}</span>
+      </div>
+      ${c.status === 'recusado' && c.motivoRecusa ? `<div class="mt-3 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"><b>Motivo:</b> ${esc(c.motivoRecusa)}</div>` : ''}
+      ${admin && grupo(c.status) === 'pendente' ? `<div class="mt-3 flex flex-wrap gap-2 items-center">
+          <span class="text-xs text-slate-500 mr-auto">Para autorizar, use a extensão dentro do ASOS.</span>
+          <button data-recusar="${c.id}" class="text-xs border border-rose-500/50 text-rose-300 hover:bg-rose-500/10 rounded-lg px-3 py-2">Recusar</button>
+        </div>` : ''}
+    </article>`;
+  }).join('');
+  icones();
+}
+
+$('lista').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-recusar]'); if (!b) return;
+  const motivo = prompt('Motivo da recusa (o aluno vai ver):');
+  if (motivo === null) return;
+  try {
+    await updateDoc(doc(db, 'chamados-residencial', b.dataset.recusar), {
+      status: 'recusado', motivoRecusa: motivo.trim() || 'Não informado', recusadoPor: usuario.nome, recusadoMs: Date.now(),
+    });
+    aviso('Requisição recusada.');
+  } catch (ex) { console.error(ex); aviso('Não foi possível recusar.', 'bg-rose-600'); }
+});
+
+/* ---------- INÍCIO ---------- */
+icones();
+const salvo = JSON.parse(localStorage.getItem('chamados-login') || 'null');
+if (salvo) entrar(salvo.login, salvo.senha, false).catch(() => localStorage.removeItem('chamados-login'));
+</script>
+</body>
+</html>
