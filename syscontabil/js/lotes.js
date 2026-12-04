@@ -313,6 +313,7 @@ const statusBadge = (b) => {
         ? '<span class="badge badge-green" title="Atualizado: entra nos relatórios">atualizado</span>'
         : '<span class="badge badge-orange" title="Aberto: não entra nos relatórios até ser atualizado">aberto</span>');
     if (b.kind === 'closing') out.push('<span class="badge badge-gray" title="Lote de encerramento do exercício">enc.</span>');
+    if (b.kind === 'asset') out.push('<span class="badge badge-blue" title="Gerado pelo Imobilizado">imob.</span>');
     if (b.reversedBy) out.push(`<span class="badge badge-red" title="Estornado pelo lote ${escapeHtml(batchRef(state.batches.find(x => x.id === b.reversedBy)))}">estornado</span>`);
     if (b.reversalOf) out.push(`<span class="badge badge-gray" title="Estorno do lote ${escapeHtml(batchRef(state.batches.find(x => x.id === b.reversalOf)))}">estorno</span>`);
     if (isMonthClosed(b.date)) out.push('<span class="badge badge-gray" title="Mês fechado">mês fechado</span>');
@@ -402,6 +403,7 @@ export const toggleBatch = (id) => {
 // Motivo que impede alterar o lote (ou '' se pode)
 const lockReason = (batch) => {
     if (isMonthClosed(batch.date)) return closedMsg(batch.date);
+    if (batch.kind === 'asset') return 'Lote gerado pelo Imobilizado: desfaça a aquisição, a depreciação ou a baixa na tela Imobilizado.';
     if (hasAllocatedEntries(batch)) return 'O lote tem partidas alocadas: desaloque-as na tela Alocação primeiro.';
     if (hasReconSets(batch)) return 'O lote tem partidas conciliadas com o extrato: desfaça a conciliação primeiro.';
     return '';
@@ -461,6 +463,7 @@ export const reverseBatch = (event, id) => {
     event.stopPropagation();
     const batch = state.batches.find(b => b.id === id);
     if (!batch || !isPosted(batch) || batch.reversedBy || batch.reversalOf || batch.kind === 'closing') return;
+    if (batch.kind === 'asset') { showToast(lockReason(batch), 'error'); return; }
     const today = todayISO();
     const date = batch.date > today ? batch.date : today;
     if (isMonthClosed(date)) { showToast(closedMsg(date), 'error'); return; }

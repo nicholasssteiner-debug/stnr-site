@@ -79,6 +79,7 @@
             <button onclick="navigate('consultaLotes')" id="nav-consultaLotes" class="nav-btn"><i data-lucide="search" class="w-[18px] h-[18px]"></i> Consulta de Lotes</button>
             <button onclick="navigate('conciliacao')" id="nav-conciliacao" class="nav-btn"><i data-lucide="check-square" class="w-[18px] h-[18px]"></i> Conciliação</button>
             <button onclick="navigate('alocacao')" id="nav-alocacao" class="nav-btn"><i data-lucide="link-2" class="w-[18px] h-[18px]"></i> Alocação</button>
+            <button onclick="navigate('imobilizado')" id="nav-imobilizado" class="nav-btn"><i data-lucide="building-2" class="w-[18px] h-[18px]"></i> Imobilizado</button>
             <button onclick="navigate('periodos')" id="nav-periodos" class="nav-btn"><i data-lucide="calendar-check" class="w-[18px] h-[18px]"></i> Fechamento de Mês</button>
 
             <div class="nav-section">Relatórios</div>
@@ -463,6 +464,141 @@
                 </div>
             </section>
 
+            <!-- ---------- Imobilizado (bens, depreciação, baixa, inventário) ---------- -->
+            <section id="view-imobilizado" class="view-section hidden flex flex-col gap-6">
+                <div class="card overflow-hidden">
+                    <div class="grid grid-cols-2 lg:grid-cols-5 divide-x divide-[var(--border)]">
+                        <div class="stat"><span class="stat-label">Bens ativos</span><span id="imob-s-count" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Custo</span><span id="imob-s-cost" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Depreciação acumulada</span><span id="imob-s-dep" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Valor líquido</span><span id="imob-s-net" class="stat-value">--</span></div>
+                        <div class="stat"><span class="stat-label">Depreciado até</span><span id="imob-s-last" class="stat-value">--</span></div>
+                    </div>
+                    <div class="flex border-t border-stnr-border overflow-x-auto no-print">
+                        <button onclick="imobTab('bens')" id="imob-tab-bens" class="tab-btn active">Bens</button>
+                        <button onclick="imobTab('depr')" id="imob-tab-depr" class="tab-btn">Depreciação mensal</button>
+                        <button onclick="imobTab('inv')" id="imob-tab-inv" class="tab-btn">Inventário × Razão</button>
+                        <button onclick="imobTab('classes')" id="imob-tab-classes" class="tab-btn">Classes (taxas e contas)</button>
+                    </div>
+                </div>
+
+                <!-- Bens -->
+                <div id="imob-area-bens" class="flex flex-col gap-6">
+                    <form id="imob-form" class="card p-6 hidden" onsubmit="saveAsset(event)">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 id="imob-form-title" class="text-lg font-bold">Novo bem</h3>
+                            <button type="button" class="icon-btn" onclick="closeAssetForm()" title="Fechar"><i data-lucide="x" class="w-5 h-5"></i></button>
+                        </div>
+                        <p id="imob-form-locked" class="text-xs text-warn mb-4 hidden">O bem já tem depreciação calculada: só plaqueta, descrição, fornecedor e NF podem mudar. Para corrigir valores, desfaça os cálculos ou baixe o bem.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div><label class="lbl" for="imob-f-tag">Plaqueta</label><input id="imob-f-tag" class="input" autocomplete="off"></div>
+                            <div class="md:col-span-3"><label class="lbl" for="imob-f-name">Descrição</label><input id="imob-f-name" class="input" placeholder="Ex.: Notebook Lenovo ThinkPad" autocomplete="off"></div>
+                            <div class="md:col-span-2"><label class="lbl" for="imob-f-class">Classe (conta do bem)</label><select id="imob-f-class" class="input" onchange="onAssetClassChange()"></select></div>
+                            <div class="md:col-span-2"><label class="lbl" for="imob-f-cc">Departamento</label><select id="imob-f-cc" class="input"></select></div>
+                            <div><label class="lbl" for="imob-f-date">Data de aquisição</label><input type="date" id="imob-f-date" class="input"></div>
+                            <div><label class="lbl" for="imob-f-cost">Valor de aquisição</label><input type="text" inputmode="numeric" id="imob-f-cost" class="input text-right money" placeholder="0,00" oninput="onAssetMoneyInput(this)" autocomplete="off"></div>
+                            <div><label class="lbl" for="imob-f-rate">Taxa anual (%)</label><input type="number" min="0" max="100" step="0.01" id="imob-f-rate" class="input text-right"></div>
+                            <div><label class="lbl" for="imob-f-mode">Entrada</label><select id="imob-f-mode" class="input" onchange="onAssetModeChange()"><option value="novo">Aquisição (gera lote IN)</option><option value="implantacao">Implantação (bem já contabilizado)</option></select></div>
+                            <div><label class="lbl" for="imob-f-supplier">Fornecedor</label><input id="imob-f-supplier" class="input" autocomplete="off"></div>
+                            <div><label class="lbl" for="imob-f-doc">Nota fiscal</label><input id="imob-f-doc" class="input" autocomplete="off"></div>
+                            <div id="imob-f-contra-wrap" class="md:col-span-2"><label class="lbl" for="imob-f-contra">Contrapartida da aquisição (crédito)</label><input type="text" list="dl-contas-lancamento" id="imob-f-contra" class="input" placeholder="Ex.: Aquisição de Bens a Classificar, fornecedor" autocomplete="off"></div>
+                            <div id="imob-f-prior-wrap" class="md:col-span-2 grid grid-cols-2 gap-4 hidden">
+                                <div><label class="lbl" for="imob-f-prior">Depreciação acumulada</label><input type="text" inputmode="numeric" id="imob-f-prior" class="input text-right money" placeholder="0,00" oninput="onAssetMoneyInput(this)" autocomplete="off"></div>
+                                <div><label class="lbl" for="imob-f-prior-until">até o mês</label><input type="month" id="imob-f-prior-until" class="input"></div>
+                            </div>
+                        </div>
+                        <p class="text-xs muted mt-4">Como no AASI: cota mensal = custo × taxa anual ÷ 12, a partir do mês da aquisição (mês cheio), até zerar o valor líquido. Na implantação, a depreciação segue a partir do mês seguinte ao informado.</p>
+                        <div class="flex justify-end gap-3 mt-4">
+                            <button type="button" onclick="closeAssetForm()" class="btn btn-ghost">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i> Salvar bem</button>
+                        </div>
+                    </form>
+
+                    <div class="card overflow-hidden">
+                        <div class="card-head flex flex-wrap items-center gap-3">
+                            <input type="search" class="input flex-1 min-w-[12rem]" placeholder="Pesquisar plaqueta, descrição, fornecedor, NF" oninput="setImobFilter('q', this.value)">
+                            <select id="imob-fclass" class="input w-auto" onchange="setImobFilter('fclass', this.value)"></select>
+                            <select class="input w-auto" onchange="setImobFilter('fsit', this.value)"><option value="ativos">Ativos</option><option value="baixados">Baixados</option><option value="todos">Todos</option></select>
+                            <div class="ml-auto flex gap-2 no-print">
+                                <button class="btn btn-ghost btn-sm" onclick="exportTableCSV('imob-table', 'imobilizado.csv')"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>
+                                <button class="btn btn-primary btn-sm" onclick="openAssetForm()"><i data-lucide="plus" class="w-4 h-4"></i> Novo bem</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="tbl compact min-w-[1100px]" id="imob-table">
+                                <thead><tr><th class="w-20">Plaqueta</th><th>Descrição</th><th class="w-44">Classe</th><th class="w-32">Depto</th><th class="w-24">Aquisição</th><th class="w-28 text-right">Custo</th><th class="w-16 text-right">Taxa</th><th class="w-28 text-right">Depreciação</th><th class="w-28 text-right">Líquido</th><th class="w-32">Situação</th><th class="w-28"></th></tr></thead>
+                                <tbody id="imob-tbody"></tbody>
+                            </table>
+                        </div>
+                        <p id="imob-count" class="p-3 text-xs muted border-t border-stnr-border"></p>
+                    </div>
+                </div>
+
+                <!-- Depreciação mensal -->
+                <div id="imob-area-depr" class="flex flex-col gap-6 hidden">
+                    <div class="card overflow-hidden">
+                        <div class="card-head flex flex-wrap items-end gap-4">
+                            <div><label class="lbl" for="imob-d-month">Mês a calcular</label><input type="month" id="imob-d-month" class="input" onchange="onDeprMonthChange()"></div>
+                            <button id="imob-d-btn" class="btn btn-primary" onclick="calcDepreciation()"><i data-lucide="calculator" class="w-4 h-4"></i> Calcular e contabilizar</button>
+                            <p class="text-xs muted flex-1 min-w-[16rem]">Gera o lote IN no último dia do mês: D despesa de depreciação × C depreciação acumulada, por classe e departamento. Bens com meses anteriores sem cálculo entram com as cotas atrasadas. Só se desfaz o último cálculo.</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="tbl compact min-w-[800px]">
+                                <thead><tr><th>Classe</th><th class="w-40">Departamento</th><th class="w-16 text-center">Bens</th><th class="w-32">Débito</th><th class="w-32">Crédito</th><th class="w-32 text-right">Valor</th></tr></thead>
+                                <tbody id="imob-d-tbody"></tbody>
+                            </table>
+                        </div>
+                        <p id="imob-d-info" class="p-3 text-sm border-t border-stnr-border"></p>
+                    </div>
+                    <div class="card overflow-hidden">
+                        <div class="card-head"><h3 class="text-lg font-bold">Cálculos feitos</h3></div>
+                        <div class="overflow-x-auto">
+                            <table class="tbl compact min-w-[700px]">
+                                <thead><tr><th class="w-24">Mês</th><th class="w-36">Lote</th><th class="w-16 text-center">Bens</th><th class="w-32 text-right">Valor</th><th>Calculado em</th><th class="w-32 text-center"></th></tr></thead>
+                                <tbody id="imob-runs-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventário × razão -->
+                <div id="imob-area-inv" class="card overflow-hidden hidden">
+                    <div class="card-head flex flex-wrap items-end gap-4">
+                        <div><label class="lbl" for="imob-inv-date">Posição em</label><input type="date" id="imob-inv-date" class="input" onchange="renderInventario()"></div>
+                        <div><label class="lbl" for="imob-inv-cc">Departamento</label><select id="imob-inv-cc" class="input" onchange="renderInventario()"></select></div>
+                        <div class="ml-auto flex gap-2 no-print">
+                            <button class="btn btn-ghost btn-sm" onclick="exportTableCSV('imob-inv-table', 'inventario-razao.csv')"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>
+                            <button class="btn btn-ghost btn-sm" onclick="printPage()"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir</button>
+                        </div>
+                        <p class="text-xs muted w-full">Comparativo dos saldos do inventário (bens cadastrados) com os saldos do razão (lotes atualizados), por classe, como o relatório do AASI. Diferença ≠ 0 = lançamento na conta do bem que não passou pelo Imobilizado (ou bem sem lote).</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="tbl compact min-w-[1000px]" id="imob-inv-table">
+                            <thead><tr><th>Classe</th><th class="w-16 text-center">Bens</th><th class="w-32 text-right">Custo (inventário)</th><th class="w-32 text-right">Custo (razão)</th><th class="w-28 text-right">Diferença</th><th class="w-32 text-right">Deprec. (inventário)</th><th class="w-32 text-right">Deprec. (razão)</th><th class="w-28 text-right">Diferença</th><th class="w-32 text-right">Líquido</th></tr></thead>
+                            <tbody id="imob-inv-tbody"></tbody>
+                            <tfoot id="imob-inv-tfoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Classes -->
+                <div id="imob-area-classes" class="card overflow-hidden hidden">
+                    <div class="card-head">
+                        <p class="text-sm muted">Cada classe é a conta do bem, com a taxa anual padrão e as contas usadas nos lotes. No plano religioso vêm do AASI (taxa da conta e configuração contábil do imobilizado). A taxa vale para os bens cadastrados depois; cada bem guarda a sua.</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="tbl compact min-w-[1300px]">
+                            <thead><tr><th>Conta do bem</th><th class="w-24">Taxa % a.a.</th><th>Deprec. acumulada</th><th>Despesa</th><th>Contrapartida aquisição</th><th>Baixa alienação</th><th>Baixa sinistro/obsol.</th><th class="w-16 text-center">Bens</th><th class="w-12"></th></tr></thead>
+                            <tbody id="imob-c-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="p-4 border-t border-stnr-border flex flex-wrap gap-3 items-end no-print">
+                        <div class="flex-1 min-w-[16rem]"><label class="lbl" for="imob-c-new">Nova classe (conta do bem)</label><input type="text" list="dl-contas-lancamento" id="imob-c-new" class="input" autocomplete="off"></div>
+                        <button class="btn btn-ghost" onclick="addAssetClass()"><i data-lucide="plus" class="w-4 h-4"></i> Incluir classe</button>
+                    </div>
+                </div>
+            </section>
+
             <!-- ---------- Razão ---------- -->
             <section id="view-razao" class="view-section hidden flex flex-col gap-6">
                 <div class="card">
@@ -816,6 +952,31 @@
             <div class="flex justify-end gap-3">
                 <button type="button" onclick="closeAccountRules()" class="btn btn-ghost">Cancelar</button>
                 <button type="submit" class="btn btn-primary"><i data-lucide="save" class="w-4 h-4"></i> Salvar regras</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="imob-baixa-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 hidden opacity-0 transition-opacity duration-300 p-4">
+        <form onsubmit="confirmDisposal(event)" class="card p-6 w-full max-w-md shadow-2xl">
+            <div class="flex items-center gap-2 mb-1">
+                <i data-lucide="archive-x" class="w-5 h-5 text-stnr-accent"></i>
+                <h3 class="text-lg font-bold">Baixa do bem</h3>
+            </div>
+            <p class="muted text-sm mb-5" id="imob-b-info"></p>
+            <label class="lbl" for="imob-b-date">Data da baixa</label>
+            <input type="date" id="imob-b-date" class="input mb-4">
+            <label class="lbl" for="imob-b-type">Motivo</label>
+            <select id="imob-b-type" class="input mb-4">
+                <option value="alienacao">Alienação (venda)</option>
+                <option value="sinistro">Sinistro</option>
+                <option value="obsolescencia">Obsolescência e outros</option>
+            </select>
+            <label class="lbl" for="imob-b-hist">Complemento do histórico</label>
+            <input type="text" id="imob-b-hist" class="input mb-2" placeholder="Ex.: laudo, comprador, nº do boletim" autocomplete="off">
+            <p class="text-xs muted mb-6">Gera o lote IN: C conta do bem (custo), D depreciação acumulada e D valor líquido na conta de baixa da classe. O mês da baixa não deprecia; os meses anteriores precisam estar calculados. A receita da venda, se houver, é lançada à parte.</p>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeDisposal()" class="btn btn-ghost">Cancelar</button>
+                <button type="submit" class="btn btn-primary"><i data-lucide="check" class="w-4 h-4"></i> Baixar</button>
             </div>
         </form>
     </div>

@@ -16,6 +16,7 @@ export const DOC_TYPES = [
 // Gerados pelo sistema (não aparecem no seletor do lançamento)
 export const AUTO_DOC_TYPES = [
     { id: 'EN', name: 'Encerramento do exercício' },
+    { id: 'IN', name: 'Integração do Imobilizado' },   // aquisição, depreciação e baixa de bens (como o IN do AASI)
 ];
 export const docTypeName = (id) => [...DOC_TYPES, ...AUTO_DOC_TYPES].find(t => t.id === id)?.name ?? '';
 

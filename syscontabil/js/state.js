@@ -1,6 +1,6 @@
 // Estado global da aplicação e valores padrão.
 // `state` é um único objeto mutável compartilhado; nunca é reatribuído (use resetState).
-import { FULL_CHART, buildDreConfig, getChart } from './chartOfAccounts.js';
+import { FULL_CHART, buildDreConfig, getChart, ADDED_ACCOUNTS } from './chartOfAccounts.js';
 
 // Plano de contas padrão das novas atividades (comércio + serviços, 4 níveis)
 export const INITIAL_ACCOUNTS = FULL_CHART;
@@ -38,6 +38,9 @@ export const createDefaultState = (chartId = 'padrao') => {
         nextAllocSeq: 1,    // numeração dos conjuntos de alocação (AL-0001...)
         nextRecSeq: 1,      // numeração dos conjuntos de conciliação (CO-0001...)
         statements: [],     // extratos importados (subcoleção statements; não vai no documento da atividade)
+        assetClasses: (chart.assetClasses || []).map(normalizeAssetClass),   // classes de imobilizado (taxa e contas)
+        nextAssetSeq: 1,    // numeração dos bens (BEM-000001) e plaqueta sugerida
+        assets: [],         // bens do imobilizado (subcoleção assets)
     };
 };
 
@@ -89,18 +92,31 @@ export const normalizeState = (raw, fallbackName = 'Sem Nome') => {
         return out;
     };
 
+    // Contas que o plano ganhou depois (ex.: Aquisição de Bens Imobilizados a Classificar): entram nas
+    // atividades antigas se o código estiver livre e a conta-mãe existir
+    const addMissing = (accounts) => {
+        const chart = getChart(s.chartId || def.chartId);
+        const codes = new Set(accounts.map(a => a.code));
+        for (const code of ADDED_ACCOUNTS[chart.id] || []) {
+            const acc = chart.accounts.find(a => a.code === code);
+            const parent = code.slice(0, code.lastIndexOf('.'));
+            if (acc && !codes.has(code) && codes.has(parent)) accounts.push({ ...acc });
+        }
+        return accounts;
+    };
+
     return {
         workspaceName: s.workspaceName || fallbackName,
         activeTab: s.activeTab || def.activeTab,
         chartId: s.chartId || def.chartId,
         accounts: Array.isArray(s.accounts) && s.accounts.length
-            ? s.accounts.map(a => ({
+            ? addMissing(s.accounts.map(a => ({
                 code: String(a.code), name: String(a.name || ''), type: a.type || 'Ativo',
                 ...(a.role ? { role: a.role } : {}),
                 ...(a.nature === 'D' || a.nature === 'C' ? { nature: a.nature } : {}),   // natureza explícita (plano religioso)
                 // subconta: código livre + conta-mãe (o código interno é parent.sub)
                 ...(a.sub ? { sub: String(a.sub), parent: String(a.parent || a.code.slice(0, a.code.lastIndexOf('.'))) } : ruleOf(a)),
-            }))
+            })))
             : def.accounts,
         batches,
         dreConfig,
@@ -110,6 +126,10 @@ export const normalizeState = (raw, fallbackName = 'Sem Nome') => {
         nextAllocSeq: Math.max(Number(s.nextAllocSeq) || 1, maxSetSeq(batches, 'alloc') + 1),
         nextRecSeq: Math.max(Number(s.nextRecSeq) || 1, 1),
         statements: [],   // carregados da subcoleção pelo workspaces.js
+        assetClasses: Array.isArray(s.assetClasses) ? s.assetClasses.map(normalizeAssetClass).filter(c => c.code)
+            : (getChart(s.chartId || def.chartId).assetClasses || []).map(normalizeAssetClass),
+        nextAssetSeq: Math.max(Number(s.nextAssetSeq) || 1, 1),
+        assets: [],       // carregados da subcoleção pelo workspaces.js
     };
 };
 
@@ -142,6 +162,49 @@ export const normalizeStatement = (s) => ({
     })) : [],
 });
 
+// Classe de imobilizado: conta do bem + taxa anual + contas da depreciação e da baixa
+// (function declarada: é usada por createDefaultState na carga do módulo)
+export function normalizeAssetClass(c) {
+    return {
+        code: String(c?.code || ''),
+        rate: Math.max(0, Number(c?.rate) || 0),
+        accum: String(c?.accum || ''),
+        expense: String(c?.expense || ''),
+        acq: String(c?.acq || ''),
+        sale: String(c?.sale || ''),
+        loss: String(c?.loss || ''),
+    };
+}
+
+// Bem do imobilizado (como a Tag/Fixed_Asset do AASI). Valores em reais com 2 casas.
+//   deps = depreciação calculada por mês [{ ym, value, batchId }]
+//   priorDep/priorUntil = implantação: depreciação acumulada até o mês (bem já contabilizado antes)
+//   disposal = baixa { date, type: 'alienacao' | 'sinistro' | 'obsolescencia', batchId, history }
+const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+export const normalizeAsset = (a) => ({
+    id: String(a.id),
+    tag: String(a.tag || ''),
+    name: String(a.name || ''),
+    classCode: String(a.classCode || ''),
+    ccId: String(a.ccId || ''),
+    acqDate: String(a.acqDate || ''),
+    cost: r2(a.cost),
+    rate: Math.max(0, Number(a.rate) || 0),
+    supplier: String(a.supplier || ''),
+    doc: String(a.doc || ''),
+    createdAt: Number(a.createdAt) || 0,
+    ...(a.acqBatchId ? { acqBatchId: String(a.acqBatchId) } : {}),
+    ...(a.acqContra ? { acqContra: String(a.acqContra) } : {}),
+    ...(r2(a.priorDep) && /^\d{4}-\d{2}$/.test(a.priorUntil || '') ? { priorDep: r2(a.priorDep), priorUntil: a.priorUntil } : {}),
+    deps: Array.isArray(a.deps) ? a.deps.filter(d => /^\d{4}-\d{2}$/.test(d?.ym || '')).map(d => ({ ym: d.ym, value: r2(d.value), batchId: String(d.batchId || '') })) : [],
+    ...(a.disposal?.date ? { disposal: {
+        date: String(a.disposal.date),
+        type: ['alienacao', 'sinistro', 'obsolescencia'].includes(a.disposal.type) ? a.disposal.type : 'obsolescencia',
+        batchId: String(a.disposal.batchId || ''),
+        history: String(a.disposal.history || ''),
+    } } : {}),
+});
+
 const normAllocs = (e) => {
     if (Array.isArray(e.allocs)) return e.allocs.filter(a => a && a.set && Number(a.cents)).map(a => ({ set: String(a.set), cents: Math.round(Number(a.cents)), at: Number(a.at) || 0 }));
     if (e.allocSet) {
@@ -166,6 +229,10 @@ export const normalizeBatch = (b) => ({
     // Estorno: ligação entre o lote original e o lote de estorno
     ...(b.reversalOf ? { reversalOf: String(b.reversalOf) } : {}),
     ...(b.reversedBy ? { reversedBy: String(b.reversedBy) } : {}),
+    // Lote gerado pelo Imobilizado: kind 'asset', assetOp 'acq' | 'depr' | 'disposal'; deprMonth = mês calculado
+    ...(b.assetOp ? { assetOp: String(b.assetOp) } : {}),
+    ...(b.deprMonth ? { deprMonth: String(b.deprMonth) } : {}),
+    ...(b.assetId ? { assetId: String(b.assetId) } : {}),
     entries: Array.isArray(b.entries) ? b.entries.map(e => ({
         accountCode: String(e.accountCode),
         ccId: e.ccId || '',

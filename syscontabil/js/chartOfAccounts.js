@@ -9,6 +9,7 @@
 // `CHARTS` reúne os planos que uma atividade nova pode usar (padrão e religioso).
 import { RELIGIOUS_CHART, religiousDreGroupFor } from './chartReligioso.js';
 import { RELIGIOUS_RULES } from './chartReligiosoRegras.js';
+import { RELIGIOUS_ASSET_CLASSES } from './chartReligiosoImob.js';
 
 const TYPE_BY_GROUP = { 1: 'Ativo', 2: 'Passivo', 3: 'Receita', 4: 'Despesa' };
 
@@ -109,12 +110,26 @@ const ROWS = [
     ['1.2.03.016', '(-) Depreciação Acumulada - Computadores'],
     ['1.2.03.017', '(-) Depreciação Acumulada - Veículos'],
     ['1.2.03.018', '(-) Amortização Acumulada - Benfeitorias'],
+    ['1.2.03.019', 'Aquisição de Bens Imobilizados a Classificar'],
+    // Tipos de bem do AASI que faltavam (dez/2026); códigos novos para não mexer nos já usados
+    ['1.2.03.020', 'Benfeitorias'],
+    ['1.2.03.021', '(-) Depreciação Acumulada - Benfeitorias'],
+    ['1.2.03.022', 'Lanchas'],
+    ['1.2.03.023', '(-) Depreciação Acumulada - Lanchas'],
+    ['1.2.03.024', 'Aeronaves'],
+    ['1.2.03.025', '(-) Depreciação Acumulada - Aeronaves'],
+    ['1.2.03.026', 'Semoventes'],
+    ['1.2.03.027', '(-) Depreciação Acumulada - Semoventes'],
+    ['1.2.03.028', 'Biblioteca e Videoteca'],
+    ['1.2.03.029', '(-) Depreciação Acumulada - Biblioteca e Videoteca'],
     ['1.2.04', 'Intangível'],
     ['1.2.04.001', 'Softwares e Licenças de Uso'],
     ['1.2.04.002', 'Marcas e Patentes'],
     ['1.2.04.003', 'Desenvolvimento de Sistemas e Sites'],
     ['1.2.04.004', 'Fundo de Comércio (Ágio)'],
     ['1.2.04.005', '(-) Amortização Acumulada - Intangível'],
+    ['1.2.04.006', 'Direito de Uso e Concessões'],
+    ['1.2.04.007', 'Conteúdo Digital para EAD'],
 
     // ===================== 2 PASSIVO E PATRIMÔNIO LÍQUIDO =====================
     ['2', 'PASSIVO E PATRIMÔNIO LÍQUIDO'],
@@ -428,9 +443,44 @@ const withRules = (accounts, rules) => accounts.map(a => {
 });
 
 // Planos disponíveis ao criar uma atividade; a atividade guarda o id em `state.chartId`
+// Classes de imobilizado (cadastro de bens / depreciação, como o módulo de imobilizado do AASI):
+//   code = conta do bem; rate = taxa anual (%); accum = depreciação acumulada; expense = despesa de depreciação;
+//   acq = contrapartida da aquisição; sale = baixa por alienação; loss = baixa por sinistro/obsolescência
+// Mesmos tipos de bem e taxas do AASI (FLOAT_0 da conta no plano 1942); "Ferramentas" só existe no padrão.
+const PADRAO_ASSET_CLASSES = [
+    { code: '1.2.03.001', rate: 0, accum: '', expense: '' },                        // Terrenos
+    { code: '1.2.03.002', rate: 4, accum: '1.2.03.011', expense: '4.2.02.021' },    // Edifícios
+    { code: '1.2.03.020', rate: 4, accum: '1.2.03.021', expense: '4.2.02.021' },    // Benfeitorias
+    { code: '1.2.03.003', rate: 5, accum: '1.2.03.012', expense: '4.2.02.021' },    // Instalações
+    { code: '1.2.03.006', rate: 10, accum: '1.2.03.015', expense: '4.2.02.021' },   // Móveis e Utensílios
+    { code: '1.2.03.004', rate: 10, accum: '1.2.03.013', expense: '4.2.02.021' },   // Máquinas e Equipamentos
+    { code: '1.2.03.005', rate: 10, accum: '1.2.03.014', expense: '4.2.02.021' },   // Ferramentas
+    { code: '1.2.03.007', rate: 25, accum: '1.2.03.016', expense: '4.2.02.021' },   // Informática/Eletrônicos
+    { code: '1.2.03.008', rate: 25, accum: '1.2.03.017', expense: '4.2.02.021' },   // Veículos
+    { code: '1.2.03.022', rate: 20, accum: '1.2.03.023', expense: '4.2.02.021' },   // Lanchas
+    { code: '1.2.03.024', rate: 0, accum: '1.2.03.025', expense: '4.2.02.021' },    // Aeronaves (0% no AASI)
+    { code: '1.2.03.026', rate: 20, accum: '1.2.03.027', expense: '4.2.02.021' },   // Semoventes
+    { code: '1.2.03.028', rate: 10, accum: '1.2.03.029', expense: '4.2.02.021' },   // Biblioteca e Videoteca
+    { code: '1.2.03.009', rate: 4, accum: '1.2.03.018', expense: '4.2.02.022' },    // Benfeitorias em Imóveis de Terceiros
+    { code: '1.2.04.006', rate: 0, accum: '1.2.04.005', expense: '4.2.02.022' },    // Direito de Uso e Concessões
+    { code: '1.2.04.001', rate: 33.33, accum: '1.2.04.005', expense: '4.2.02.022' }, // Software
+    { code: '1.2.04.002', rate: 0, accum: '1.2.04.005', expense: '4.2.02.022' },    // Marcas e Patentes
+    { code: '1.2.04.004', rate: 0, accum: '1.2.04.005', expense: '4.2.02.022' },    // Fundo de Comércio
+    { code: '1.2.04.003', rate: 0, accum: '1.2.04.005', expense: '4.2.02.022' },    // Desenvolvimento (Pesquisa e Desenv. no AASI, 0%)
+    { code: '1.2.04.007', rate: 0, accum: '1.2.04.005', expense: '4.2.02.022' },    // Conteúdo Digital para EAD
+].map(c => ({ ...c, acq: '1.2.03.019', sale: '4.3.01.001', loss: '4.3.01.001' }));
+
+// Conta transitória da compra de imobilizado (D na compra, C ao imobilizar o bem), como a 1231099 do AASI.
+// Contas incluídas no plano depois de haver atividades: entram nas antigas ao abrir (normalizeState)
+export const ADDED_ACCOUNTS = {
+    padrao: ['1.2.03.019', '1.2.03.020', '1.2.03.021', '1.2.03.022', '1.2.03.023', '1.2.03.024', '1.2.03.025',
+        '1.2.03.026', '1.2.03.027', '1.2.03.028', '1.2.03.029', '1.2.04.006', '1.2.04.007'],
+    religioso: ['1.2.3.1.099'],
+};
+
 export const CHARTS = {
-    padrao: { id: 'padrao', label: 'Plano padrão (comércio + serviços)', accounts: withRules(FULL_CHART, PADRAO_RULES), dreGroupFor },
-    religioso: { id: 'religioso', label: 'Plano de Contas Religioso', accounts: withRules(RELIGIOUS_CHART, RELIGIOUS_RULES), dreGroupFor: religiousDreGroupFor },
+    padrao: { id: 'padrao', label: 'Plano padrão (comércio + serviços)', accounts: withRules(FULL_CHART, PADRAO_RULES), dreGroupFor, assetClasses: PADRAO_ASSET_CLASSES },
+    religioso: { id: 'religioso', label: 'Plano de Contas Religioso', accounts: withRules(RELIGIOUS_CHART, RELIGIOUS_RULES), dreGroupFor: religiousDreGroupFor, assetClasses: RELIGIOUS_ASSET_CLASSES },
 };
 export const getChart = (id) => CHARTS[id] || CHARTS.padrao;
 

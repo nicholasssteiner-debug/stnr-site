@@ -8,7 +8,7 @@
 // esbarrar no limite de 1 MiB por documento do Firestore. Atividades antigas que ainda
 // tenham `state.batches` embutido são migradas automaticamente na primeira abertura.
 import { db, collection, doc, setDoc, getDoc, getDocs, deleteDoc, writeBatch } from './firebase.js';
-import { state, session, resetState, normalizeState, normalizeBatch, normalizeStatement, createDefaultState } from './state.js';
+import { state, session, resetState, normalizeState, normalizeBatch, normalizeStatement, normalizeAsset, createDefaultState } from './state.js';
 import { escapeHtml, formatDateTimeBR, padSeq } from './utils.js';
 import { showToast, showConfirm, refreshIcons } from './ui.js';
 
@@ -23,10 +23,12 @@ const batchesRef = (wsId) => collection(db, 'users', session.user.uid, 'workspac
 const batchRef = (wsId, batchId) => doc(db, 'users', session.user.uid, 'workspaces', wsId, 'batches', batchId);
 const statementsRef = (wsId) => collection(db, 'users', session.user.uid, 'workspaces', wsId, 'statements');
 const statementRef = (wsId, id) => doc(db, 'users', session.user.uid, 'workspaces', wsId, 'statements', id);
+const assetsRef = (wsId) => collection(db, 'users', session.user.uid, 'workspaces', wsId, 'assets');
+const assetRef = (wsId, id) => doc(db, 'users', session.user.uid, 'workspaces', wsId, 'assets', id);
 
 // Estado da atividade sem os lotes (que vivem na subcoleção)
 const stateWithoutBatches = () => {
-    const { batches, statements, ...rest } = state;
+    const { batches, statements, assets, ...rest } = state;
     return rest;
 };
 
@@ -99,6 +101,29 @@ export const removeStatement = async (id) => {
     }
 };
 
+// ---------- Bens do imobilizado ----------
+export const persistAsset = async (asset) => {
+    if (!session.user || !session.workspaceId) return;
+    try {
+        await setDoc(assetRef(session.workspaceId, asset.id), asset);
+        persistState();
+    } catch (e) {
+        console.error('Erro ao salvar bem:', e);
+        showToast('Erro ao salvar o bem na nuvem.', 'error');
+    }
+};
+
+export const removeAsset = async (id) => {
+    if (!session.user || !session.workspaceId) return;
+    try {
+        await deleteDoc(assetRef(session.workspaceId, id));
+        persistState();
+    } catch (e) {
+        console.error('Erro ao excluir bem:', e);
+        showToast('Erro ao excluir o bem na nuvem.', 'error');
+    }
+};
+
 export const removeBatch = async (batchId) => {
     if (!session.user || !session.workspaceId) return;
     try {
@@ -119,7 +144,7 @@ const writeBatchesChunked = async (wsId, batches) => {
 };
 
 const deleteAllBatches = async (wsId) => {
-    for (const ref of [batchesRef(wsId), statementsRef(wsId)]) await deleteAllIn(ref);
+    for (const ref of [batchesRef(wsId), statementsRef(wsId), assetsRef(wsId)]) await deleteAllIn(ref);
 };
 
 const deleteAllIn = async (collRef) => {
@@ -174,6 +199,8 @@ const loadWorkspaceData = async (wsId) => {
     normalized.batches = batches;
     const st = await getDocs(statementsRef(wsId));
     normalized.statements = st.docs.map(d => normalizeStatement({ id: d.id, ...d.data() }));
+    const as = await getDocs(assetsRef(wsId));
+    normalized.assets = as.docs.map(d => normalizeAsset({ id: d.id, ...d.data() }));
     return { normalized, needsRewrite, createdAt: data.createdAt };
 };
 
@@ -238,6 +265,7 @@ export const createWorkspace = async (name, copy, chartId = 'padrao') => {
         });
         if (state.batches.length) await writeBatchesChunked(id, state.batches);
         for (const s of state.statements || []) await setDoc(statementRef(id, s.id), s);
+        for (const a of state.assets || []) await setDoc(assetRef(id, a.id), a);
 
         document.getElementById('current-workspace-name').innerText = name;
         session.workspaces.unshift({ id, workspaceName: name, updatedAt: now });

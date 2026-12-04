@@ -59,6 +59,7 @@ const TITLES = {
     consultaLotes: 'Consulta de Lotes',
     conciliacao: 'Conciliação de Partidas',
     alocacao: 'Alocação de Pendências',
+    imobilizado: 'Imobilizado',
     periodos: 'Fechamento de Mês',
     razao: 'Razão Contábil',
     balancete: 'Balancete de Verificação',

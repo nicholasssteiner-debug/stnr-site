@@ -9,6 +9,7 @@ import { renderCCConfig, addCostCenter, deleteCostCenter } from './costCenters.j
 import { initNovoLote, cancelEditLote, handleLineContaSearch, handleLineCcSearch, updateLoteLine, setLoteLineText, onLoteValueInput, addNovoLoteLine, removeLoteLine, saveNovoLote, renderConsultaLotes, toggleBatch, editBatch, deleteBatch, postBatch, unpostBatch, reverseBatch, onLoteDocTypeChange, onLoteDateChange } from './lotes.js';
 import { initAlocacao, setAlocacaoAccount, setAlocacaoSub, setAlocacaoCc, setAlocacaoShow, toggleAllocSelect, onAllocAmountInput, balanceAllocSelection, clearAllocSelection, allocateSelected, autoAllocatePairs, unallocateSet } from './allocation.js';
 import { renderPeriodos, closeMonth, reopenMonth } from './periods.js';
+import { initImobilizado, imobTab, setImobFilter, toggleAssetCard, openAssetForm, closeAssetForm, onAssetClassChange, onAssetModeChange, onAssetMoneyInput, editAsset, saveAsset, deleteAsset, openDisposal, closeDisposal, confirmDisposal, undoDisposal, onDeprMonthChange, calcDepreciation, undoDepreciation, renderInventario, updateAssetClass, addAssetClass, removeAssetClass } from './fixedAssets.js';
 import { initRazao, renderRazaoContent, onRazaoContaChange, onRazaoSubChange, renderBalancete, renderBalanco, setPeriod, setCostCenter, clearPeriod } from './reports.js';
 import { openClosingModal, closeClosingModal, onClosingDateChange, onClosingDestChange, confirmClosing } from './closing.js';
 import { renderConfiguracaoDRE, toggleDreConfig, renderDRE } from './dre.js';
@@ -22,6 +23,7 @@ registerView('consultaLotes', renderConsultaLotes);
 registerView('conciliacao', initConciliacao);
 registerView('alocacao', initAlocacao);
 registerView('periodos', renderPeriodos);
+registerView('imobilizado', initImobilizado);
 registerView('razao', initRazao);
 registerView('balancete', renderBalancete);
 registerView('balanco', renderBalanco);
@@ -56,6 +58,9 @@ Object.assign(window, {
     setAlocacaoAccount, setAlocacaoSub, setAlocacaoCc, setAlocacaoShow, toggleAllocSelect, onAllocAmountInput, balanceAllocSelection, clearAllocSelection, allocateSelected, autoAllocatePairs, unallocateSet,
     // fechamento de mês
     closeMonth, reopenMonth,
+    // imobilizado
+    imobTab, setImobFilter, toggleAssetCard, openAssetForm, closeAssetForm, onAssetClassChange, onAssetModeChange, onAssetMoneyInput, editAsset, saveAsset, deleteAsset,
+    openDisposal, closeDisposal, confirmDisposal, undoDisposal, onDeprMonthChange, calcDepreciation, undoDepreciation, renderInventario, updateAssetClass, addAssetClass, removeAssetClass,
     // relatórios
     renderRazaoContent, onRazaoContaChange, onRazaoSubChange, renderBalancete, setPeriod, setCostCenter, clearPeriod,
     // encerramento do exercício

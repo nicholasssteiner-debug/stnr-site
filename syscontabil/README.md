@@ -140,6 +140,16 @@ workspaces ─► firebase, state, utils, ui
   reduz a maior do lado que sobra) e o resto fica em aberto para outro conjunto. `allocSet` antigo é
   convertido. "Alocar pares de mesmo valor" casa D×C de mesmo saldo em aberto. Partida alocada trava edição, exclusão e desatualização do lote.
 - **Contas fora de natureza**: filtro no Balancete (saldo contrário à natureza da conta).
+- **Imobilizado** (`fixedAssets.js`, tela própria; bens na subcoleção `assets`): cadastro do bem (plaqueta, classe = conta do
+  bem, departamento, aquisição, custo, taxa própria); aquisição gera lote `IN` (D bem × C contrapartida, 1231099 no
+  religioso) ou entra como implantação (depreciação acumulada até um mês, sem lote). Depreciação igual à fórmula do AASI
+  (`PLANT_ASSET_CALCULATION`): mensal = custo × taxa/12/100, limitada ao líquido, mês da aquisição inteiro; lote `IN` no
+  último dia do mês, D despesa × C acumulada por classe e departamento; meses sem cálculo entram como atrasados; só se
+  desfaz o último cálculo. Baixa (alienação/sinistro/obsolescência): C custo, D acumulada, D líquido na conta de baixa
+  (o mês da baixa não deprecia). Lote `kind: 'asset'` não se edita/exclui/estorna na Consulta. Inventário × Razão por
+  classe. Classes em `state.assetClasses`: no religioso vêm do AASI por
+  `Projetos\Plano de Contas Religioso\extrair_imobilizado_aasi.py` → `chartReligiosoImob.js` (taxa = FLOAT_0 da conta;
+  contas = configuração contábil PLANT_ASSET_ACCOUNTING); no padrão, `PADRAO_ASSET_CLASSES` em chartOfAccounts.js.
 
 Regerar as regras do religioso: `Projetos\Plano de Contas Religioso\extrair_regras_aasi.py`.
 
