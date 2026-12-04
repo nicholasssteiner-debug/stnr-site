@@ -240,7 +240,7 @@ export const editAsset = (id) => {
     f('mode').value = a.acqBatchId ? 'novo' : 'implantacao';
     f('contra').value = accLabel(a.acqContra || assetClassOf(a.classCode)?.acq || '');
     f('prior').value = a.priorDep ? formatCentsPlain(toCents(a.priorDep)) : '';
-    f('prior-until').value = a.priorUntil || '';
+    f('prior-until').value = a.priorUntil ? lastDay(a.priorUntil) : '';
     setFormLocked(a.deps.length > 0);
     onAssetModeChange();
     document.getElementById('imob-form').classList.remove('hidden');
@@ -286,7 +286,7 @@ export const saveAsset = async (e) => {
     let contra = '', priorDep = 0, priorUntil = '';
     if (impl) {
         priorDep = fromCents(parseCentsInput(f('prior').value));
-        priorUntil = f('prior-until').value;
+        priorUntil = ymOf(f('prior-until').value);
         if (priorDep > 0 && !/^\d{4}-\d{2}$/.test(priorUntil)) { showToast('Informe até que mês vai a depreciação acumulada.', 'error'); return; }
         if (priorDep > cost) { showToast('A depreciação acumulada não pode passar do custo.', 'error'); return; }
         if (priorDep > 0 && priorUntil < ymOf(acqDate)) { showToast('O mês da depreciação acumulada é anterior à aquisição.', 'error'); return; }
@@ -455,8 +455,9 @@ export const onDeprMonthChange = () => renderDepr(true);
 
 const renderDepr = (keepMonth = false) => {
     const input = document.getElementById('imob-d-month');
-    if (!keepMonth || !input.value) input.value = suggestedMonth();
-    const ym = input.value;
+    if (!keepMonth || !input.value) input.value = lastDay(suggestedMonth());
+    const ym = ymOf(input.value);
+    if (/^\d{4}-\d{2}$/.test(ym) && input.value !== lastDay(ym)) input.value = lastDay(ym);   // mostra o último dia: data do lote
     const last = lastRunYm();
     const info = document.getElementById('imob-d-info');
     const btn = document.getElementById('imob-d-btn');
@@ -512,7 +513,7 @@ const renderDepr = (keepMonth = false) => {
 };
 
 export const calcDepreciation = () => {
-    const ym = document.getElementById('imob-d-month').value;
+    const ym = ymOf(document.getElementById('imob-d-month').value);
     const last = lastRunYm();
     if (!/^\d{4}-\d{2}$/.test(ym) || (last && ym <= last) || ym > ymOf(todayISO())) { renderDepr(true); return; }
     const date = lastDay(ym);

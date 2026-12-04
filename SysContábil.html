@@ -504,7 +504,7 @@
                             <div id="imob-f-contra-wrap" class="md:col-span-2"><label class="lbl" for="imob-f-contra">Contrapartida da aquisição (crédito)</label><input type="text" list="dl-contas-lancamento" id="imob-f-contra" class="input" placeholder="Ex.: Aquisição de Bens a Classificar, fornecedor" autocomplete="off"></div>
                             <div id="imob-f-prior-wrap" class="md:col-span-2 grid grid-cols-2 gap-4 hidden">
                                 <div><label class="lbl" for="imob-f-prior">Depreciação acumulada</label><input type="text" inputmode="numeric" id="imob-f-prior" class="input text-right money" placeholder="0,00" oninput="onAssetMoneyInput(this)" autocomplete="off"></div>
-                                <div><label class="lbl" for="imob-f-prior-until">até o mês</label><input type="month" id="imob-f-prior-until" class="input"></div>
+                                <div><label class="lbl" for="imob-f-prior-until">até (vale o mês da data)</label><input type="date" id="imob-f-prior-until" class="input"></div>
                             </div>
                         </div>
                         <p class="text-xs muted mt-4">Como no AASI: cota mensal = custo × taxa anual ÷ 12, a partir do mês da aquisição (mês cheio), até zerar o valor líquido. Na implantação, a depreciação segue a partir do mês seguinte ao informado.</p>
@@ -538,7 +538,7 @@
                 <div id="imob-area-depr" class="flex flex-col gap-6 hidden">
                     <div class="card overflow-hidden">
                         <div class="card-head flex flex-wrap items-end gap-4">
-                            <div><label class="lbl" for="imob-d-month">Mês a calcular</label><input type="month" id="imob-d-month" class="input" onchange="onDeprMonthChange()"></div>
+                            <div><label class="lbl" for="imob-d-month">Mês a calcular (escolha qualquer dia do mês)</label><input type="date" id="imob-d-month" class="input" onchange="onDeprMonthChange()"></div>
                             <button id="imob-d-btn" class="btn btn-primary" onclick="calcDepreciation()"><i data-lucide="calculator" class="w-4 h-4"></i> Calcular e contabilizar</button>
                             <p class="text-xs muted flex-1 min-w-[16rem]">Gera o lote IN no último dia do mês: D despesa de depreciação × C depreciação acumulada, por classe e departamento. Bens com meses anteriores sem cálculo entram com as cotas atrasadas. Só se desfaz o último cálculo.</p>
                         </div>
