@@ -143,7 +143,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, onSnapshot, query, where, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
-import { TIPOS } from './cartas.js?v=2';
+import { TIPOS } from './cartas.js?v=3';
 /* Tipos ligados na sala (salas antigas tinham só a chave "picante", que somava ao clássico). */
 const tiposDe = cfg => cfg.tipos || { classico: true, picante: !!cfg.picante };
 const ligados = cfg => Object.keys(TIPOS).filter(k => tiposDe(cfg)[k]);
@@ -433,10 +433,13 @@ async function iniciar(revanche = false) {
     let ordem = embaralhar(uids);
     const primeiro = revanche ? d.campeao : d.config.primeiro;
     if (primeiro && ordem.includes(primeiro)) ordem = [primeiro, ...ordem.filter(u => u !== primeiro)];
-    const baralho = montarBaralho(d);
+    // Revanche continua de onde o baralho parou: só repete carta depois que todas saírem.
+    const assinatura = ligados(d.config).join(',') + '|' + (d.extras || []).map(x => x.t).join('|');
+    const continua = d.assinatura === assinatura && d.baralho?.length && d.pos < d.baralho.length;
+    const baralho = continua ? d.baralho : montarBaralho(d), pos = continua ? d.pos : 0;
     if (!baralho.length) { toast('Liga pelo menos um tipo de carta.'); return null; }
     return {
-      status: 'jogo', ordem, vez: 0, rodada: 1, fase: 'lendo', baralho, pos: 0, carta: null,
+      status: 'jogo', ordem, vez: 0, rodada: 1, fase: 'lendo', baralho, pos, assinatura, carta: null,
       votos: {}, trocas: {}, empatados: [], podem: [], resultado: null,
       placar: Object.fromEntries(uids.map(u => [u, []])), campeao: null, destronado: null,
     };
