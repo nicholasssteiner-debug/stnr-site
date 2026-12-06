@@ -77,7 +77,10 @@
   /* carta */
   .mesa { perspective: 1200px; margin: 6px 0 18px; }
   .carta { background: #f7f2e7; color: #16141a; border-radius: 22px; min-height: 300px; padding: 26px 24px; position: relative; box-shadow: 0 18px 40px #0008; display: flex; flex-direction: column; transform: rotate(-1.2deg); animation: entra .45s cubic-bezier(.2,1.4,.4,1); }
-  .carta.picante { background: linear-gradient(160deg, #ffe1d6, #ffd0c2); }
+  .carta.t-picante { background: linear-gradient(160deg, #ff3b5c, #b3123a); color: #fff; }
+  .carta.t-acido { background: linear-gradient(160deg, #2b2b2b, #0c0c0c); color: #c8ff4d; border: 2px solid #c8ff4d55; }
+  .carta.t-role { background: linear-gradient(160deg, #ffb43a, #ff7a1a); }
+  .carta.t-casa { background: #e9f5ff; }
   .carta .marca { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; opacity: .65; }
   .carta .perg { font-size: clamp(26px, 7vw, 36px); font-weight: 800; line-height: 1.08; letter-spacing: -.6px; margin: auto 0; padding: 22px 0; }
   .carta .rodape { font-size: 13px; opacity: .6; font-weight: 600; }
@@ -140,7 +143,10 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
 import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, onSnapshot, query, where, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
-import { BASE, PICANTE } from './cartas.js?v=1';
+import { TIPOS } from './cartas.js?v=2';
+/* Tipos ligados na sala (salas antigas tinham só a chave "picante", que somava ao clássico). */
+const tiposDe = cfg => cfg.tipos || { classico: true, picante: !!cfg.picante };
+const ligados = cfg => Object.keys(TIPOS).filter(k => tiposDe(cfg)[k]);
 
 /* Mesmo projeto Firebase do Lúmen (login Google já ativado). Salas ficam na coleção "dedoduro". */
 const app = initializeApp({
@@ -269,7 +275,7 @@ async function criarSala() {
     for (let i = 0; i < 6; i++) { c = gerarCodigo(); if (!(await getDoc(salaRef(c))).exists()) break; }
     await setDoc(salaRef(c), {
       codigo: c, host: eu.uid, status: 'sala', criado: serverTimestamp(), atualizado: serverTimestamp(),
-      config: { meta: 5, picante: false, bebida: false, invisivel: false, primeiro: null },
+      config: { meta: 5, tipos: { classico: true }, bebida: false, invisivel: false, primeiro: null },
       jogadores: { [eu.uid]: eumesmo() }, membros: [eu.uid], extras: [],
       ordem: [], vez: 0, rodada: 0, fase: 'lendo', baralho: [], pos: 0, carta: null,
       votos: {}, trocas: {}, empatados: [], podem: [], resultado: null, placar: {},
@@ -377,10 +383,16 @@ function telaLobby() {
     </div>
 
     <div class="caixa">
+      <h2>Baralho ${host ? '' : '<span class="mut pequeno">(o dono escolhe)</span>'}</h2>
+      <p class="mut pequeno" style="margin-top:-6px">Só saem cartas dos tipos ligados. Liga só o Picante e é só putaria.</p>
+      ${Object.entries(TIPOS).map(([k, t]) => `<div class="chave"><div>${t.emoji} ${t.nome} <span class="mut pequeno">· ${t.cartas.length} cartas</span><small>${t.desc}</small></div><input type="checkbox" class="tog" data-a="tipo" data-k="${k}" ${tiposDe(cfg)[k] ? 'checked' : ''} ${host ? '' : 'disabled'}></div>`).join('')}
+      <p class="mut pequeno" style="margin-bottom:0">No baralho agora: <b style="color:var(--txt)">${ligados(cfg).reduce((n, k) => n + TIPOS[k].cartas.length, 0) + (s.extras || []).length} cartas</b>${(s.extras || []).length ? ' (com as da casa)' : ''}.</p>
+    </div>
+
+    <div class="caixa">
       <h2>Regras da partida ${host ? '' : '<span class="mut pequeno">(o dono escolhe)</span>'}</h2>
       <div class="chave"><div>Cartas pra vencer<small>4 é rápida (ou com muita gente), 7 é longa</small></div>
         <div class="seg">${[3, 4, 5, 7, 10].map(n => `<button data-a="meta" data-n="${n}" class="${cfg.meta === n ? 'on' : ''}" ${host ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
-      <div class="chave"><div>🌶️ Cartas picantes<small>Mistura ${PICANTE.length} perguntas safadas no baralho</small></div><input type="checkbox" class="tog" data-a="cfg" data-k="picante" ${cfg.picante ? 'checked' : ''} ${host ? '' : 'disabled'}></div>
       <div class="chave"><div>🍻 Modo bebida<small>O jogo avisa quem bebe a cada rodada</small></div><input type="checkbox" class="tog" data-a="cfg" data-k="bebida" ${cfg.bebida ? 'checked' : ''} ${host ? '' : 'disabled'}></div>
       <div class="chave"><div>👻 Amigo invisível<small>Cada um escolhe alguém ausente e os votos vão pra essa pessoa</small></div><input type="checkbox" class="tog" data-a="cfg" data-k="invisivel" ${cfg.invisivel ? 'checked' : ''} ${host ? '' : 'disabled'}></div>
       <div class="chave"><div>💩 Quem começa?<small>O último que foi ao banheiro fazer o número 2</small></div>
@@ -422,6 +434,7 @@ async function iniciar(revanche = false) {
     const primeiro = revanche ? d.campeao : d.config.primeiro;
     if (primeiro && ordem.includes(primeiro)) ordem = [primeiro, ...ordem.filter(u => u !== primeiro)];
     const baralho = montarBaralho(d);
+    if (!baralho.length) { toast('Liga pelo menos um tipo de carta.'); return null; }
     return {
       status: 'jogo', ordem, vez: 0, rodada: 1, fase: 'lendo', baralho, pos: 0, carta: null,
       votos: {}, trocas: {}, empatados: [], podem: [], resultado: null,
@@ -431,8 +444,8 @@ async function iniciar(revanche = false) {
 }
 
 function montarBaralho(d) {
-  const cartas = BASE.map(t => ({ t }));
-  if (d.config.picante) cartas.push(...PICANTE.map(t => ({ t, p: true })));
+  const cartas = [];
+  ligados(d.config).forEach(k => TIPOS[k].cartas.forEach(t => cartas.push({ t, k })));
   (d.extras || []).forEach(x => cartas.push({ t: x.t, x: true }));
   return embaralhar(cartas);
 }
@@ -449,8 +462,10 @@ function telaJogo() {
   }).join('');
 
   let meio = '';
-  const carta = s.carta ? `<div class="mesa"><div class="carta ${s.carta.p ? 'picante' : ''}">
-      <div class="marca"><span>👉 Dedo-Duro</span><span>${s.carta.p ? '🌶️ picante' : s.carta.x ? '✍️ da casa' : `rodada ${s.rodada}`}</span></div>
+  const tipoC = s.carta?.k || (s.carta?.p ? 'picante' : s.carta?.x ? 'casa' : 'classico');
+  const selo = tipoC === 'casa' ? '✍️ da casa' : tipoC === 'classico' ? `rodada ${s.rodada}` : `${TIPOS[tipoC].emoji} ${TIPOS[tipoC].nome.toLowerCase()}`;
+  const carta = s.carta ? `<div class="mesa"><div class="carta t-${tipoC}">
+      <div class="marca"><span>👉 Dedo-Duro</span><span>${selo}</span></div>
       <div class="perg">${esc(s.carta.t)}</div>
       <div class="rodape">Proibido votar em si mesmo. Se vira.</div></div></div>` : '';
 
@@ -699,7 +714,7 @@ function regras() {
     <h3>Cada rodada</h3><ul><li>O jogador da vez compra a carta e lê em voz alta.</li><li>Uns segundinhos pra pensar (poucos!), e ele solta o <b>3… 2… 1…</b></li><li>Cada um aponta no próprio celular. Os votos ficam escondidos até todo mundo votar.</li><li>O mais apontado fica com a carta. A vez passa pro próximo.</li></ul>
     <h3>Obrigatório</h3><ul><li>Tem que escolher alguém. <b>Não dá pra votar em si mesmo.</b></li><li>Carta difícil? Se vira.</li></ul>
     <h3>Empate</h3><ul><li>Quem não votou em nenhum dos empatados pode trocar o voto pra um deles.</li><li>Se continuar empatado, decide o voto do jogador da vez.</li></ul>
-    <h3>Variantes</h3><ul><li><b>Partida rápida ou longa:</b> mude as cartas pra vencer (4 é rápida, 7 é longa).</li><li><b>🌶️ Picante:</b> mistura perguntas safadas. Não use perto da família da igreja.</li><li><b>👻 Amigo invisível:</b> cada um escolhe alguém que não está presente (pessoa ou personagem). Na votação você aponta pra esse ausente, e a carta fica com quem escolheu ele.</li><li><b>🍻 Bebida:</b> quem ganha a votação bebe (no desempate não conta). Se for unanimidade, bebe em dobro. Empate: todos bebem. Se só um ficar sem carta, ele bebe. Quem rir lendo a carta ou reclamar do resultado também bebe.</li><li><b>✍️ Cartas da casa:</b> na sala de espera, criem perguntas próprias pra entrar no baralho.</li></ul>
+    <h3>Variantes</h3><ul><li><b>Partida rápida ou longa:</b> mude as cartas pra vencer (4 é rápida, 7 é longa).</li><li><b>Tipos de carta:</b> 👉 Clássico, 🌶️ Picante (pesado mesmo, só pra maiores e sem a família da igreja por perto), ☠️ Ácido e 🍻 Rolê. Só entram no baralho os tipos ligados: liga só o Picante e é só putaria.</li><li><b>👻 Amigo invisível:</b> cada um escolhe alguém que não está presente (pessoa ou personagem). Na votação você aponta pra esse ausente, e a carta fica com quem escolheu ele.</li><li><b>🍻 Bebida:</b> quem ganha a votação bebe (no desempate não conta). Se for unanimidade, bebe em dobro. Empate: todos bebem. Se só um ficar sem carta, ele bebe. Quem rir lendo a carta ou reclamar do resultado também bebe.</li><li><b>✍️ Cartas da casa:</b> na sala de espera, criem perguntas próprias pra entrar no baralho.</li></ul>
     <h3>A coroa 👑</h3><p style="margin:4px 0">Quem vence fica com a coroa na sala. Na revanche, se outra pessoa ganhar, ela <b>destrona</b> o atual. A coroa aparece do lado do nome até alguém tomar.</p>
     <p class="mut pequeno" style="margin-top:18px">Beba com moderação (ou nem beba). Ninguém é obrigado a nada além de apontar.</p></div>`;
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-fechar]')) m.remove(); });
@@ -735,6 +750,12 @@ document.addEventListener('click', e => {
     'salvar-pers': () => { const n = ($('#personagem').value || '').trim().slice(0, 24); mexer(() => ({ [`jogadores.${eu.uid}.personagem`]: n })).then(() => toast('Amigo invisível salvo.')); },
     meta: () => souHost(sala) && mexer(() => ({ 'config.meta': Number(b.dataset.n) })),
     cfg: () => souHost(sala) && mexer(() => ({ [`config.${b.dataset.k}`]: b.checked })),
+    tipo: () => {
+      if (!souHost(sala)) return;
+      const t = { ...tiposDe(sala.config), [b.dataset.k]: b.checked };
+      if (!Object.keys(TIPOS).some(k => t[k])) { b.checked = true; return toast('Pelo menos um tipo tem que ficar ligado.'); }
+      mexer(() => ({ 'config.tipos': t }));
+    },
     'add-extra': addExtra,
     'del-extra': () => mexer(d => { const x = [...(d.extras || [])]; x.splice(Number(b.dataset.i), 1); return { extras: x }; }),
     expulsar: () => { if (confirm(`Tirar ${nomeDe(sala, u)} da sala?`)) mexer(d => d.host === eu.uid ? removerDe(d, u) : null); },
