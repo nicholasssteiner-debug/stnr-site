@@ -1,6 +1,7 @@
 // Estado global da aplicação e valores padrão.
 // `state` é um único objeto mutável compartilhado; nunca é reatribuído (use resetState).
 import { FULL_CHART, buildDreConfig, getChart, ADDED_ACCOUNTS } from './chartOfAccounts.js';
+import { normalizeRps } from './rpsData.js';
 
 // Plano de contas padrão das novas atividades (comércio + serviços, 4 níveis)
 export const INITIAL_ACCOUNTS = FULL_CHART;
@@ -130,6 +131,8 @@ export const normalizeState = (raw, fallbackName = 'Sem Nome') => {
             : (getChart(s.chartId || def.chartId).assetClasses || []).map(normalizeAssetClass),
         nextAssetSeq: Math.max(Number(s.nextAssetSeq) || 1, 1),
         assets: [],       // carregados da subcoleção pelo workspaces.js
+        // Emissor de RPS (configuração, RPS emitidos, acertos do DAS): só existe depois do primeiro uso
+        ...(s.rps ? { rps: normalizeRps(s.rps) } : {}),
     };
 };
 

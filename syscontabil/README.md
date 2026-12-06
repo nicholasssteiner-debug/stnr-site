@@ -31,6 +31,8 @@ syscontabil/
     closing.js            encerramento do exercício (lote automático)
     reports.js            período, Razão, Balancete, Balanço Patrimonial
     dre.js                configuração e demonstração da DRE
+    rps.js                Emissor de RPS (Simples Nacional): ISS, recibo em PDF, lançamentos e acerto do DAS
+    rpsData.js            dados do emissor gravados na atividade (state.rps), sem dependências
 ```
 
 Dependências entre módulos (setas = importa):
@@ -152,6 +154,25 @@ workspaces ─► firebase, state, utils, ui
   contas = configuração contábil PLANT_ASSET_ACCOUNTING); no padrão, `PADRAO_ASSET_CLASSES` em chartOfAccounts.js.
 
 Regerar as regras do religioso: `Projetos\Plano de Contas Religioso\extrair_regras_aasi.py`.
+
+## Emissor de RPS (`rps.js`, menu Fiscal)
+
+Recibo provisório de serviços da Hanseat Ltda (ME do Simples Nacional), espelho da NFS-e, com lançamento
+por competência na atividade aberta.
+
+- **Valor do serviço → o que a contratante paga.** Sem retenção (padrão), paga o valor cheio e o ISS fica no
+  DAS. Com retenção, paga o valor menos o ISS, à alíquota da faixa do mês anterior entre 2% e 5%
+  (LC 123/2006, art. 21, §4º); no mês de início (`state.rps.inicio`), 2%.
+- **RBT12 automático:** receita bruta (contas do grupo `receitaBruta` da DRE, e as subcontas delas) dos lotes
+  atualizados, sem encerramento. Regra de início de atividade: 1º mês = receita do mês × 12; do 2º ao 12º, média
+  dos meses anteriores × 12. Folha do fator R = pró-labore mensal da configuração × 12. Tabelas dos Anexos III e V.
+- **DAS desta nota** = valor × alíquota efetiva do próprio mês (já contando a nota); com ISS retido, sem a parte do ISS.
+- **Emitir** grava o RPS em `state.rps.emitidos`, gera o PDF (jsPDF, duas vias) e cria um lote MI atualizado:
+  D Clientes / C Receita de serviços; D (-) Simples Nacional / C Simples Nacional a recolher; com retenção,
+  D (-) ISS retido no lugar de parte de Clientes. Contas e centro de custo ficam na Configuração do emissor
+  (padrão: 1.1.02.002, 3.1.02.002, 3.2.03.001, 2.1.05.001, 3.2.03.007). Excluir o RPS exclui o lote.
+- **Acerto do DAS:** informa o DAS apurado no PGDAS-D; a diferença para o provisionado do mês vira um lote MI
+  no último dia do mês (D/C entre a dedução e o passivo). `state.rps.ajustes[AAAA-MM]` guarda o acerto.
 
 ## Integração DRACMA (`dracma.js`)
 

@@ -6,6 +6,7 @@
     <title>SysContábil • STNR</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@0.545.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <script>
         tailwind.config = {
             theme: {
@@ -81,6 +82,9 @@
             <button onclick="navigate('alocacao')" id="nav-alocacao" class="nav-btn"><i data-lucide="link-2" class="w-[18px] h-[18px]"></i> Alocação</button>
             <button onclick="navigate('imobilizado')" id="nav-imobilizado" class="nav-btn"><i data-lucide="building-2" class="w-[18px] h-[18px]"></i> Imobilizado</button>
             <button onclick="navigate('periodos')" id="nav-periodos" class="nav-btn"><i data-lucide="calendar-check" class="w-[18px] h-[18px]"></i> Fechamento de Mês</button>
+
+            <div class="nav-section">Fiscal</div>
+            <button onclick="navigate('rps')" id="nav-rps" class="nav-btn"><i data-lucide="receipt" class="w-[18px] h-[18px]"></i> Emissor de RPS</button>
 
             <div class="nav-section">Relatórios</div>
             <button onclick="navigate('razao')" id="nav-razao" class="nav-btn"><i data-lucide="book-open" class="w-[18px] h-[18px]"></i> Razão Contábil</button>
@@ -838,6 +842,113 @@
                         </div>
                     </div>
                 </div>
+            </section>
+
+            <!-- ---------- Emissor de RPS ---------- -->
+            <section id="view-rps" class="view-section hidden flex flex-col gap-6">
+                <datalist id="rps-dl-tom"></datalist>
+                <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+                    <div class="card xl:col-span-2">
+                        <div class="card-head flex items-center justify-between gap-2">
+                            <h3 class="text-lg font-bold">Novo RPS</h3>
+                            <button class="btn btn-ghost btn-sm" id="rps-novo"><i data-lucide="eraser" class="w-4 h-4"></i> Limpar</button>
+                        </div>
+                        <div class="p-5 flex flex-col gap-4">
+                            <div><label class="lbl">Valor do serviço</label><input id="rps-val" class="input money text-2xl font-bold text-right" inputmode="numeric" placeholder="0,00"></div>
+                            <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" id="rps-ret" class="w-4 h-4 accent-[#6c63ff]"> A contratante retém o ISS</label>
+                            <p class="text-xs muted -mt-2">Deixe desmarcado no caso normal: a Hanseat paga o ISS no DAS. Marque só se a contratante for obrigada a reter.</p>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="lbl">Nº do RPS</label><input id="rps-num" class="input" inputmode="numeric"></div>
+                                <div><label class="lbl">Data (competência)</label><input id="rps-date" type="date" class="input"></div>
+                            </div>
+                            <div><label class="lbl">Empresa contratante</label><input id="rps-tom" class="input" list="rps-dl-tom"></div>
+                            <div><label class="lbl">CNPJ da contratante</label><input id="rps-cnpj" class="input" inputmode="numeric"></div>
+                            <div><label class="lbl">Descrição do serviço</label><input id="rps-serv" class="input" placeholder="Ex.: Intermediação e agenciamento de serviços"></div>
+                            <div><label class="lbl">Observação</label><input id="rps-obs" class="input"></div>
+                        </div>
+                    </div>
+
+                    <div class="card xl:col-span-3">
+                        <div class="p-5 flex flex-col gap-4">
+                            <div>
+                                <div class="text-sm muted">A contratante paga à Hanseat</div>
+                                <div id="rps-paga" class="text-4xl md:text-5xl font-bold text-ok">R$ 0,00</div>
+                            </div>
+                            <div id="rps-flow" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                            <p id="rps-why" class="text-xs muted"></p>
+                            <div class="bg-white rounded p-0.5"><svg id="rps-prev" viewBox="8 0 194 126" class="w-full h-auto block" style="font-family:Arial,Helvetica,sans-serif" role="img" aria-label="Prévia do recibo"></svg></div>
+                            <div>
+                                <div class="text-sm font-semibold mb-2">Lançamentos que serão gerados (lote MI, atualizado)</div>
+                                <div class="overflow-x-auto"><table class="tbl compact min-w-[520px]">
+                                    <thead><tr><th>Conta</th><th>Nome</th><th class="text-right">Débito</th><th class="text-right">Crédito</th></tr></thead>
+                                    <tbody id="rps-lanc"></tbody>
+                                </table></div>
+                            </div>
+                            <div id="rps-warn"></div>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="btn btn-primary" id="rps-emitir"><i data-lucide="send" class="w-[18px] h-[18px]"></i> Emitir: lançar e baixar PDF</button>
+                                <button class="btn btn-ghost" id="rps-pdf"><i data-lucide="download" class="w-[18px] h-[18px]"></i> Só baixar PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+                    <div class="card xl:col-span-3 overflow-hidden">
+                        <div class="card-head"><h3 class="text-lg font-bold">RPS emitidos</h3></div>
+                        <div class="overflow-x-auto"><table class="tbl compact min-w-[760px]">
+                            <thead><tr><th>Nº</th><th>Data</th><th>Contratante</th><th class="text-right">Valor</th><th class="text-right">ISS</th><th class="text-right">DAS prov.</th><th>Lote</th><th></th></tr></thead>
+                            <tbody id="rps-emitidos"></tbody>
+                        </table></div>
+                    </div>
+                    <div class="flex flex-col gap-6 xl:col-span-2">
+                        <div class="card">
+                            <div class="card-head">
+                                <h3 class="text-lg font-bold">Acerto do DAS (PGDAS-D)</h3>
+                                <p class="muted text-sm">Informe o DAS apurado no PGDAS-D: a diferença para o provisionado vira um lote no último dia do mês.</p>
+                            </div>
+                            <div class="p-5 grid grid-cols-2 gap-3">
+                                <div><label class="lbl">Mês</label><select id="rps-aj-mes" class="input"></select></div>
+                                <div><label class="lbl">DAS apurado</label><input id="rps-aj-val" class="input money text-right" inputmode="numeric" placeholder="0,00"></div>
+                                <div><div class="text-xs muted">Provisionado</div><div id="rps-aj-prov" class="text-lg font-bold">R$ 0,00</div></div>
+                                <div><div class="text-xs muted">Diferença</div><div id="rps-aj-dif" class="text-lg font-bold">--</div></div>
+                                <div class="col-span-2"><button class="btn btn-primary w-full" id="rps-aj-btn"><i data-lucide="scale" class="w-[18px] h-[18px]"></i> Lançar acerto</button></div>
+                                <p id="rps-aj-status" class="col-span-2 text-sm muted"></p>
+                            </div>
+                        </div>
+                        <div class="card overflow-hidden">
+                            <div class="card-head"><h3 class="text-lg font-bold">Receita usada no RBT12</h3><p class="muted text-sm">Receita bruta dos lotes atualizados (grupo da DRE), mês a mês. ✓ = entra no RBT12.</p></div>
+                            <table class="tbl compact"><tbody id="rps-fat"></tbody></table>
+                        </div>
+                    </div>
+                </div>
+
+                <details class="card">
+                    <summary class="card-head cursor-pointer font-bold">Configuração do emissor</summary>
+                    <div class="p-5 flex flex-col gap-5">
+                        <div>
+                            <div class="text-sm font-semibold mb-2">Contas dos lançamentos</div>
+                            <div id="rps-cfg-contas" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                                <div><label class="lbl">Centro de custo</label><select id="rps-cfg-cc" class="input"></select></div>
+                                <div><label class="lbl">Início das atividades</label><input id="rps-cfg-inicio" type="month" class="input"></div>
+                                <div><label class="lbl">Pró-labore mensal (fator R)</label><input id="rps-cfg-pl" class="input money text-right" inputmode="numeric" placeholder="0,00"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-sm font-semibold mb-2">Prestador</div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div><label class="lbl">Razão social</label><input id="rps-p-nome" class="input"></div>
+                                <div><label class="lbl">CNPJ</label><input id="rps-p-cnpj" class="input"></div>
+                                <div><label class="lbl">Inscrição municipal</label><input id="rps-p-im" class="input"></div>
+                                <div class="md:col-span-3"><label class="lbl">Endereço</label><input id="rps-p-end" class="input"></div>
+                                <div><label class="lbl">Bairro</label><input id="rps-p-bairro" class="input"></div>
+                                <div><label class="lbl">CEP</label><input id="rps-p-cep" class="input"></div>
+                                <div><label class="lbl">Município / UF</label><input id="rps-p-mun" class="input"></div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
             </section>
 
         </main>
