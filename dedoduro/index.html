@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111015">
+<title>Dedo-Duro</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👉</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111015; --card: #1c1a22; --line: #2e2b37; --txt: #f4f1ea; --mut: #a39fae;
+    --amarelo: #ffd23f; --laranja: #ff7a1a; --verde: #3ddc97; --vermelho: #ff4d6d; --picante: #ff5e3a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt); font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+  body { min-height: 100dvh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 60px; }
+  .topo { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .logo { font-weight: 800; font-size: 26px; letter-spacing: -.5px; display: flex; align-items: center; gap: 6px; }
+  .logo b { color: var(--amarelo); }
+  .topo .esp { flex: 1; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--line); display: inline-grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+  .avatar.g { width: 44px; height: 44px; font-size: 18px; }
+  .btn { background: var(--amarelo); color: #111; font-weight: 800; padding: 14px 18px; border-radius: 14px; font-size: 17px; transition: transform .1s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.sec { background: var(--card); color: var(--txt); border: 1px solid var(--line); }
+  .btn.peq { padding: 8px 12px; font-size: 14px; border-radius: 10px; }
+  .btn.larga { width: 100%; }
+  .btn.perigo { background: transparent; color: var(--vermelho); border: 1px solid #ff4d6d55; }
+  .link { background: none; color: var(--mut); text-decoration: underline; padding: 4px; font-size: 14px; }
+  .caixa { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+  h1 { font-size: 44px; line-height: .95; margin: 10px 0 12px; letter-spacing: -1.5px; font-weight: 800; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  p { line-height: 1.45; }
+  .mut { color: var(--mut); }
+  .pequeno { font-size: 13px; }
+  .linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .linha > .cresce { flex: 1; min-width: 0; }
+  input[type=text], select { background: #0d0c10; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%; outline: none; }
+  input[type=text]:focus, select:focus { border-color: var(--amarelo); }
+  .codigo-in { text-transform: uppercase; letter-spacing: 6px; font-weight: 800; text-align: center; font-size: 22px; }
+  .chave { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .chave:first-of-type { border-top: 0; }
+  .chave small { display: block; color: var(--mut); font-size: 13px; }
+  .tog { appearance: none; width: 46px; height: 28px; border-radius: 99px; background: var(--line); position: relative; flex: none; cursor: pointer; transition: background .2s; }
+  .tog::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .tog:checked { background: var(--verde); }
+  .tog:checked::after { left: 21px; }
+  .tog:disabled { opacity: .5; cursor: default; }
+  .seg { display: flex; background: #0d0c10; border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .seg button { flex: 1; background: none; padding: 8px 10px; border-radius: 9px; font-weight: 700; color: var(--mut); }
+  .seg button.on { background: var(--amarelo); color: #111; }
+  .seg button:disabled { cursor: default; }
+  .codigo { font-size: 46px; font-weight: 800; letter-spacing: 8px; color: var(--amarelo); text-align: center; margin: 4px 0; }
+  .jog { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .jog:first-child { border-top: 0; }
+  .jog .nome { font-weight: 700; }
+  .tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; padding: 3px 7px; border-radius: 6px; background: var(--line); color: var(--mut); }
+  .tag.am { background: #ffd23f22; color: var(--amarelo); }
+  .tag.pi { background: #ff5e3a22; color: var(--picante); }
+  /* placar */
+  .placar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
+  .placar::-webkit-scrollbar { display: none; }
+  .chip { flex: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .chip.vez { border-color: var(--amarelo); box-shadow: 0 0 0 1px var(--amarelo) inset; }
+  .chip .n { font-weight: 700; font-size: 14px; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip .pts { display: flex; gap: 2px; margin-top: 3px; }
+  .chip .pts i { width: 8px; height: 11px; border-radius: 2px; background: var(--line); }
+  .chip .pts i.on { background: var(--amarelo); }
+  .chip .voto-ok { font-size: 12px; }
+  /* carta */
+  .mesa { perspective: 1200px; margin: 6px 0 18px; }
+  .carta { background: #f7f2e7; color: #16141a; border-radius: 22px; min-height: 300px; padding: 26px 24px; position: relative; box-shadow: 0 18px 40px #0008; display: flex; flex-direction: column; transform: rotate(-1.2deg); animation: entra .45s cubic-bezier(.2,1.4,.4,1); }
+  .carta.picante { background: linear-gradient(160deg, #ffe1d6, #ffd0c2); }
+  .carta .marca { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; opacity: .65; }
+  .carta .perg { font-size: clamp(26px, 7vw, 36px); font-weight: 800; line-height: 1.08; letter-spacing: -.6px; margin: auto 0; padding: 22px 0; }
+  .carta .rodape { font-size: 13px; opacity: .6; font-weight: 600; }
+  .carta.verso { background: repeating-linear-gradient(45deg, #1f1c26 0 14px, #26222f 14px 28px); color: var(--txt); align-items: center; justify-content: center; text-align: center; border: 2px dashed #3a3545; transform: rotate(1deg); }
+  .carta.verso .grande { font-size: 84px; }
+  @keyframes entra { from { transform: rotateY(90deg) rotate(-1.2deg); opacity: 0; } to { transform: rotateY(0) rotate(-1.2deg); opacity: 1; } }
+  .instr { text-align: center; color: var(--mut); margin: 4px 0 12px; }
+  .instr b { color: var(--txt); }
+  /* votos */
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .alvo { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-weight: 700; transition: transform .1s, border-color .15s; }
+  .alvo:active { transform: scale(.96); }
+  .alvo.sel { border-color: var(--amarelo); background: #ffd23f14; }
+  .alvo small { color: var(--mut); font-weight: 500; font-size: 12px; }
+  .alvo:disabled { opacity: .45; cursor: default; }
+  .contagem { position: fixed; inset: 0; background: #111015ee; display: grid; place-items: center; z-index: 50; font-size: 180px; font-weight: 800; color: var(--amarelo); }
+  .contagem span { animation: pulsa .9s ease-out; }
+  @keyframes pulsa { from { transform: scale(1.8); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1); } }
+  /* resultado */
+  .barra { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+  .barra .trilho { flex: 1; height: 26px; background: #0d0c10; border-radius: 8px; overflow: hidden; }
+  .barra .enche { height: 100%; background: var(--line); border-radius: 8px; display: flex; align-items: center; padding: 0 8px; font-weight: 800; font-size: 13px; min-width: 26px; transition: width .6s; }
+  .barra.top .enche { background: var(--amarelo); color: #111; }
+  .barra .quem { width: 96px; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vencedor { text-align: center; padding: 6px 0 10px; }
+  .vencedor .avatar { width: 84px; height: 84px; font-size: 34px; border: 3px solid var(--amarelo); }
+  .vencedor .nm { font-size: 30px; font-weight: 800; margin-top: 8px; }
+  .apontou { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .apontou span { background: #0d0c10; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font-size: 13px; }
+  .bebe { background: #3ddc9714; border: 1px solid #3ddc9744; border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+  .bebe div { margin: 3px 0; }
+  .coroa-fim { text-align: center; padding: 24px 0 8px; }
+  .coroa-fim .cr { font-size: 90px; line-height: 1; animation: balanca 2s ease-in-out infinite; display: inline-block; }
+  @keyframes balanca { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(-6px); } }
+  .coroa-fim .avatar { width: 110px; height: 110px; font-size: 44px; border: 4px solid var(--amarelo); margin-top: -10px; }
+  .coroa-fim .nm { font-size: 38px; font-weight: 800; margin: 10px 0 2px; letter-spacing: -1px; }
+  .destronou { display: inline-block; background: var(--vermelho); color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 10px; transform: rotate(-3deg); margin: 8px 0; font-size: 18px; letter-spacing: 1px; }
+  .mini-cartas { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .mini-cartas div { background: #f7f2e7; color: #16141a; border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #2a2733; border: 1px solid var(--line); padding: 12px 16px; border-radius: 12px; z-index: 60; font-size: 15px; max-width: 90vw; box-shadow: 0 10px 30px #0009; animation: sobe .25s; }
+  @keyframes sobe { from { transform: translate(-50%, 20px); opacity: 0; } }
+  .modal { position: fixed; inset: 0; background: #000b; z-index: 40; display: grid; place-items: end center; }
+  .modal > div { background: var(--card); border: 1px solid var(--line); border-radius: 22px 22px 0 0; width: 100%; max-width: 640px; max-height: 88dvh; overflow-y: auto; padding: 22px 20px 32px; }
+  .modal h3 { margin: 18px 0 6px; color: var(--amarelo); }
+  .modal ul { padding-left: 20px; margin: 6px 0; }
+  .modal li { margin: 5px 0; line-height: 1.4; }
+  .hero-dedo { font-size: 88px; display: inline-block; animation: aponta 1.6s ease-in-out infinite; }
+  @keyframes aponta { 0%,100% { transform: translateX(0) rotate(-6deg); } 50% { transform: translateX(14px) rotate(4deg); } }
+  .salas a { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .salas a:first-child { border-top: 0; }
+  .salas b { letter-spacing: 3px; color: var(--amarelo); }
+  .carregando { display: grid; place-items: center; min-height: 60dvh; font-size: 60px; animation: aponta 1.2s infinite; }
+  .acoes-host { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="carregando">👉</div></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import { getFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, onSnapshot, query, where, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+import { BASE, PICANTE } from './cartas.js?v=1';
+
+/* Mesmo projeto Firebase do Lúmen (login Google já ativado). Salas ficam na coleção "dedoduro". */
+const app = initializeApp({
+  apiKey: 'AIzaSyD1X4SsLtWWKTX_O7OzWEpIzA0E8Bm1CBw',
+  authDomain: 'faturas-e-extratos.firebaseapp.com',
+  projectId: 'faturas-e-extratos',
+  storageBucket: 'faturas-e-extratos.firebasestorage.app',
+  messagingSenderId: '461188792473',
+  appId: '1:461188792473:web:f09bae1f7ddc5698dab808',
+}, 'dedoduro');
+const auth = getAuth(app), db = getFirestore(app);
+const COL = 'dedoduro';
+const salaRef = c => doc(db, COL, c);
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const embaralhar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gerarCodigo = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+const primeiroNome = n => (n || 'Anônimo').trim().split(/\s+/)[0].slice(0, 18);
+function toast(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function erro(e) { console.error(e); toast(e?.code === 'permission-denied' ? 'Sem permissão no banco de dados.' : (e?.message || 'Deu ruim. Tenta de novo.')); }
+const vibrar = p => { try { navigator.vibrate?.(p); } catch {} };
+
+let eu = null, sala = null, codigo = null, pararSala = null, rodadaAnimada = null, meusVotosLocais = {};
+
+/* ---------- URL ---------- */
+function lerUrl() { return (new URLSearchParams(location.search).get('sala') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) || null; }
+function irPara(c) {
+  const u = new URL(location.href);
+  if (c) u.searchParams.set('sala', c); else u.searchParams.delete('sala');
+  history.pushState({}, '', u);
+  abrirSala(c);
+}
+window.addEventListener('popstate', () => abrirSala(lerUrl()));
+const linkConvite = c => `${location.origin}${location.pathname}?sala=${c}`;
+
+/* ---------- avatar ---------- */
+function av(j, cls = '') {
+  if (!j) return `<span class="avatar ${cls}">?</span>`;
+  if (j.foto) return `<img class="avatar ${cls}" src="${esc(j.foto)}" alt="" referrerpolicy="no-referrer">`;
+  return `<span class="avatar ${cls}">${esc((j.nome || '?')[0].toUpperCase())}</span>`;
+}
+const nomeDe = (s, uid) => s.jogadores?.[uid]?.nome || '???';
+const rotulo = (s, uid) => (s.config?.invisivel && s.jogadores?.[uid]?.personagem) ? s.jogadores[uid].personagem : nomeDe(s, uid);
+const leitor = s => s.ordem?.[s.vez];
+const souHost = s => s.host === eu?.uid;
+
+/* ================= AUTH ================= */
+onAuthStateChanged(auth, u => {
+  eu = u;
+  if (!u) { pararSala?.(); pararSala = null; sala = null; return telaLogin(); }
+  abrirSala(lerUrl());
+});
+
+async function entrarGoogle() {
+  const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+  try { await signInWithPopup(auth, p); }
+  catch (e) {
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) return signInWithRedirect(auth, p);
+    if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') erro(e);
+  }
+}
+
+function topo(extra = '') {
+  return `<div class="topo">
+    <div class="logo">👉 Dedo<b>-</b>Duro</div><div class="esp"></div>${extra}
+    ${eu ? `<button class="link" data-a="regras">Regras</button>${av({ nome: eu.displayName, foto: eu.photoURL })}` : ''}
+  </div>`;
+}
+
+function telaLogin() {
+  const c = lerUrl();
+  $('#app').innerHTML = `${topo()}
+    <div style="text-align:center;padding-top:20px">
+      <div class="hero-dedo">👉</div>
+      <h1>Quem aqui é o<br>pior amigo?</h1>
+      <p class="mut">Uma pergunta por rodada, todo mundo aponta ao mesmo tempo e o mais apontado leva a carta.
+      Quem juntar as cartas primeiro ganha a coroa 👑 e a fama.</p>
+      ${c ? `<div class="caixa"><b>Você foi convidado pra sala <span style="color:var(--amarelo);letter-spacing:3px">${esc(c)}</span></b><div class="mut pequeno">Entra com o Google pra sentar na mesa.</div></div>` : ''}
+      <button class="btn larga" data-a="google" style="margin-top:10px">Entrar com Google</button>
+      <p><button class="link" data-a="regras">Como funciona?</button></p>
+      <p class="mut pequeno">Jogo pra maiores de 18, entre amigos que aguentam a zoeira. Ninguém sai ileso.</p>
+    </div>`;
+}
+
+/* ================= HOME ================= */
+async function telaHome() {
+  $('#app').innerHTML = `${topo(`<button class="link" data-a="sair-conta">Sair</button>`)}
+    <h1 style="font-size:36px">E aí, ${esc(primeiroNome(eu.displayName))}.<br><span class="mut">Bora destruir amizades?</span></h1>
+    <div class="caixa">
+      <h2>Criar sala</h2>
+      <p class="mut pequeno" style="margin-top:-6px">Você vira o dono da sala, escolhe as regras e manda o convite.</p>
+      <button class="btn larga" data-a="criar">👉 Criar sala nova</button>
+    </div>
+    <div class="caixa">
+      <h2>Entrar com código</h2>
+      <div class="linha"><input class="cresce codigo-in" id="cod" type="text" maxlength="5" placeholder="ABC12" autocomplete="off">
+      <button class="btn" data-a="entrar-cod">Entrar</button></div>
+    </div>
+    <div class="caixa" id="minhas"><h2>Suas salas</h2><div class="mut pequeno">Carregando…</div></div>`;
+  $('#cod').addEventListener('keydown', e => { if (e.key === 'Enter') entrarCodigo(); });
+  try {
+    const qs = await getDocs(query(collection(db, COL), where('membros', 'array-contains', eu.uid)));
+    const lista = qs.docs.map(d => d.data()).sort((a, b) => (b.atualizado?.seconds || 0) - (a.atualizado?.seconds || 0)).slice(0, 8);
+    const box = $('#minhas'); if (!box) return;
+    box.innerHTML = `<h2>Suas salas</h2>` + (lista.length ? `<div class="salas">${lista.map(s => `
+      <a href="?sala=${s.codigo}" data-sala="${s.codigo}"><b>${s.codigo}</b>
+        <span class="cresce mut pequeno" style="flex:1">${Object.keys(s.jogadores || {}).length} jogadores · ${s.status === 'sala' ? 'esperando' : s.status === 'jogo' ? 'em jogo' : 'terminada'}</span>
+        ${s.coroa ? `<span class="pequeno">👑 ${esc(nomeDe(s, s.coroa))}</span>` : ''}</a>`).join('')}</div>`
+      : `<div class="mut pequeno">Nenhuma ainda. Cria uma aí.</div>`);
+  } catch (e) { const box = $('#minhas'); if (box) box.innerHTML = `<h2>Suas salas</h2><div class="mut pequeno">Não deu pra carregar.</div>`; console.error(e); }
+}
+
+function eumesmo(personagem = '') {
+  return { nome: primeiroNome(eu.displayName), foto: eu.photoURL || '', personagem, entrou: Date.now() };
+}
+
+async function criarSala() {
+  try {
+    let c;
+    for (let i = 0; i < 6; i++) { c = gerarCodigo(); if (!(await getDoc(salaRef(c))).exists()) break; }
+    await setDoc(salaRef(c), {
+      codigo: c, host: eu.uid, status: 'sala', criado: serverTimestamp(), atualizado: serverTimestamp(),
+      config: { meta: 5, picante: false, bebida: false, invisivel: false, primeiro: null },
+      jogadores: { [eu.uid]: eumesmo() }, membros: [eu.uid], extras: [],
+      ordem: [], vez: 0, rodada: 0, fase: 'lendo', baralho: [], pos: 0, carta: null,
+      votos: {}, trocas: {}, empatados: [], podem: [], resultado: null, placar: {},
+      coroa: null, destronado: null, campeao: null, partidas: 0,
+    });
+    irPara(c);
+  } catch (e) { erro(e); }
+}
+
+function entrarCodigo() {
+  const c = ($('#cod')?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (c.length !== 5) return toast('O código tem 5 letras/números.');
+  irPara(c);
+}
+
+/* ================= SALA ================= */
+function abrirSala(c) {
+  pararSala?.(); pararSala = null; sala = null; codigo = c;
+  if (!eu) return telaLogin();
+  if (!c) return telaHome();
+  $('#app').innerHTML = `<div class="carregando">👉</div>`;
+  let primeira = true;
+  pararSala = onSnapshot(salaRef(c), async snap => {
+    if (!snap.exists()) { toast('Sala não encontrada.'); return irPara(null); }
+    sala = snap.data();
+    if (!sala.jogadores?.[eu.uid]) {
+      if (primeira) { primeira = false; return entrarNaSala(c); }
+      toast('Você saiu da sala.'); return irPara(null);
+    }
+    primeira = false;
+    render();
+    talvezResolver();
+  }, e => { erro(e); irPara(null); });
+}
+
+async function entrarNaSala(c) {
+  try {
+    await runTransaction(db, async tx => {
+      const d = (await tx.get(salaRef(c))).data();
+      if (!d || d.jogadores?.[eu.uid]) return;
+      if (Object.keys(d.jogadores || {}).length >= 22) throw new Error('Sala cheia (máximo 22).');
+      const up = { [`jogadores.${eu.uid}`]: eumesmo(), membros: [...new Set([...(d.membros || []), eu.uid])], atualizado: serverTimestamp() };
+      if (d.status === 'jogo') { up.ordem = [...d.ordem, eu.uid]; up[`placar.${eu.uid}`] = []; }
+      tx.update(salaRef(c), up);
+    });
+    toast('Você entrou na sala! 👉');
+  } catch (e) { erro(e); irPara(null); }
+}
+
+async function mexer(fn) {
+  try {
+    await runTransaction(db, async tx => {
+      const ref = salaRef(codigo);
+      const d = (await tx.get(ref)).data();
+      if (!d) return;
+      const up = fn(d);
+      if (up) tx.update(ref, { ...up, atualizado: serverTimestamp() });
+    });
+  } catch (e) { erro(e); }
+}
+
+/* ---------- render geral ---------- */
+function render() {
+  if (!sala) return;
+  if (sala.fase !== 'votando') { meusVotosLocais = {}; if (sala.fase !== 'resultado') rodadaAnimada = null; }
+  if (sala.status === 'sala') return telaLobby();
+  if (sala.status === 'fim') return telaFim();
+  telaJogo();
+}
+
+/* ---------- lobby ---------- */
+function telaLobby() {
+  const s = sala, host = souHost(s), cfg = s.config;
+  const jogs = Object.entries(s.jogadores).sort((a, b) => a[1].entrou - b[1].entrou);
+  const meu = s.jogadores[eu.uid];
+  const foco = document.activeElement?.id, val = foco ? document.activeElement.value : null;
+  $('#app').innerHTML = `${topo(`<button class="link" data-a="voltar">Início</button>`)}
+    <div class="caixa" style="text-align:center">
+      <div class="mut pequeno">CÓDIGO DA SALA</div>
+      <div class="codigo">${s.codigo}</div>
+      <div class="linha" style="justify-content:center">
+        <button class="btn peq" data-a="convidar">📨 Convidar</button>
+        <button class="btn peq sec" data-a="copiar">🔗 Copiar link</button>
+        <a class="btn peq sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Bora jogar Dedo-Duro? Descobre quem é o pior amigo 👉 ${linkConvite(s.codigo)}`)}">WhatsApp</a>
+      </div>
+      ${s.partidas ? `<p class="mut pequeno" style="margin-bottom:0">${s.partidas} partida${s.partidas > 1 ? 's' : ''} jogada${s.partidas > 1 ? 's' : ''} aqui${s.coroa ? ` · a coroa está com <b style="color:var(--amarelo)">${esc(nomeDe(s, s.coroa))}</b> 👑` : ''}</p>` : ''}
+    </div>
+
+    <div class="caixa">
+      <h2>Na mesa (${jogs.length})</h2>
+      ${jogs.map(([uid, j]) => `<div class="jog">${av(j)}<div style="flex:1;min-width:0"><div class="nome">${esc(j.nome)}${uid === eu.uid ? ' <span class="mut pequeno">(você)</span>' : ''}</div>
+          ${cfg.invisivel ? `<div class="mut pequeno">${j.personagem ? `vota-se em: <b>${esc(j.personagem)}</b>` : 'ainda não escolheu o amigo invisível'}</div>` : ''}</div>
+          ${s.coroa === uid ? '<span title="Dono da coroa">👑</span>' : ''}
+          ${uid === s.host ? '<span class="tag am">dono</span>' : ''}
+          ${host && uid !== eu.uid ? `<button class="link" data-a="expulsar" data-u="${uid}">tirar</button>` : ''}</div>`).join('')}
+      ${jogs.length < 3 ? `<p class="mut pequeno" style="margin-bottom:0">Precisa de pelo menos 3 pessoas. Manda o convite!</p>` : ''}
+    </div>
+
+    <div class="caixa">
+      <h2>Você</h2>
+      <label class="mut pequeno">Seu nome na mesa</label>
+      <div class="linha" style="margin:6px 0 12px"><input class="cresce" id="apelido" type="text" maxlength="18" value="${esc(meu.nome)}"><button class="btn peq sec" data-a="salvar-nome">Salvar</button></div>
+      ${cfg.invisivel ? `<label class="mut pequeno">Seu amigo invisível: alguém que <b>não</b> está aqui (pessoa ou personagem)</label>
+      <div class="linha" style="margin-top:6px"><input class="cresce" id="personagem" type="text" maxlength="24" placeholder="Ex.: meu chefe, a Xuxa…" value="${esc(meu.personagem || '')}"><button class="btn peq sec" data-a="salvar-pers">Salvar</button></div>` : ''}
+    </div>
+
+    <div class="caixa">
+      <h2>Regras da partida ${host ? '' : '<span class="mut pequeno">(o dono escolhe)</span>'}</h2>
+      <div class="chave"><div>Cartas pra vencer<small>4 é rápida (ou com muita gente), 7 é longa</small></div>
+        <div class="seg">${[3, 4, 5, 7, 10].map(n => `<button data-a="meta" data-n="${n}" class="${cfg.meta === n ? 'on' : ''}" ${host ? '' : 'disabled'}>${n}</button>`).join('')}</div></div>
+      <div class="chave"><div>🌶️ Cartas picantes<small>Mistura ${PICANTE.length} perguntas safadas no baralho</small></div><input type="checkbox" class="tog" data-a="cfg" data-k="picante" ${cfg.picante ? 'checked' : ''} ${host ? '' : 'disabled'}></div>
+      <div class="chave"><div>🍻 Modo bebida<small>O jogo avisa quem bebe a cada rodada</small></div><input type="checkbox" class="tog" data-a="cfg" data-k="bebida" ${cfg.bebida ? 'checked' : ''} ${host ? '' : 'disabled'}></div>
+      <div class="chave"><div>👻 Amigo invisível<small>Cada um escolhe alguém ausente e os votos vão pra essa pessoa</small></div><input type="checkbox" class="tog" data-a="cfg" data-k="invisivel" ${cfg.invisivel ? 'checked' : ''} ${host ? '' : 'disabled'}></div>
+      <div class="chave"><div>💩 Quem começa?<small>O último que foi ao banheiro fazer o número 2</small></div>
+        <select id="primeiro" style="width:auto;max-width:150px" ${host ? '' : 'disabled'}><option value="">Sorteio</option>${jogs.map(([uid, j]) => `<option value="${uid}" ${cfg.primeiro === uid ? 'selected' : ''}>${esc(j.nome)}</option>`).join('')}</select></div>
+    </div>
+
+    <div class="caixa">
+      <h2>Cartas da casa <span class="mut pequeno">(${(s.extras || []).length})</span></h2>
+      <p class="mut pequeno" style="margin-top:-6px">Qualquer um pode criar perguntas pra entrar no baralho desta sala.</p>
+      ${(s.extras || []).map((x, i) => `<div class="jog"><div style="flex:1">${esc(x.t)} <span class="mut pequeno">· ${esc(nomeDe(s, x.por) || 'alguém')}</span></div>${(x.por === eu.uid || host) ? `<button class="link" data-a="del-extra" data-i="${i}">apagar</button>` : ''}</div>`).join('')}
+      <div class="linha" style="margin-top:8px"><input class="cresce" id="nova" type="text" maxlength="120" placeholder="Quem…?"><button class="btn peq sec" data-a="add-extra">Adicionar</button></div>
+    </div>
+
+    ${host ? `<button class="btn larga" data-a="iniciar" ${jogs.length < 3 ? 'disabled' : ''}>👉 Começar partida</button>`
+      : `<p class="instr">Esperando <b>${esc(nomeDe(s, s.host))}</b> começar a partida…</p>`}
+    <p style="text-align:center"><button class="link" data-a="sair-sala">Sair da sala</button></p>`;
+  if (foco && $('#' + foco)) { const el = $('#' + foco); el.focus(); if (val != null) el.value = val; }
+  $('#primeiro')?.addEventListener('change', e => mexer(() => ({ 'config.primeiro': e.target.value || null })));
+  $('#nova')?.addEventListener('keydown', e => { if (e.key === 'Enter') addExtra(); });
+}
+
+function addExtra() {
+  let t = ($('#nova')?.value || '').trim();
+  if (t.length < 5) return toast('Escreve uma pergunta de verdade aí.');
+  if (!/[?？]$/.test(t)) t += '?';
+  $('#nova').value = '';
+  mexer(d => ({ extras: [...(d.extras || []), { t: t.slice(0, 121), por: eu.uid }] }));
+}
+
+async function iniciar(revanche = false) {
+  mexer(d => {
+    const uids = Object.keys(d.jogadores);
+    if (uids.length < 3) { toast('Precisa de 3 pessoas.'); return null; }
+    if (d.config.invisivel) {
+      const falta = uids.filter(u => !d.jogadores[u].personagem);
+      if (falta.length) { toast(`Falta amigo invisível de: ${falta.map(u => d.jogadores[u].nome).join(', ')}`); return null; }
+    }
+    let ordem = embaralhar(uids);
+    const primeiro = revanche ? d.campeao : d.config.primeiro;
+    if (primeiro && ordem.includes(primeiro)) ordem = [primeiro, ...ordem.filter(u => u !== primeiro)];
+    const baralho = montarBaralho(d);
+    return {
+      status: 'jogo', ordem, vez: 0, rodada: 1, fase: 'lendo', baralho, pos: 0, carta: null,
+      votos: {}, trocas: {}, empatados: [], podem: [], resultado: null,
+      placar: Object.fromEntries(uids.map(u => [u, []])), campeao: null, destronado: null,
+    };
+  });
+}
+
+function montarBaralho(d) {
+  const cartas = BASE.map(t => ({ t }));
+  if (d.config.picante) cartas.push(...PICANTE.map(t => ({ t, p: true })));
+  (d.extras || []).forEach(x => cartas.push({ t: x.t, x: true }));
+  return embaralhar(cartas);
+}
+
+/* ---------- jogo ---------- */
+function telaJogo() {
+  const s = sala, r = leitor(s), souLeitor = r === eu.uid, host = souHost(s), meta = s.config.meta;
+  const placar = s.ordem.map(uid => {
+    const j = s.jogadores[uid], n = (s.placar[uid] || []).length;
+    const votou = s.fase === 'votando' ? !!s.votos[uid] : s.fase === 'desempate' ? (!s.podem.includes(uid) || !!s.trocas[uid]) : false;
+    return `<div class="chip ${uid === r ? 'vez' : ''}">${av(j)}<div><div class="n">${s.coroa === uid ? '👑 ' : ''}${esc(rotulo(s, uid))}</div>
+      <div class="pts">${Array.from({ length: meta }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>
+      ${(s.fase === 'votando' || s.fase === 'desempate') ? `<span class="voto-ok">${votou ? '✅' : '⏳'}</span>` : ''}</div>`;
+  }).join('');
+
+  let meio = '';
+  const carta = s.carta ? `<div class="mesa"><div class="carta ${s.carta.p ? 'picante' : ''}">
+      <div class="marca"><span>👉 Dedo-Duro</span><span>${s.carta.p ? '🌶️ picante' : s.carta.x ? '✍️ da casa' : `rodada ${s.rodada}`}</span></div>
+      <div class="perg">${esc(s.carta.t)}</div>
+      <div class="rodape">Proibido votar em si mesmo. Se vira.</div></div></div>` : '';
+
+  if (s.fase === 'lendo') {
+    meio = `<div class="mesa"><div class="carta verso"><div class="grande">👉</div><div style="font-weight:800;font-size:20px">Vez de ${esc(nomeDe(s, r))}</div></div></div>
+      ${souLeitor ? `<button class="btn larga" data-a="comprar">Comprar carta</button><p class="instr">Leia a pergunta em voz alta pra galera.</p>`
+        : `<p class="instr"><b>${esc(nomeDe(s, r))}</b> vai comprar a próxima carta…</p>`}`;
+  } else if (s.fase === 'carta') {
+    meio = `${carta}${souLeitor ? `<button class="btn larga" data-a="contar">3… 2… 1… Apontem!</button><p class="instr">Leia em voz alta, espere uns segundinhos e solte a contagem.</p>`
+      : `<p class="instr">Pensa rápido… <b>${esc(nomeDe(s, r))}</b> vai fazer a contagem.</p>`}`;
+  } else if (s.fase === 'votando') {
+    const meu = s.votos[eu.uid] || meusVotosLocais[s.rodada];
+    const alvos = s.ordem.filter(u => u !== eu.uid);
+    const faltam = s.ordem.filter(u => !s.votos[u]).length;
+    meio = `${carta}<p class="instr">${meu ? `Voto travado. Faltam <b>${faltam}</b>…` : '<b>Aponte!</b> Quem é?'}</p>
+      <div class="grade">${alvos.map(u => `<button class="alvo ${meu === u ? 'sel' : ''}" data-a="votar" data-u="${u}" ${meu ? 'disabled' : ''}>${av(s.jogadores[u], 'g')}${esc(rotulo(s, u))}${s.config.invisivel ? `<small>de ${esc(nomeDe(s, u))}</small>` : ''}</button>`).join('')}</div>`;
+  } else if (s.fase === 'desempate') {
+    const posso = s.podem.includes(eu.uid), ja = s.trocas[eu.uid];
+    meio = `${carta}<div class="caixa"><h2>Empate! 🤝</h2>
+      <p class="mut" style="margin-top:-6px">Empataram: <b style="color:var(--txt)">${s.empatados.map(u => esc(rotulo(s, u))).join(', ')}</b>.
+      Quem não votou em nenhum deles pode trocar o voto pra um dos empatados.</p>
+      ${posso && !ja ? `<div class="grade">${s.empatados.filter(u => u !== eu.uid).map(u => `<button class="alvo" data-a="trocar" data-u="${u}">${av(s.jogadores[u], 'g')}${esc(rotulo(s, u))}</button>`).join('')}</div>
+        <button class="btn sec larga" style="margin-top:10px" data-a="trocar" data-u="manter">Manter meu voto</button>`
+      : `<p class="instr">${posso ? 'Decisão registrada.' : 'Você já votou num dos empatados.'} Esperando ${s.podem.filter(u => !s.trocas[u]).map(u => `<b>${esc(nomeDe(s, u))}</b>`).join(', ')}…</p>`}</div>`;
+  } else if (s.fase === 'decisao') {
+    const opcoes = s.empatados.filter(u => u !== r);
+    meio = `${carta}<div class="caixa"><h2>Continua empatado! ⚖️</h2>
+      <p class="mut" style="margin-top:-6px">Agora quem desempata é <b style="color:var(--txt)">${esc(nomeDe(s, r))}</b>, o jogador da vez.</p>
+      ${souLeitor ? `<div class="grade">${opcoes.map(u => `<button class="alvo" data-a="decidir" data-u="${u}">${av(s.jogadores[u], 'g')}${esc(rotulo(s, u))}</button>`).join('')}</div>`
+        : `<p class="instr">Esperando a decisão…</p>`}</div>`;
+  } else if (s.fase === 'resultado') {
+    meio = carta + telaResultado(s, souLeitor);
+  }
+
+  $('#app').innerHTML = `${topo(`<button class="link" data-a="voltar">Início</button>`)}
+    <div class="placar">${placar}</div>
+    ${meio}
+    ${host ? `<div class="acoes-host">
+      ${['votando', 'desempate'].includes(s.fase) ? `<button class="btn peq sec" data-a="forcar">⏩ Encerrar votação</button>` : ''}
+      ${s.fase !== 'resultado' ? `<button class="btn peq sec" data-a="pular">Pular vez de ${esc(nomeDe(s, r))}</button>` : ''}
+      <button class="btn peq perigo" data-a="abortar">Encerrar partida</button></div>` : ''}
+    <p style="text-align:center;margin-top:14px"><button class="link" data-a="sair-sala">Sair da sala</button> · <span class="mut pequeno">sala ${s.codigo}</span></p>`;
+
+  // contagem regressiva local quando a votação abre
+  if (s.fase === 'votando' && rodadaAnimada !== s.rodada) { rodadaAnimada = s.rodada; contagem(); }
+}
+
+function telaResultado(s, souLeitor) {
+  const res = s.resultado; if (!res) return '';
+  const w = res.vencedor, cont = res.contagem || {};
+  const max = Math.max(1, ...Object.values(cont));
+  const linhas = Object.entries(cont).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const quemApontou = Object.entries(res.votos || {}).map(([de, para]) => `<span>${esc(nomeDe(s, de))} 👉 ${esc(rotulo(s, para))}</span>`).join('');
+  let bebe = '';
+  if (s.config.bebida) {
+    const itens = [];
+    if (res.empate) itens.push('🍻 Deu empate: <b>todo mundo bebe!</b>');
+    else if (res.unanime) itens.push(`🍺🍺 <b>${esc(nomeDe(s, w))}</b> levou por unanimidade: bebe em dobro!`);
+    else itens.push(`🍺 <b>${esc(nomeDe(s, w))}</b> ganhou a votação: bebe!`);
+    const zerados = s.ordem.filter(u => !(s.placar[u] || []).length);
+    if (zerados.length === 1) itens.push(`🍺 <b>${esc(nomeDe(s, zerados[0]))}</b> é o único sem carta: bebe também.`);
+    itens.push('<span class="mut pequeno">Quem riu lendo a carta ou reclamou do resultado: bebe.</span>');
+    bebe = `<div class="bebe">${itens.map(i => `<div>${i}</div>`).join('')}</div>`;
+  }
+  return `<div class="caixa">
+    <div class="vencedor">${av(s.jogadores[w], 'g')}<div class="nm">${esc(rotulo(s, w))}</div>
+      <div class="mut">${res.unanime ? 'Unanimidade! Ninguém te defendeu 😬' : res.empate ? 'Levou no desempate.' : 'Foi o mais apontado e leva a carta.'}
+      ${s.config.invisivel ? `<br>A carta vai pra <b>${esc(nomeDe(s, w))}</b>.` : ''}</div></div>
+    ${linhas.map(([u, n]) => `<div class="barra ${u === w ? 'top' : ''}"><div class="quem">${esc(rotulo(s, u))}</div><div class="trilho"><div class="enche" style="width:${(n / max) * 100}%">${n}</div></div></div>`).join('')}
+    <div class="apontou">${quemApontou}</div>
+    ${bebe}
+  </div>
+  ${souLeitor || souHost(s) ? `<button class="btn larga" data-a="proxima">Próxima rodada 👉</button>` : `<p class="instr">Esperando <b>${esc(nomeDe(s, leitor(s)))}</b> passar a vez…</p>`}`;
+}
+
+function contagem() {
+  const el = document.createElement('div'); el.className = 'contagem'; document.body.appendChild(el);
+  let n = 3;
+  const passo = () => {
+    if (n === 0) { el.innerHTML = '<span>👉</span>'; vibrar(200); setTimeout(() => el.remove(), 550); return; }
+    el.innerHTML = `<span>${n}</span>`; vibrar(40); n--; setTimeout(passo, 750);
+  };
+  passo();
+}
+
+/* ---------- ações do turno ---------- */
+function comprar() {
+  mexer(d => {
+    if (d.fase !== 'lendo' || d.ordem[d.vez] !== eu.uid) return null;
+    let baralho = d.baralho, pos = d.pos;
+    if (pos >= baralho.length) { baralho = montarBaralho(d); pos = 0; toast('Baralho acabou, embaralhando de novo.'); }
+    return { carta: baralho[pos], pos: pos + 1, baralho, fase: 'carta', votos: {}, trocas: {}, empatados: [], podem: [], resultado: null };
+  });
+}
+function contar() { mexer(d => (d.fase === 'carta' && d.ordem[d.vez] === eu.uid) ? { fase: 'votando' } : null); }
+async function votar(alvo) {
+  if (!sala || sala.fase !== 'votando' || alvo === eu.uid) return;
+  meusVotosLocais[sala.rodada] = alvo; vibrar(30);
+  render();
+  try { await updateDoc(salaRef(codigo), { [`votos.${eu.uid}`]: alvo }); }
+  catch (e) { delete meusVotosLocais[sala.rodada]; erro(e); render(); }
+}
+async function trocar(alvo) {
+  if (!sala || sala.fase !== 'desempate') return;
+  try { await updateDoc(salaRef(codigo), { [`trocas.${eu.uid}`]: alvo }); } catch (e) { erro(e); }
+}
+function decidir(alvo) {
+  mexer(d => (d.fase === 'decisao' && d.ordem[d.vez] === eu.uid && d.empatados.includes(alvo)) ? finalizar(d, alvo, d.votos, true) : null);
+}
+function proxima() {
+  mexer(d => {
+    if (d.fase !== 'resultado') return null;
+    return { vez: (d.vez + 1) % d.ordem.length, rodada: d.rodada + 1, fase: 'lendo', carta: null, votos: {}, trocas: {}, empatados: [], podem: [], resultado: null };
+  });
+}
+function pular() {
+  mexer(d => d.status === 'jogo' ? { vez: (d.vez + 1) % d.ordem.length, rodada: d.rodada + 1, fase: 'lendo', carta: null, votos: {}, trocas: {}, empatados: [], podem: [], resultado: null } : null);
+}
+
+/* ---------- apuração (qualquer cliente pode rodar; a transação garante que só vale uma vez) ---------- */
+const contar_ = (ordem, votos) => {
+  const c = Object.fromEntries(ordem.map(u => [u, 0]));
+  Object.values(votos).forEach(a => { if (a in c) c[a]++; });
+  return c;
+};
+const topos = c => { const m = Math.max(...Object.values(c)); return Object.keys(c).filter(u => c[u] === m && m > 0); };
+
+function apurar(d, forcar = false) {
+  if (d.status !== 'jogo') return null;
+  if (d.fase === 'votando') {
+    const votos = Object.fromEntries(Object.entries(d.votos || {}).filter(([u, a]) => d.ordem.includes(u) && d.ordem.includes(a)));
+    if (!forcar && !d.ordem.every(u => votos[u])) return null;
+    if (!Object.keys(votos).length) { toast('Ninguém votou ainda.'); return null; }
+    const c = contar_(d.ordem, votos), t = topos(c);
+    if (t.length === 1) return finalizar(d, t[0], votos, false);
+    const podem = Object.keys(votos).filter(u => !t.includes(votos[u]));
+    if (podem.length) return { fase: 'desempate', votos, empatados: t, podem, trocas: {} };
+    return desempateFinal(d, votos, t);
+  }
+  if (d.fase === 'desempate') {
+    if (!forcar && !d.podem.every(u => d.trocas[u])) return null;
+    const votos = { ...d.votos };
+    Object.entries(d.trocas || {}).forEach(([u, a]) => { if (a !== 'manter' && d.empatados.includes(a) && a !== u) votos[u] = a; });
+    const c = contar_(d.ordem, votos), t = topos(c);
+    if (t.length === 1) return finalizar(d, t[0], votos, true);
+    return desempateFinal(d, votos, t);
+  }
+  return null;
+}
+
+function desempateFinal(d, votos, empatados) {
+  const r = d.ordem[d.vez];
+  if (empatados.includes(votos[r])) return finalizar(d, votos[r], votos, true);
+  const opcoes = empatados.filter(u => u !== r);
+  if (opcoes.length === 1) return finalizar(d, opcoes[0], votos, true);
+  return { fase: 'decisao', votos, empatados };
+}
+
+function finalizar(d, w, votos, empate) {
+  const c = contar_(d.ordem, votos);
+  const placarW = [...(d.placar[w] || []), d.carta?.t || '?'];
+  const up = {
+    fase: 'resultado', votos, empatados: [], podem: [], trocas: {},
+    [`placar.${w}`]: placarW,
+    resultado: { vencedor: w, contagem: c, votos, empate, unanime: !empate && c[w] === d.ordem.length - 1 },
+  };
+  if (placarW.length >= d.config.meta) {
+    up.status = 'fim'; up.campeao = w; up.partidas = (d.partidas || 0) + 1;
+    up.destronado = d.coroa && d.coroa !== w ? d.coroa : null;
+    up.coroa = w;
+  }
+  return up;
+}
+
+let resolvendo = false;
+async function talvezResolver() {
+  const s = sala;
+  if (!s || s.status !== 'jogo' || resolvendo) return;
+  const pronto = (s.fase === 'votando' && s.ordem.every(u => s.votos?.[u])) ||
+                 (s.fase === 'desempate' && s.podem.every(u => s.trocas?.[u]));
+  if (!pronto) return;
+  // o jogador da vez apura na hora; os outros esperam um pouco antes de tentar (caso ele tenha caído)
+  const espera = leitor(s) === eu.uid ? 0 : 2500 + Math.random() * 2000;
+  resolvendo = true;
+  setTimeout(async () => { try { await mexer(d => apurar(d)); } finally { resolvendo = false; } }, espera);
+}
+
+/* ---------- fim ---------- */
+function telaFim() {
+  const s = sala, w = s.campeao, host = souHost(s);
+  const ranking = Object.keys(s.placar || {}).filter(u => s.jogadores[u]).sort((a, b) => (s.placar[b] || []).length - (s.placar[a] || []).length);
+  $('#app').innerHTML = `${topo(`<button class="link" data-a="voltar">Início</button>`)}
+    <div class="coroa-fim">
+      <div class="cr">👑</div><br>${av(s.jogadores[w], 'g')}
+      <div class="nm">${esc(nomeDe(s, w))}</div>
+      ${s.destronado && s.jogadores[s.destronado] ? `<div class="destronou">DESTRONOU ${esc(nomeDe(s, s.destronado).toUpperCase())}!</div>` : ''}
+      <p class="mut" style="font-size:18px">Parabéns! Oficialmente o <b style="color:var(--amarelo)">pior amigo</b> da roda.<br>Tira um print com a coroa pra eternizar a vergonha.</p>
+    </div>
+    <div class="caixa"><h2>As provas do crime</h2><div class="mini-cartas">${(s.placar[w] || []).map(t => `<div>${esc(t)}</div>`).join('')}</div></div>
+    <div class="caixa"><h2>Placar final</h2>${ranking.map((u, i) => `<div class="jog"><b style="width:22px">${i + 1}º</b>${av(s.jogadores[u])}<div class="nome" style="flex:1">${esc(nomeDe(s, u))}</div><b>${(s.placar[u] || []).length}</b></div>`).join('')}</div>
+    ${host ? `<button class="btn larga" data-a="revanche">🔁 Revanche: alguém tira a coroa?</button>
+      <p style="text-align:center"><button class="link" data-a="lobby">Voltar pra sala de espera (mudar regras / gente)</button></p>`
+      : `<p class="instr">Esperando <b>${esc(nomeDe(s, s.host))}</b> chamar a revanche…</p>`}
+    <p style="text-align:center"><button class="link" data-a="sair-sala">Sair da sala</button></p>`;
+}
+
+/* ---------- sair / expulsar ---------- */
+function removerDe(d, uid) {
+  const jogadores = { ...d.jogadores }; delete jogadores[uid];
+  const restantes = Object.keys(jogadores);
+  const up = { jogadores, membros: (d.membros || []).filter(u => u !== uid) };
+  if (!restantes.length) return up;
+  if (d.host === uid) up.host = restantes.sort((a, b) => jogadores[a].entrou - jogadores[b].entrou)[0];
+  if (d.status === 'jogo' && d.ordem.includes(uid)) {
+    const idx = d.ordem.indexOf(uid), ordem = d.ordem.filter(u => u !== uid);
+    let vez = d.vez;
+    const eraLeitor = idx === d.vez;
+    if (idx < vez) vez--;
+    if (vez >= ordem.length) vez = 0;
+    up.ordem = ordem; up.vez = vez;
+    if (ordem.length < 3) { up.status = 'sala'; toast('Menos de 3 jogadores: voltando pra sala de espera.'); }
+    else if (eraLeitor) Object.assign(up, { fase: 'lendo', carta: null, votos: {}, trocas: {}, empatados: [], podem: [], resultado: null });
+    else if (['votando', 'desempate', 'decisao'].includes(d.fase)) Object.assign(up, { fase: 'carta', votos: {}, trocas: {}, empatados: [], podem: [], resultado: null });
+  }
+  return up;
+}
+async function sairSala() {
+  if (!confirm('Sair desta sala?')) return;
+  const c = codigo;
+  pararSala?.(); pararSala = null;
+  try {
+    await runTransaction(db, async tx => {
+      const d = (await tx.get(salaRef(c))).data(); if (!d) return;
+      tx.update(salaRef(c), { ...removerDe(d, eu.uid), atualizado: serverTimestamp() });
+    });
+  } catch (e) { erro(e); }
+  irPara(null);
+}
+
+/* ---------- regras ---------- */
+function regras() {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div><div class="linha"><h2 class="cresce" style="margin:0">Como jogar 👉</h2><button class="btn peq sec" data-fechar>Fechar</button></div>
+    <h3>A ideia</h3><p style="margin:4px 0">Cada rodada sai uma pergunta do tipo "Quem…?". Todo mundo aponta ao mesmo tempo pra quem acha que é a resposta. O mais apontado leva a carta. Quem juntar as cartas primeiro (5, por padrão) ganha a coroa de pior amigo.</p>
+    <h3>Montando a mesa</h3><ul><li>Uma pessoa cria a sala, escolhe as regras e manda o link ou o código.</li><li>Todo mundo entra com a conta Google. Mínimo 3, máximo 22 pessoas.</li><li>Começa quem foi por último ao banheiro fazer o número 2. Se ninguém confessar, o jogo sorteia.</li></ul>
+    <h3>Cada rodada</h3><ul><li>O jogador da vez compra a carta e lê em voz alta.</li><li>Uns segundinhos pra pensar (poucos!), e ele solta o <b>3… 2… 1…</b></li><li>Cada um aponta no próprio celular. Os votos ficam escondidos até todo mundo votar.</li><li>O mais apontado fica com a carta. A vez passa pro próximo.</li></ul>
+    <h3>Obrigatório</h3><ul><li>Tem que escolher alguém. <b>Não dá pra votar em si mesmo.</b></li><li>Carta difícil? Se vira.</li></ul>
+    <h3>Empate</h3><ul><li>Quem não votou em nenhum dos empatados pode trocar o voto pra um deles.</li><li>Se continuar empatado, decide o voto do jogador da vez.</li></ul>
+    <h3>Variantes</h3><ul><li><b>Partida rápida ou longa:</b> mude as cartas pra vencer (4 é rápida, 7 é longa).</li><li><b>🌶️ Picante:</b> mistura perguntas safadas. Não use perto da família da igreja.</li><li><b>👻 Amigo invisível:</b> cada um escolhe alguém que não está presente (pessoa ou personagem). Na votação você aponta pra esse ausente, e a carta fica com quem escolheu ele.</li><li><b>🍻 Bebida:</b> quem ganha a votação bebe (no desempate não conta). Se for unanimidade, bebe em dobro. Empate: todos bebem. Se só um ficar sem carta, ele bebe. Quem rir lendo a carta ou reclamar do resultado também bebe.</li><li><b>✍️ Cartas da casa:</b> na sala de espera, criem perguntas próprias pra entrar no baralho.</li></ul>
+    <h3>A coroa 👑</h3><p style="margin:4px 0">Quem vence fica com a coroa na sala. Na revanche, se outra pessoa ganhar, ela <b>destrona</b> o atual. A coroa aparece do lado do nome até alguém tomar.</p>
+    <p class="mut pequeno" style="margin-top:18px">Beba com moderação (ou nem beba). Ninguém é obrigado a nada além de apontar.</p></div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-fechar]')) m.remove(); });
+  document.body.appendChild(m);
+}
+
+/* ---------- convite ---------- */
+async function convidar() {
+  const url = linkConvite(sala.codigo);
+  if (navigator.share) { try { await navigator.share({ title: 'Dedo-Duro', text: 'Bora descobrir quem é o pior amigo? 👉', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  copiar();
+}
+async function copiar() {
+  try { await navigator.clipboard.writeText(linkConvite(sala.codigo)); toast('Link copiado! Manda no grupo.'); }
+  catch { prompt('Copie o link:', linkConvite(sala.codigo)); }
+}
+
+/* ---------- cliques ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a],[data-sala]'); if (!b) return;
+  const a = b.dataset.a, u = b.dataset.u;
+  if (b.tagName === 'A' && !b.dataset.sala) return;
+  if (b.dataset.sala) { e.preventDefault(); return irPara(b.dataset.sala); }
+  ({
+    google: entrarGoogle,
+    'sair-conta': () => signOut(auth),
+    regras,
+    criar: criarSala,
+    'entrar-cod': entrarCodigo,
+    voltar: () => irPara(null),
+    convidar, copiar,
+    'salvar-nome': () => { const n = ($('#apelido').value || '').trim().slice(0, 18); if (!n) return toast('Nome vazio não rola.'); mexer(() => ({ [`jogadores.${eu.uid}.nome`]: n })).then(() => toast('Nome salvo.')); },
+    'salvar-pers': () => { const n = ($('#personagem').value || '').trim().slice(0, 24); mexer(() => ({ [`jogadores.${eu.uid}.personagem`]: n })).then(() => toast('Amigo invisível salvo.')); },
+    meta: () => souHost(sala) && mexer(() => ({ 'config.meta': Number(b.dataset.n) })),
+    cfg: () => souHost(sala) && mexer(() => ({ [`config.${b.dataset.k}`]: b.checked })),
+    'add-extra': addExtra,
+    'del-extra': () => mexer(d => { const x = [...(d.extras || [])]; x.splice(Number(b.dataset.i), 1); return { extras: x }; }),
+    expulsar: () => { if (confirm(`Tirar ${nomeDe(sala, u)} da sala?`)) mexer(d => d.host === eu.uid ? removerDe(d, u) : null); },
+    iniciar: () => iniciar(false),
+    revanche: () => iniciar(true),
+    lobby: () => mexer(d => d.host === eu.uid ? { status: 'sala' } : null),
+    abortar: () => { if (confirm('Encerrar a partida e voltar pra sala de espera?')) mexer(d => d.host === eu.uid ? { status: 'sala' } : null); },
+    comprar, contar, votar: () => votar(u), trocar: () => trocar(u), decidir: () => decidir(u), proxima, pular,
+    forcar: () => mexer(d => d.host === eu.uid ? apurar(d, true) : null),
+    'sair-sala': sairSala,
+  })[a]?.();
+});
+</script>
+</body>
+</html>
