@@ -85,6 +85,7 @@
 
             <div class="nav-section">Fiscal</div>
             <button onclick="navigate('rps')" id="nav-rps" class="nav-btn"><i data-lucide="receipt" class="w-[18px] h-[18px]"></i> Emissor de RPS</button>
+            <button onclick="navigate('prolabore')" id="nav-prolabore" class="nav-btn"><i data-lucide="wallet" class="w-[18px] h-[18px]"></i> Pró-labore</button>
 
             <div class="nav-section">Relatórios</div>
             <button onclick="navigate('razao')" id="nav-razao" class="nav-btn"><i data-lucide="book-open" class="w-[18px] h-[18px]"></i> Razão Contábil</button>
@@ -932,7 +933,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
                                 <div><label class="lbl">Centro de custo</label><select id="rps-cfg-cc" class="input"></select></div>
                                 <div><label class="lbl">Início das atividades</label><input id="rps-cfg-inicio" type="month" class="input"></div>
-                                <div><label class="lbl">Pró-labore mensal (fator R)</label><input id="rps-cfg-pl" class="input money text-right" inputmode="numeric" placeholder="0,00"></div>
+                                <div><label class="lbl">Pró-labore mensal (fator R, se não houver lançamentos no Pró-labore)</label><input id="rps-cfg-pl" class="input money text-right" inputmode="numeric" placeholder="0,00"></div>
                             </div>
                         </div>
                         <div>
@@ -950,6 +951,88 @@
                     </div>
                 </details>
             </section>
+
+            <section id="view-prolabore" class="view-section hidden flex flex-col gap-6">
+                <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+                    <div class="card xl:col-span-2">
+                        <div class="card-head"><h3 class="text-lg font-bold">Pró-labore do mês</h3><p class="muted text-sm">Retirada do sócio pelo trabalho na empresa. Lucro distribuído não entra aqui.</p></div>
+                        <div class="p-5 flex flex-col gap-4">
+                            <div><label class="lbl">Pró-labore bruto</label><input id="pl-bruto" class="input money text-2xl font-bold text-right" inputmode="numeric" placeholder="0,00"></div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="lbl">Competência</label><input id="pl-comp" type="month" class="input"></div>
+                                <div><label class="lbl">Data do lançamento</label><input id="pl-date" type="date" class="input"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="lbl">Salário CLT no mês (se tiver)</label><input id="pl-clt" class="input money text-right" inputmode="numeric" placeholder="0,00"></div>
+                                <div><label class="lbl">Dependentes (IR)</label><input id="pl-dep" type="number" min="0" step="1" class="input"></div>
+                            </div>
+                            <p class="text-xs muted -mt-2">O salário CLT só serve para o teto do INSS: se o emprego já desconta INSS, o pró-labore paga só o que falta até o teto.</p>
+                            <div id="pl-sug" class="text-sm rounded p-3" style="background:var(--accent-soft)"></div>
+                        </div>
+                    </div>
+
+                    <div class="card xl:col-span-3">
+                        <div class="p-5 flex flex-col gap-4">
+                            <div>
+                                <div class="text-sm muted">O sócio recebe (líquido)</div>
+                                <div id="pl-liq" class="text-4xl md:text-5xl font-bold text-ok">R$ 0,00</div>
+                            </div>
+                            <div id="pl-flow" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                            <ul id="pl-why" class="text-xs muted list-disc pl-5 flex flex-col gap-1"></ul>
+                            <div>
+                                <div class="text-sm font-semibold mb-2">Lançamentos que serão gerados (lote MI, atualizado)</div>
+                                <div class="overflow-x-auto"><table class="tbl compact min-w-[520px]">
+                                    <thead><tr><th>Conta</th><th>Nome</th><th class="text-right">Débito</th><th class="text-right">Crédito</th></tr></thead>
+                                    <tbody id="pl-lanc"></tbody>
+                                </table></div>
+                            </div>
+                            <div id="pl-warn"></div>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="btn btn-primary" id="pl-lancar"><i data-lucide="send" class="w-[18px] h-[18px]"></i> Lançar e baixar recibo</button>
+                                <button class="btn btn-ghost" id="pl-pdf"><i data-lucide="download" class="w-[18px] h-[18px]"></i> Só baixar recibo</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-5 gap-6 items-start">
+                    <div class="card xl:col-span-3 overflow-hidden">
+                        <div class="card-head flex flex-wrap items-end justify-between gap-3">
+                            <div><h3 class="text-lg font-bold">Pró-labores lançados</h3><p class="muted text-sm">Pagamentos viram lotes PG na data ao lado.</p></div>
+                            <div><label class="lbl">Data dos pagamentos</label><input id="pl-pg-date" type="date" class="input"></div>
+                        </div>
+                        <div class="overflow-x-auto"><table class="tbl compact min-w-[860px]">
+                            <thead><tr><th>Comp.</th><th class="text-right">Bruto</th><th class="text-right">INSS</th><th class="text-right">IRRF</th><th class="text-right">Líquido</th><th>Lote</th><th>Sócio</th><th>DARF</th><th></th></tr></thead>
+                            <tbody id="pl-lista"></tbody>
+                        </table></div>
+                    </div>
+                    <div class="card xl:col-span-2 overflow-hidden">
+                        <div class="card-head"><h3 class="text-lg font-bold">O que fazer e até quando</h3><p class="muted text-sm">Para a competência selecionada no formulário.</p></div>
+                        <table class="tbl compact"><tbody id="pl-prazos"></tbody></table>
+                    </div>
+                </div>
+
+                <details class="card">
+                    <summary class="card-head cursor-pointer font-bold">Configuração do pró-labore</summary>
+                    <div class="p-5 flex flex-col gap-5">
+                        <div>
+                            <div class="text-sm font-semibold mb-2">Sócio</div>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                <div class="md:col-span-2"><label class="lbl">Nome</label><input id="pl-s-nome" class="input"></div>
+                                <div><label class="lbl">CPF</label><input id="pl-s-cpf" class="input" inputmode="numeric"></div>
+                                <div><label class="lbl">NIT/PIS</label><input id="pl-s-nit" class="input" inputmode="numeric"></div>
+                                <div><label class="lbl">Dependentes (padrão)</label><input id="pl-cfg-dep" type="number" min="0" step="1" class="input"></div>
+                                <div><label class="lbl">Centro de custo</label><select id="pl-cfg-cc" class="input"></select></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-sm font-semibold mb-2">Contas dos lançamentos</div>
+                            <div id="pl-cfg-contas" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                        </div>
+                    </div>
+                </details>
+            </section>
+
 
         </main>
     </div>

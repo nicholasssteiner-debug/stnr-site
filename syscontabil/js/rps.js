@@ -7,10 +7,12 @@
 import { state } from './state.js';
 import { toCents, fromCents, formatCents, formatCentsPlain, parseCentsInput, applyMoneyMask, todayISO, formatDateBR, escapeHtml } from './utils.js';
 import { showToast, showConfirm, refreshIcons } from './ui.js';
-import { persistState, persistBatch, removeBatch } from './workspaces.js';
-import { getAccount, getSubAccounts, isPostingAccount, requiredSubType, hasDirectEntries, codeFromInput } from './accounts.js';
-import { nextBatchId, nextDocNum, isPosted, isMonthClosed, closedMsg, hasAllocatedEntries, batchRef } from './batchMeta.js';
+import { persistState, removeBatch } from './workspaces.js';
+import { getAccount, codeFromInput } from './accounts.js';
+import { isPosted, isMonthClosed, closedMsg, hasAllocatedEntries, batchRef } from './batchMeta.js';
 import { normalizeRps } from './rpsData.js';
+import { folhaByMonth } from './prolaboreData.js';
+import { P, addM, diffM, mLab, lastDay, base12, extenso, checkAccount, ccOrFirst, addBatch } from './fiscalCommon.js';
 
 // ---------- Tabelas do Simples (LC 123/2006, Anexos III e V) ----------
 const LIM = [180000, 360000, 720000, 1800000, 3600000, 4800000];
@@ -18,7 +20,6 @@ const TAB = {
     III: { nom: [.06, .112, .135, .16, .21, .33], pd: [0, 9360, 17640, 35640, 125640, 648000], iss: [.335, .32, .325, .325, .335, 0] },
     V: { nom: [.155, .18, .195, .205, .23, .305], pd: [0, 4500, 9900, 17100, 62100, 540000], iss: [.14, .17, .19, .21, .235, 0] },
 };
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 const CONTA_LABELS = {
     clientes: 'Clientes (a receber)', receita: 'Receita de serviços', simplesDed: '(-) Simples Nacional (dedução)',
@@ -28,35 +29,8 @@ const CONTA_LABELS = {
 const R =() => { if (!state.rps) state.rps = normalizeRps(); return state.rps; };
 
 // ---------- Utilidades ----------
-const P = (v, d = 2) => ((v || 0) * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
 const N = (reais) => formatCentsPlain(toCents(reais));
 const $ = (id) => document.getElementById(id);
-const addM = (ym, k) => { let [y, m] = ym.split('-').map(Number); m += k; while (m < 1) { m += 12; y--; } while (m > 12) { m -= 12; y++; } return `${y}-${String(m).padStart(2, '0')}`; };
-const diffM = (a, b) => { const [y1, m1] = a.split('-').map(Number), [y2, m2] = b.split('-').map(Number); return (y2 - y1) * 12 + (m2 - m1); };
-const mLab = (ym) => `${MESES[+ym.slice(5) - 1]}/${ym.slice(0, 4)}`;
-const lastDay = (ym) => { const [y, m] = ym.split('-').map(Number); return `${ym}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`; };
-
-// ---------- Valor por extenso ----------
-const U = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
-const D = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
-const C = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
-const ate999 = (n) => { if (n === 100) return 'cem'; const c = Math.floor(n / 100), r = n % 100, p = []; if (c) p.push(C[c]); if (r < 20) { if (r) p.push(U[r]); } else p.push(D[Math.floor(r / 10)] + (r % 10 ? ' e ' + U[r % 10] : '')); return p.join(' e '); };
-const inteiro = (n) => {
-    if (n === 0) return 'zero';
-    const p = []; let r = n;
-    for (const [v, s, pl] of [[1e9, 'bilhão', 'bilhões'], [1e6, 'milhão', 'milhões'], [1e3, 'mil', 'mil']]) {
-        const q = Math.floor(r / v); if (q) { p.push(v === 1e3 && q === 1 ? 'mil' : ate999(q) + ' ' + (q === 1 ? s : pl)); r %= v; }
-    }
-    if (r) p.push(ate999(r));
-    if (p.length > 1) { const last = n % 1000; return p.slice(0, -1).join(' ') + ((last <= 100 || last % 100 === 0) && last ? ' e ' : ' ') + p[p.length - 1]; }
-    return p[0];
-};
-export const extenso = (reais) => {
-    const t = toCents(reais), i = Math.floor(t / 100), c = t % 100; if (!t) return 'Zero reais.';
-    let s = ''; if (i) s = inteiro(i) + (i % 1e6 === 0 ? ' de' : '') + (i === 1 ? ' real' : ' reais');
-    if (c) s += (i ? ' e ' : '') + inteiro(c) + (c === 1 ? ' centavo' : ' centavos');
-    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
-};
 
 // ---------- Receita, RBT12 e alíquotas ----------
 const isRevenue = (code) => (state.dreConfig?.receitaBruta || []).some(c => code === c || code.startsWith(c + '.'));
@@ -69,16 +43,16 @@ const revByMonth = () => {
     }
     return m;   // centavos
 };
-const rbtFor = (A, rev) => {
-    const ini = R().inicio, n = diffM(ini, A);
-    if (n <= 0) return { rbt: fromCents(rev[A] || 0) * 12, modo: `receita de ${mLab(A)} × 12 (1º mês)`, meses: [A] };
-    if (n < 12) {
-        const ms = Array.from({ length: n }, (_, k) => addM(ini, k));
-        return { rbt: Math.round(ms.reduce((t, k) => t + (rev[k] || 0), 0) / n * 12) / 100, modo: `média de ${n} ${n === 1 ? 'mês' : 'meses'} × 12`, meses: ms };
-    }
-    const ms = Array.from({ length: 12 }, (_, k) => addM(A, k - 12));
-    return { rbt: fromCents(ms.reduce((t, k) => t + (rev[k] || 0), 0)), modo: 'soma dos 12 meses anteriores', meses: ms };
+const rbtFor = (A, rev) => { const q = base12(A, rev, R().inicio); return { rbt: q.v, modo: q.modo, meses: q.meses }; };
+// Folha de 12 meses do fator R: pró-labore lançado no módulo Pró-labore, com a mesma regra do RBT12.
+// Sem nenhum pró-labore lançado, usa o pró-labore mensal da configuração do emissor.
+export const folhaFor = (A) => {
+    const fm = folhaByMonth(state);
+    if (!Object.keys(fm).length) return { v: (R().pl || 0) * 12, modo: 'pró-labore da configuração × 12' };
+    return base12(A, fm, R().inicio);
 };
+// Para o módulo Pró-labore: RBT12 e folha do DAS de um mês (reais)
+export const fatorRInfo = (M) => { const q = rbtFor(M, revByMonth()), fq = folhaFor(M); return { rbt: q.rbt, modo: q.modo, fol: fq.v, folModo: fq.modo, inicio: R().inicio }; };
 const simples = (rbt, fol) => {
     const r = fol > 0 && rbt === 0 ? .28 : fol === 0 ? .01 : fol / rbt, ax = r >= .28 ? 'III' : 'V';
     let i = LIM.findIndex(l => rbt <= l); if (i < 0) i = 5;
@@ -89,22 +63,22 @@ const simples = (rbt, fol) => {
 // b = valor do serviço (reais); date = AAAA-MM-DD
 export const calcRps = (b, date, ret) => {
     const M = /^\d{4}-\d{2}/.test(date || '') ? date.slice(0, 7) : todayISO().slice(0, 7);
-    const fol = (R().pl || 0) * 12, rev = revByMonth();
+    const rev = revByMonth();
     // Retenção: alíquota do ISS da faixa do mês anterior (LC 123, art. 21, §4º); 2% no mês de início
     let ret0;
     if (M <= R().inicio) ret0 = { al: .02, first: true, why: `${mLab(M)} é o mês de início: ISS retido a 2%.` };
     else {
-        const A = addM(M, -1), q = rbtFor(A, rev), s = simples(q.rbt, fol);
+        const A = addM(M, -1), q = rbtFor(A, rev), s = simples(q.rbt, folhaFor(A).v);
         ret0 = { al: s.iss, first: false, q, s, why: `ISS retido a ${P(s.iss)}: Anexo ${s.ax}, faixa ${s.i + 1}, RBT12 de ${formatCents(toCents(q.rbt))} em ${mLab(A)}.` };
     }
     // DAS do próprio mês, já contando esta nota
     const revM = { ...rev, [M]: (rev[M] || 0) + toCents(b) };
-    const q = rbtFor(M, revM), s = simples(q.rbt, fol);
+    const q = rbtFor(M, revM), fq = folhaFor(M), s = simples(q.rbt, fq.v);
     const bc = toCents(b);
     let al, issC, dasC;
     if (ret) { al = ret0.al; issC = Math.round(bc * al); dasC = Math.round(bc * s.ef * (1 - s.share)); }
     else { al = s.raw; issC = Math.round(bc * al); dasC = Math.round(bc * s.ef); }
-    return { M, b, bc, ret, al, issC, dasC, liqC: bc - (ret ? issC : 0), tribC: ret ? dasC + issC : dasC, ret0, q, s };
+    return { M, b, bc, ret, al, issC, dasC, liqC: bc - (ret ? issC : 0), tribC: ret ? dasC + issC : dasC, ret0, q, fq, s };
 };
 
 // ---------- Recibo: lista de operações em mm (prévia SVG e PDF) ----------
@@ -179,7 +153,7 @@ const savePdf = (d) => {
 };
 
 // ---------- Lançamentos ----------
-const ccId = () => (state.costCenters.some(c => c.id === R().cc) ? R().cc : state.costCenters[0]?.id || '');
+const ccId = () => ccOrFirst(R().cc);
 const entriesFor = (c) => {
     const k = R().contas, cc = ccId(), e = [];
     e.push({ accountCode: k.clientes, ccId: cc, type: 'D', value: fromCents(c.liqC) });
@@ -190,22 +164,6 @@ const entriesFor = (c) => {
         e.push({ accountCode: k.simplesPass, ccId: cc, type: 'C', value: fromCents(c.dasC), memo: 'Provisão do DAS (estimado)' });
     }
     return e;
-};
-const checkAccount = (code, label) => {
-    const acc = getAccount(code);
-    if (!acc) return `${label}: a conta ${code || '(vazia)'} não existe nesta atividade.`;
-    if (getSubAccounts(code).length) return `${label}: a conta ${code} tem subcontas; informe a subconta em Configuração.`;
-    if (!acc.sub && !isPostingAccount(code)) return `${label}: a conta ${code} não recebe lançamento (use uma conta de 7 dígitos).`;
-    if (!acc.sub && requiredSubType(code) && !hasDirectEntries(code)) return `${label}: a conta ${code} exige subconta; informe a subconta em Configuração.`;
-    return '';
-};
-const addBatch = async (date, description, entries) => {
-    const { id, seq } = nextBatchId();
-    const batch = { id, date, description, entries, createdAt: Date.now(), docType: 'MI', docNum: nextDocNum('MI', date), postedAt: Date.now() };
-    state.batches.unshift(batch);
-    state.nextBatchSeq = seq + 1;
-    await persistBatch(batch);
-    return batch;
 };
 
 // ---------- Tela ----------
@@ -224,7 +182,7 @@ const render = () => {
         [c.ret ? 'ISS retido (a contratante recolhe)' : 'ISS (a Hanseat paga no DAS)', (c.ret ? '− ' : '') + formatCents(c.issC), 'text-danger'],
         ['DAS a provisionar', formatCents(c.dasC), 'text-accent'],
     ].map(([k, v, cls]) => `<div class="card p-3"><div class="text-xs muted">${k}</div><div class="text-lg font-bold ${cls}">${v}</div></div>`).join('');
-    $('rps-why').textContent = `${c.ret ? c.ret0.why + ' ' : ''}DAS de ${mLab(c.M)}: Anexo ${c.s.ax}, faixa ${c.s.i + 1}, alíquota efetiva ${P(c.s.ef)}, RBT12 de ${formatCents(toCents(c.q.rbt))} (${c.q.modo}). O valor final sai no PGDAS-D.`;
+    $('rps-why').textContent = `${c.ret ? c.ret0.why + ' ' : ''}DAS de ${mLab(c.M)}: Anexo ${c.s.ax}, faixa ${c.s.i + 1}, alíquota efetiva ${P(c.s.ef)}, RBT12 de ${formatCents(toCents(c.q.rbt))} (${c.q.modo}), fator R ${P(c.s.r)} com folha de ${formatCents(toCents(c.fq.v))} (${c.fq.modo}). O valor final sai no PGDAS-D.`;
     $('rps-prev').innerHTML = toSvg(slip(cur, 0));
     // Partidas que serão lançadas
     const ents = c.bc ? entriesFor(c) : [];

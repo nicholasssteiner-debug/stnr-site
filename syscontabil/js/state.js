@@ -2,6 +2,7 @@
 // `state` é um único objeto mutável compartilhado; nunca é reatribuído (use resetState).
 import { FULL_CHART, buildDreConfig, getChart, ADDED_ACCOUNTS } from './chartOfAccounts.js';
 import { normalizeRps } from './rpsData.js';
+import { normalizeProlabore } from './prolaboreData.js';
 
 // Plano de contas padrão das novas atividades (comércio + serviços, 4 níveis)
 export const INITIAL_ACCOUNTS = FULL_CHART;
@@ -133,6 +134,7 @@ export const normalizeState = (raw, fallbackName = 'Sem Nome') => {
         assets: [],       // carregados da subcoleção pelo workspaces.js
         // Emissor de RPS (configuração, RPS emitidos, acertos do DAS): só existe depois do primeiro uso
         ...(s.rps ? { rps: normalizeRps(s.rps) } : {}),
+        ...(s.prolabore ? { prolabore: normalizeProlabore(s.prolabore) } : {}),
     };
 };
 

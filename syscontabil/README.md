@@ -33,6 +33,9 @@ syscontabil/
     dre.js                configuração e demonstração da DRE
     rps.js                Emissor de RPS (Simples Nacional): ISS, recibo em PDF, lançamentos e acerto do DAS
     rpsData.js            dados do emissor gravados na atividade (state.rps), sem dependências
+    prolabore.js          Pró-labore: INSS, IRRF, recibo em PDF, lançamentos, pagamentos e prazos (eSocial, DCTFWeb, DARF)
+    prolaboreData.js      dados do pró-labore (state.prolabore) e folha do fator R por competência, sem dependências
+    fiscalCommon.js       utilidades dos módulos fiscais: meses, base de 12 meses, prazos, extenso, contas e lotes
 ```
 
 Dependências entre módulos (setas = importa):
@@ -165,7 +168,7 @@ por competência na atividade aberta.
   (LC 123/2006, art. 21, §4º); no mês de início (`state.rps.inicio`), 2%.
 - **RBT12 automático:** receita bruta (contas do grupo `receitaBruta` da DRE, e as subcontas delas) dos lotes
   atualizados, sem encerramento. Regra de início de atividade: 1º mês = receita do mês × 12; do 2º ao 12º, média
-  dos meses anteriores × 12. Folha do fator R = pró-labore mensal da configuração × 12. Tabelas dos Anexos III e V.
+  dos meses anteriores × 12. Folha do fator R = pró-labore bruto lançado no módulo Pró-labore, com a mesma regra de início de atividade (sem nenhum lançamento, usa o pró-labore mensal da configuração × 12). Tabelas dos Anexos III e V.
 - **DAS desta nota** = valor × alíquota efetiva do próprio mês (já contando a nota); com ISS retido, sem a parte do ISS.
 - **Emitir** grava o RPS em `state.rps.emitidos`, gera o PDF (jsPDF, duas vias) e cria um lote MI atualizado:
   D Clientes / C Receita de serviços; D (-) Simples Nacional / C Simples Nacional a recolher; com retenção,
@@ -173,6 +176,25 @@ por competência na atividade aberta.
   (padrão: 1.1.02.002, 3.1.02.002, 3.2.03.001, 2.1.05.001, 3.2.03.007). Excluir o RPS exclui o lote.
 - **Acerto do DAS:** informa o DAS apurado no PGDAS-D; a diferença para o provisionado do mês vira um lote MI
   no último dia do mês (D/C entre a dedução e o passivo). `state.rps.ajustes[AAAA-MM]` guarda o acerto.
+
+## Pró-labore (`prolabore.js`, menu Fiscal)
+
+Retirada mensal do sócio, com recibo em PDF (duas vias) e lançamentos na atividade aberta. Tabelas 2026 no topo do
+módulo (salário mínimo, teto do INSS, IRRF).
+
+- **INSS** 11% (contribuinte individual). O teto vale para a soma com o salário CLT do mês, se houver. A CPP
+  patronal não é calculada: nos Anexos III e V ela está dentro do DAS.
+- **IRRF**: base = bruto − o maior entre o desconto simplificado (R$ 607,20) e INSS + dependentes; tabela
+  progressiva 2026 e redução da Lei 15.270/2025 (zera até R$ 5.000; parcial até R$ 7.350). Até R$ 10, dispensado.
+- **Lançar** cria um lote MI na data informada (padrão: último dia da competência): D Pró-labore / C INSS a
+  recolher / C IRRF a recolher / C Pró-labore a pagar (padrão 4.2.01.002, 2.1.04.001, 2.1.04.003, 2.1.03.002).
+  Um lançamento por competência; `state.prolabore.lancados` guarda o histórico.
+- **Registrar pagamento** (líquido ao sócio) e **Registrar DARF** (INSS + IRRF) criam lotes PG contra o banco
+  (1.1.01.003) na data dos pagamentos. Excluir o pró-labore exclui os três lotes.
+- **Fator R:** o bruto lançado é a folha usada pelo Emissor de RPS; a tela sugere o pró-labore mínimo para 28%.
+- **Prazos** da competência: eSocial (S-1200/S-1210/S-1299) até o dia 15, DARF até o dia 20 e DCTFWeb até o
+  último dia útil do mês seguinte (fins de semana antecipados; feriados não considerados).
+- Nome, CPF e NIT do sócio ficam só na atividade (Firestore), nunca no código.
 
 ## Integração DRACMA (`dracma.js`)
 

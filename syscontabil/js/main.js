@@ -15,6 +15,7 @@ import { openClosingModal, closeClosingModal, onClosingDateChange, onClosingDest
 import { renderConfiguracaoDRE, toggleDreConfig, renderDRE } from './dre.js';
 import { initConciliacao, setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile, importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement } from './reconcile.js';
 import { initRps } from './rps.js';
+import { initProlabore } from './prolabore.js';
 import { renderDracmaPanel, linkDracma, syncDracmaNow, openDracmaWorkspace, autoSyncDracma } from './dracma.js';
 
 // ---------- Telas ----------
@@ -30,6 +31,7 @@ registerView('balancete', renderBalancete);
 registerView('balanco', renderBalanco);
 registerView('dre', renderDRE);
 registerView('rps', initRps);
+registerView('prolabore', initProlabore);
 registerView('configuracao', () => { renderWorkspacesList(); renderConfiguracaoDRE(); renderCCConfig(); renderDracmaPanel(); });
 
 // Ao abrir uma atividade: atualiza as listas de pesquisa e abre a última tela usada;

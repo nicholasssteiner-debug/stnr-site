@@ -66,6 +66,7 @@ const TITLES = {
     balanco: 'Balanço Patrimonial',
     dre: 'Demonstração do Resultado (DRE)',
     rps: 'Emissor de RPS',
+    prolabore: 'Pró-labore',
     configuracao: 'Configurações',
 };
 
