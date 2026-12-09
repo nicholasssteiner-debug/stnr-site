@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Depreciação de Mudança • Obreiro (REA Y 20 25 S)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { stnr: {
+      bg:'#0f0f17', card:'#1a1a27', border:'#2d2d3a', accent:'#6c63ff', accentHover:'#8b85ff', muted:'rgba(255,255,255,0.7)'
+    }}, fontFamily: { sans: ['Segoe UI','Roboto','Helvetica','Arial','sans-serif'] } } } }
+  </script>
+  <style>
+    body { background:#0f0f17; }
+    .inp { width:100%; background:#0f0f17; border:1px solid #2d2d3a; border-radius:.6rem; padding:.55rem .75rem; color:#fff; font-variant-numeric:tabular-nums; }
+    .inp:focus { outline:none; border-color:#6c63ff; }
+    label.lbl { display:block; font-size:.78rem; color:rgba(255,255,255,.7); margin-bottom:.3rem; }
+    .ref { font-size:.7rem; color:#8b85ff; font-weight:600; letter-spacing:.02em; }
+    .num { font-variant-numeric:tabular-nums; }
+    table td, table th { padding:.45rem .6rem; }
+    .best { outline:2px solid #22c55e; }
+    @media print {
+      body { background:#fff !important; color:#000 !important; }
+      .no-print { display:none !important; }
+      .card { background:#fff !important; border:1px solid #999 !important; color:#000 !important; }
+      .card * { color:#000 !important; }
+    }
+  </style>
+</head>
+<body class="text-white min-h-screen font-sans pb-16">
+
+<header class="max-w-6xl mx-auto px-4 pt-8 pb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <a href="index.html" class="no-print text-sm text-stnr-muted hover:text-stnr-accent inline-flex items-center gap-1 mb-2"><i data-lucide="arrow-left" class="w-4 h-4"></i> Dashboards</a>
+    <h1 class="text-2xl md:text-3xl font-bold">Depreciação de Mudança do Obreiro</h1>
+    <p class="text-stnr-muted text-sm mt-1">Auxílio por imprevistos e pequenas perdas por roturas (depreciação de móveis), compensação por quilos não usados e amortização, conforme o <strong>REA 2026</strong>, <strong>Y 20 25 S</strong> e <strong>E 45 63 S</strong>.</p>
+  </div>
+  <div class="no-print flex gap-2">
+    <a href="Depreciação de Veículo - Viagem do Obreiro.html" class="px-4 py-2 rounded-lg border border-stnr-border hover:border-stnr-accent text-sm inline-flex items-center gap-2"><i data-lucide="car" class="w-4 h-4"></i>Depreciação de veículo</a>
+    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-stnr-accent hover:bg-stnr-accentHover text-sm inline-flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i>Imprimir</button>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 grid lg:grid-cols-5 gap-6">
+
+  <!-- ============ 1. DADOS ============ -->
+  <section class="card lg:col-span-3 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex items-center gap-2 mb-1"><i data-lucide="user" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">1. Dados da mudança</h2></div>
+    <p class="ref mb-4">Y 20 25 S, itens 1 e 2</p>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div><label class="lbl">Obreiro</label><input id="obreiro" class="inp" placeholder="Nome"></div>
+      <div><label class="lbl">Origem → destino</label><input id="trajeto" class="inp" placeholder="Cidade A → Cidade B"></div>
+      <div class="sm:col-span-2">
+        <label class="lbl">FPE do país de destino (R$) <span class="ref">Y 20 25 S 1b</span></label>
+        <input id="fpe" type="number" step="0.01" class="inp" value="0" placeholder="Fator Padrão Escala vigente">
+      </div>
+      <div class="sm:col-span-2">
+        <label class="lbl">Tipo de transferência</label>
+        <select id="tipoMud" class="inp">
+          <option value="intra">Intra/intercampo ou intra/interunião (sem compensação de quilos) · Y 20 25 S 1</option>
+          <option value="uniaoPais">Para outra União no mesmo país · Y 20 25 S 2</option>
+          <option value="pais">Para outra União em outro país · Y 20 25 S 2</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Estado civil</label>
+        <select id="civil" class="inp"><option value="casado">Casado</option><option value="solteiro">Solteiro</option></select>
+      </div>
+      <div>
+        <label class="lbl">Filhos dependentes que se mudam</label>
+        <input id="filhos" type="number" min="0" class="inp" value="0">
+      </div>
+      <div>
+        <label class="lbl">Distância da mudança (km)</label>
+        <input id="dist" type="number" min="0" class="inp" value="0">
+      </div>
+      <div>
+        <label class="lbl">Categoria <span class="ref">Y 20 25 S 1c</span></label>
+        <select id="categoria" class="inp">
+          <option value="obreiro">Obreiro</option>
+          <option value="aspIni">Aspirante – chamado inicial (sem auxílio)</option>
+          <option value="aspPost">Aspirante – chamados posteriores (50%)</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="inline-flex items-center gap-2 text-sm"><input id="recem" type="checkbox" class="accent-[#6c63ff]"> Obreiro recém-formado (tabela de pesos reduzida) <span class="ref">Y 20 25 S 2c2b</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. RESULTADO DEPRECIAÇÃO ============ -->
+  <section class="card lg:col-span-2 bg-stnr-card border border-stnr-border rounded-2xl p-6 flex flex-col gap-3">
+    <div class="flex items-center gap-2 mb-1"><i data-lucide="sofa" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">2. Depreciação da mudança</h2></div>
+    <p class="ref -mt-2">Y 20 25 S 1b e 1c – auxílio para imprevistos e pequenas perdas por roturas</p>
+    <table class="w-full text-sm">
+      <thead><tr class="text-stnr-muted text-left border-b border-stnr-border"><th>Item</th><th class="text-right">% FPE</th><th class="text-right">Valor</th></tr></thead>
+      <tbody id="tbDep" class="num"></tbody>
+    </table>
+    <div id="boxDep" class="rounded-xl bg-stnr-bg border border-stnr-accent p-4 mt-auto">
+      <p class="text-xs text-stnr-muted">Depreciação a pagar</p>
+      <p id="outDep" class="text-3xl font-bold text-stnr-accent num">R$ 0,00</p>
+      <p id="outDepPct" class="text-xs text-stnr-muted mt-1 num"></p>
+    </div>
+  </section>
+
+  <!-- ============ 3. QUILOS ============ -->
+  <section id="secKg" class="card lg:col-span-5 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex items-center gap-2 mb-1"><i data-lucide="package" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">3. Peso autorizado e compensação por quilos não usados</h2></div>
+    <p class="ref mb-4">Y 20 25 S 2c (2) e (3) – somente mudança para outra União</p>
+    <div class="grid md:grid-cols-4 gap-4">
+      <div><label class="lbl">Peso máximo autorizado (kg)</label><input id="kgMax" class="inp" readonly></div>
+      <div>
+        <label class="lbl">Forma de despacho</label>
+        <select id="via" class="inp">
+          <option value="avulso">Despacho por peso (terrestre/marítimo/aéreo)</option>
+          <option value="fechado">Contêiner ou caminhão fechado exclusivo</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Kg despachados <span class="ref">líquido; aéreo = bruto</span></label>
+        <input id="kgDesp" type="number" min="0" class="inp" value="0">
+      </div>
+      <div>
+        <label class="lbl">ou volume (m³) se a guia não indicar peso <span class="ref">160 kg/m³</span></label>
+        <input id="m3" type="number" step="0.01" min="0" class="inp" placeholder="opcional">
+      </div>
+      <div class="md:col-span-2">
+        <label class="lbl">Custo que teria o transporte da mudança completa (R$) <span class="ref">teto – Y 20 25 S 2c</span></label>
+        <input id="custoTransp" type="number" step="0.01" class="inp" placeholder="opcional">
+      </div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4 mt-5">
+      <div class="md:col-span-2 rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="text-sm font-semibold mb-2">Memória de cálculo</p>
+        <ol id="memKg" class="text-sm text-stnr-muted space-y-1 list-decimal pl-5 num"></ol>
+        <div id="alertKg" class="mt-3 space-y-1 text-xs"></div>
+      </div>
+      <div id="boxKg" class="rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="text-xs text-stnr-muted">Compensação por quilos não usados</p>
+        <p id="outKg" class="text-3xl font-bold num">R$ 0,00</p>
+      </div>
+    </div>
+    <div id="comparativo" class="mt-4 text-sm rounded-xl border border-green-500/40 bg-green-500/10 p-4 hidden"></div>
+  </section>
+
+  <!-- ============ 4. AMORTIZAÇÃO ============ -->
+  <section class="card lg:col-span-5 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex items-center gap-2 mb-1"><i data-lucide="calendar-clock" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">4. Amortização das despesas de mudança (5 anos)</h2></div>
+    <p class="ref mb-4">E 45 63 S – não se aplica a transferências dentro do mesmo campo, obreiros eleitos em assembleia de outra organização ou chamados para fora da Divisão</p>
+    <div class="grid md:grid-cols-4 gap-4">
+      <div><label class="lbl">Total das despesas de mudança (R$)</label><input id="totDesp" type="number" step="0.01" class="inp" value="0"></div>
+      <div><label class="lbl">Data de início na nova entidade</label><input id="dtIni" type="date" class="inp"></div>
+      <div><label class="lbl">Data de referência (saída / novo chamado)</label><input id="dtRef" type="date" class="inp"></div>
+      <div class="flex items-end"><button onclick="usarTotal()" class="no-print w-full px-3 py-2 rounded-lg border border-stnr-border hover:border-stnr-accent text-xs">Somar depreciação + compensação</button></div>
+    </div>
+    <div class="grid md:grid-cols-4 gap-4 mt-5 num">
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4"><p class="text-xs text-stnr-muted">Amortização mensal (÷ 60)</p><p id="aMes" class="text-xl font-bold">—</p></div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4"><p class="text-xs text-stnr-muted">Meses servidos</p><p id="aServ" class="text-xl font-bold">—</p></div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-accent p-4"><p class="text-xs text-stnr-muted">Saldo não amortizado (reembolso pela entidade que chama · item 2)</p><p id="aSaldo" class="text-xl font-bold text-stnr-accent">—</p></div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4"><p class="text-xs text-stnr-muted">Saída por razões pessoais: desconto no registro de serviço (1 mês a cada 2 pendentes · item 3)</p><p id="aDesc" class="text-xl font-bold">—</p></div>
+    </div>
+  </section>
+
+  <!-- ============ 5. REFERÊNCIA ============ -->
+  <section class="card lg:col-span-5 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex items-center gap-2 mb-3"><i data-lucide="book-marked" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">Referência normativa</h2></div>
+    <p class="text-sm text-stnr-muted mb-4">
+      DIVISÃO SUL-AMERICANA DA IGREJA ADVENTISTA DO SÉTIMO DIA. <em>Regulamentos Eclesiástico-Administrativos – REA 2026</em>.
+      Seção Y – Plano de Subsistência e Benefícios do Obreiro, <strong>III – Reembolso das despesas de mudança, Y 20 25 S</strong>, p. 796–800;
+      Seção E, <strong>E 45 63 S – Indenização proporcional das despesas de mudança</strong>.
+    </p>
+    <div class="grid md:grid-cols-2 gap-4 text-sm">
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4 md:col-span-2">
+        <p class="font-semibold text-stnr-accent">Y 20 25 S 1b – Auxílio para imprevistos e pequenas perdas por roturas (p. 796–797)</p>
+        <p class="text-stnr-muted mt-1">Concedido “sempre que não for solicitado nenhum tipo de compensação por quilos não usados”, calculado sobre o FPE e na moeda do país para o qual o obreiro está se mudando:</p>
+        <table class="w-full text-sm mt-2 num">
+          <thead><tr class="text-stnr-muted text-left border-b border-stnr-border"><th>Distância</th><th class="text-right">Obreiro casado</th><th class="text-right">Por filho dependente</th><th class="text-right">Obreiro solteiro</th></tr></thead>
+          <tbody>
+            <tr class="border-b border-stnr-border/50"><td>Até 1.000 km</td><td class="text-right">25%</td><td class="text-right">3%</td><td class="text-right">12%</td></tr>
+            <tr><td>Acima de 1.000 km</td><td class="text-right">40%</td><td class="text-right">4%</td><td class="text-right">20%</td></tr>
+          </tbody>
+        </table>
+        <p class="text-stnr-muted mt-2"><strong>1c:</strong> aspirantes ao ministério e obreiros aspirantes não recebem esse auxílio no chamado inicial; nos chamados posteriores, recebem 50% dos percentuais. <strong>1a:</strong> hospedagem e diárias até 10 dias após a chegada (5 dias para aspirantes).</p>
+      </div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="font-semibold text-stnr-accent">Y 20 25 S 2c – Bens e móveis do lar (p. 798–799)</p>
+        <p class="text-stnr-muted mt-1">Pesos máximos: casado 2.725 kg; solteiro 1.800 kg; recém-formado casado 1.365 kg; recém-formado solteiro 335 kg; por filho dependente, 335 kg (recém-formado: 225 kg). Sem peso na guia: 160 kg por m³. Terrestre/marítimo: kg líquidos; aéreo: kg brutos. Caminhão fechado exclusivo: sem pagamento de embalagem. Compensação por kg não despachado: 0,25% do FPE (outro país) ou 0,09% do FPE (Uniões do mesmo país); não há compensação em contêiner ou caminhão fechado; nunca maior que o custo do transporte da mudança.</p>
+      </div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="font-semibold text-stnr-accent">Y 20 25 S 3 e 4 – Jubilados e desvinculados (p. 799–800) · E 45 63 S</p>
+        <p class="text-stnr-muted mt-1">O obreiro que se jubila pelo IAJA/PPG “terá direito à mudança e à depreciação correspondente” até a localidade escolhida dentro do Campo-base (fora dele, até o custo equivalente). O obreiro desvinculado não recebe ajuda de mudança (Y 40 S). Pela E 45 63 S, as despesas de transferência são amortizadas proporcionalmente em 5 anos.</p>
+      </div>
+    </div>
+    <p class="text-xs text-stnr-muted mt-4">Informe o FPE vigente do país de destino. Os resultados são de apoio e não substituem a análise da tesouraria.</p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const brl = v => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const n = id => parseFloat($(id).value) || 0;
+const pctf = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+const KEY = 'stnr_depreciacao_mudanca';
+const FIELDS = ['obreiro','trajeto','fpe','tipoMud','civil','filhos','dist','categoria','via','kgDesp','m3','custoTransp','totDesp','dtIni','dtRef'];
+let res = { dep:0, comp:0 };
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)) || {}; FIELDS.forEach(f => { if (s[f] !== undefined) $(f).value = s[f]; }); $('recem').checked = !!s.recem; } catch {}
+}
+function persist() { const s = { recem: $('recem').checked }; FIELDS.forEach(f => s[f] = $(f).value); localStorage.setItem(KEY, JSON.stringify(s)); }
+
+function render() {
+  const fpe = n('fpe'), casado = $('civil').value === 'casado', filhos = Math.max(0, Math.floor(n('filhos')));
+  const longe = n('dist') > 1000, cat = $('categoria').value, tipo = $('tipoMud').value, recem = $('recem').checked;
+
+  // ---- 2. Depreciação (Y 20 25 S 1b / 1c) ----
+  const base = casado ? (longe ? 40 : 25) : (longe ? 20 : 12);
+  const porFilho = longe ? 4 : 3;
+  const fator = cat === 'aspIni' ? 0 : cat === 'aspPost' ? 0.5 : 1;
+  const rows = [[`Obreiro ${casado ? 'casado' : 'solteiro'} (${longe ? 'acima de' : 'até'} 1.000 km)`, base]];
+  if (filhos) rows.push([`${filhos} filho(s) dependente(s) × ${porFilho}%`, filhos * porFilho]);
+  const pctBruto = rows.reduce((s, r) => s + r[1], 0);
+  if (fator !== 1) rows.push([cat === 'aspIni' ? 'Aspirante – chamado inicial (1c)' : 'Aspirante – chamado posterior: 50% (1c)', -(pctBruto * (1 - fator))]);
+  const pct = pctBruto * fator;
+  res.dep = fpe * pct / 100;
+  $('tbDep').innerHTML = rows.map(([t, p]) => `<tr class="border-b border-stnr-border/50"><td>${t}</td><td class="text-right">${pctf(p)}</td><td class="text-right">${brl(fpe * p / 100)}</td></tr>`).join('')
+    + `<tr class="font-bold"><td>Total</td><td class="text-right">${pctf(pct)}</td><td class="text-right">${brl(res.dep)}</td></tr>`;
+  $('outDep').textContent = brl(res.dep);
+  $('outDepPct').textContent = `${pctf(pct)} × FPE ${brl(fpe)}`;
+
+  // ---- 3. Quilos (Y 20 25 S 2c) ----
+  const kgMax = (recem ? (casado ? 1365 : 335) : (casado ? 2725 : 1800)) + filhos * (recem ? 225 : 335);
+  $('kgMax').value = kgMax.toLocaleString('pt-BR') + ' kg';
+  const mem = [], al = [];
+  const m3 = n('m3');
+  const kgDesp = m3 > 0 ? m3 * 160 : n('kgDesp');
+  mem.push(`Peso máximo: ${recem ? 'recém-formado ' : ''}${casado ? 'casado' : 'solteiro'}${filhos ? ` + ${filhos} filho(s) × ${recem ? 225 : 335} kg` : ''} = ${kgMax.toLocaleString('pt-BR')} kg`);
+  if (m3 > 0) mem.push(`Guia sem peso: ${m3.toLocaleString('pt-BR')} m³ × 160 kg = ${kgDesp.toLocaleString('pt-BR')} kg`);
+  else mem.push(`Kg despachados: ${kgDesp.toLocaleString('pt-BR')} kg`);
+  if (kgDesp > kgMax) al.push(['amber', `Excesso de ${(kgDesp - kgMax).toLocaleString('pt-BR')} kg: embalagem e frete do excesso ficam por conta do obreiro.`]);
+
+  res.comp = 0;
+  if (tipo === 'intra') {
+    al.push(['amber', 'Mudança intra/intercampo ou intra/interunião: o regulamento não prevê compensação por quilos não usados; aplica-se a depreciação (1b).']);
+  } else if ($('via').value === 'fechado') {
+    al.push(['amber', 'Contêiner ou caminhão fechado: não há compensação por quilos não usados (2c3a). Caminhão fechado exclusivo também não paga embalagem (2c2e).']);
+  } else {
+    const kgNao = Math.max(0, kgMax - kgDesp);
+    const taxa = tipo === 'pais' ? 0.25 : 0.09;
+    res.comp = kgNao * fpe * taxa / 100;
+    mem.push(`Kg não usados: ${kgMax.toLocaleString('pt-BR')} − ${kgDesp.toLocaleString('pt-BR')} = ${kgNao.toLocaleString('pt-BR')} kg`);
+    mem.push(`${kgNao.toLocaleString('pt-BR')} kg × ${pctf(taxa)} × FPE ${brl(fpe)} = ${brl(res.comp)}`);
+    const teto = n('custoTransp');
+    if (teto > 0 && res.comp > teto) { mem.push(`Limitado ao custo do transporte da mudança: ${brl(teto)}`); res.comp = teto; }
+    else if (!teto && kgNao > 0) al.push(['amber', 'Informe o custo do transporte da mudança completa para conferir o teto da compensação (2c).']);
+  }
+  $('memKg').innerHTML = mem.map(m => `<li>${m}</li>`).join('');
+  $('alertKg').innerHTML = al.map(([c, t]) => `<p class="${c === 'red' ? 'text-red-400' : 'text-amber-400'}">⚠ ${t}</p>`).join('');
+  $('outKg').textContent = brl(res.comp);
+
+  const cmp = $('comparativo');
+  $('boxDep').classList.remove('best'); $('boxKg').classList.remove('best');
+  if (res.comp > 0 || (tipo !== 'intra' && $('via').value !== 'fechado')) {
+    const melhorDep = res.dep >= res.comp;
+    (melhorDep ? $('boxDep') : $('boxKg')).classList.add('best');
+    cmp.classList.remove('hidden');
+    cmp.innerHTML = `<strong>Não acumuláveis:</strong> a depreciação (1b) só é paga quando não se pede compensação por quilos não usados. Mais vantajoso neste caso: <strong>${melhorDep ? 'depreciação da mudança' : 'compensação por quilos'}</strong> (${brl(Math.max(res.dep, res.comp))}).`;
+  } else cmp.classList.add('hidden');
+
+  // ---- 4. Amortização (E 45 63 S) ----
+  const tot = n('totDesp');
+  const mesesServ = mesesEntre($('dtIni').value, $('dtRef').value);
+  const pend = Math.max(0, 60 - mesesServ);
+  $('aMes').textContent = brl(tot / 60);
+  $('aServ').textContent = mesesServ === null ? '—' : `${mesesServ} de 60`;
+  $('aSaldo').textContent = mesesServ === null ? '—' : brl(tot * pend / 60);
+  $('aDesc').textContent = mesesServ === null ? '—' : `${Math.floor(pend / 2)} mês(es) (${pend} pendentes)`;
+  persist();
+}
+function mesesEntre(a, b) {
+  if (!a || !b) return null;
+  const d1 = new Date(a + 'T00:00'), d2 = new Date(b + 'T00:00');
+  let m = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
+  if (d2.getDate() < d1.getDate()) m--;
+  return Math.max(0, Math.min(60, m));
+}
+function usarTotal() {
+  const v = Math.max(res.dep, res.comp);
+  const atual = n('totDesp');
+  const add = prompt(`Despesas documentadas de frete, embalagem, seguro, passagens etc. (R$).\nSerá somado ${brl(v)} (${res.dep >= res.comp ? 'depreciação' : 'compensação'}).`, atual ? String(atual) : '0');
+  if (add === null) return;
+  $('totDesp').value = ((parseFloat(String(add).replace(',', '.')) || 0) + v).toFixed(2);
+  render();
+}
+
+load();
+if (!$('dtRef').value) $('dtRef').value = new Date().toISOString().slice(0, 10);
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', render));
+render();
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
