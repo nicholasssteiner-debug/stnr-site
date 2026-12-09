@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Depreciação de Veículo • Viagem do Obreiro (REA Y 30 S)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { stnr: {
+      bg:'#0f0f17', card:'#1a1a27', border:'#2d2d3a', accent:'#6c63ff', accentHover:'#8b85ff', muted:'rgba(255,255,255,0.7)'
+    }}, fontFamily: { sans: ['Segoe UI','Roboto','Helvetica','Arial','sans-serif'] } } } }
+  </script>
+  <style>
+    body { background:#0f0f17; }
+    .inp { width:100%; background:#0f0f17; border:1px solid #2d2d3a; border-radius:.6rem; padding:.55rem .75rem; color:#fff; font-variant-numeric:tabular-nums; }
+    .inp:focus { outline:none; border-color:#6c63ff; }
+    label.lbl { display:block; font-size:.78rem; color:rgba(255,255,255,.7); margin-bottom:.3rem; }
+    .ref { font-size:.7rem; color:#8b85ff; font-weight:600; letter-spacing:.02em; }
+    .num { font-variant-numeric:tabular-nums; }
+    table td, table th { padding:.45rem .6rem; }
+    @media print {
+      body { background:#fff !important; color:#000 !important; }
+      .no-print { display:none !important; }
+      .card { background:#fff !important; border:1px solid #999 !important; color:#000 !important; }
+      .card * { color:#000 !important; }
+    }
+  </style>
+</head>
+<body class="text-white min-h-screen font-sans pb-16">
+
+<header class="max-w-6xl mx-auto px-4 pt-8 pb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <a href="index.html" class="no-print text-sm text-stnr-muted hover:text-stnr-accent inline-flex items-center gap-1 mb-2"><i data-lucide="arrow-left" class="w-4 h-4"></i> Dashboards</a>
+    <h1 class="text-2xl md:text-3xl font-bold">Depreciação de Veículo e Viagem do Obreiro</h1>
+    <p class="text-stnr-muted text-sm mt-1">Custo do quilômetro e reembolso de viagens conforme o <strong>REA 2026</strong>, seção <strong>Y 30 S – Automóvel</strong> (Plano de Subsistência e Benefícios do Obreiro).</p>
+  </div>
+  <div class="no-print flex gap-2">
+    <button onclick="resetAll()" class="px-4 py-2 rounded-lg border border-stnr-border hover:border-stnr-accent text-sm inline-flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>Restaurar padrão</button>
+    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-stnr-accent hover:bg-stnr-accentHover text-sm inline-flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4"></i>Imprimir</button>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 grid lg:grid-cols-5 gap-6">
+
+  <!-- ============ 1. PLANILHA DO CUSTO DO KM ============ -->
+  <section class="card lg:col-span-3 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex items-center gap-2 mb-1"><i data-lucide="car" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">1. Planilha do custo do quilômetro</h2></div>
+    <p class="ref mb-4">REA Y 30 20 S, itens 2 e 4 (a–e)</p>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="sm:col-span-2">
+        <label class="lbl">Custo de um veículo médio (R$) <span class="ref">Y 30 20 S 4a</span></label>
+        <input id="vVeiculo" type="number" step="0.01" class="inp" value="90000">
+      </div>
+      <div>
+        <label class="lbl">Prazo de depreciação (meses) <span class="ref">Y 30 20 S 4a</span></label>
+        <input id="mesesDep" type="number" class="inp" value="100" readonly title="Fixado pelo regulamento: 100 meses">
+      </div>
+      <div>
+        <label class="lbl">Km mensal de referência (base de rateio) <span class="ref">Y 30 15 S 2</span></label>
+        <input id="kmBase" type="number" class="inp" value="2000">
+      </div>
+      <div>
+        <label class="lbl">Preço do combustível (R$/litro) <span class="ref">4b</span></label>
+        <input id="pComb" type="number" step="0.01" class="inp" value="6.20">
+      </div>
+      <div>
+        <label class="lbl">Consumo médio (km/litro) <span class="ref">4b</span></label>
+        <input id="consumo" type="number" step="0.1" class="inp" value="11">
+      </div>
+      <div>
+        <label class="lbl">Óleo, pneus e manutenção menor (R$/mês) <span class="ref">4b</span></label>
+        <input id="manut" type="number" step="0.01" class="inp" value="350">
+      </div>
+      <div>
+        <label class="lbl">Licenciamento + IPVA (R$/ano) <span class="ref">4c</span></label>
+        <input id="ipva" type="number" step="0.01" class="inp" value="3800">
+      </div>
+      <div>
+        <label class="lbl">Seguro obrigatório (R$/ano) <span class="ref">4d</span></label>
+        <input id="segObr" type="number" step="0.01" class="inp" value="0">
+      </div>
+      <div>
+        <label class="lbl">Bônus de manutenção – estradas não asfaltadas (%) <span class="ref">4e</span></label>
+        <input id="bonus" type="number" step="0.1" class="inp" value="0">
+      </div>
+    </div>
+
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-stnr-muted text-left border-b border-stnr-border"><th>Componente</th><th class="text-right">R$/mês</th><th class="text-right">R$/km</th><th class="text-right">%</th></tr></thead>
+        <tbody id="tbComp" class="num"></tbody>
+        <tfoot class="num font-bold border-t border-stnr-border" id="tfComp"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 2. PARÂMETROS DA UNIÃO ============ -->
+  <section class="card lg:col-span-2 bg-stnr-card border border-stnr-border rounded-2xl p-6 flex flex-col gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1"><i data-lucide="sliders-horizontal" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">2. Parâmetros da União / Campo</h2></div>
+      <p class="ref">Y 30 20 S 3 · Y 30 30 S 2 e 3</p>
+    </div>
+    <div>
+      <label class="lbl">Percentual aplicado pela União (50% a 100%)</label>
+      <input id="pctUniao" type="number" min="50" max="100" class="inp" value="100">
+      <p id="avisoPct" class="text-xs text-amber-400 mt-1 hidden">Fora da faixa permitida (50%–100%).</p>
+    </div>
+    <div>
+      <label class="lbl">Custo do km para viagens longas – planilha própria (R$/km, opcional) <span class="ref">Y 30 30 S 1</span></label>
+      <input id="kmLongaOverride" type="number" step="0.0001" class="inp" placeholder="em branco = usa o km do veículo autorizado">
+    </div>
+    <div>
+      <label class="lbl">Raio de quilometragem curta (50 a 100 km) <span class="ref">Y 30 30 S 3</span></label>
+      <input id="raio" type="number" min="50" max="100" class="inp" value="100">
+    </div>
+
+    <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4 mt-auto">
+      <p class="text-xs text-stnr-muted">Custo do km (planilha)</p>
+      <p id="outKmCheio" class="text-xl font-bold num">—</p>
+      <p class="text-xs text-stnr-muted mt-3">Tarifa do km – veículo autorizado (após % da União)</p>
+      <p id="outKmAut" class="text-3xl font-bold text-stnr-accent num">—</p>
+      <p class="text-xs text-stnr-muted mt-3">Depreciação mensal do veículo médio (÷ 100 meses)</p>
+      <p id="outDepMes" class="text-lg font-semibold num">—</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. CALCULADORA DE VIAGEM ============ -->
+  <section class="card lg:col-span-5 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex items-center gap-2 mb-1"><i data-lucide="route" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">3. Cálculo da viagem / reembolso</h2></div>
+    <p class="ref mb-4">Y 30 10 S · Y 30 20 S 4, 5 · Y 30 30 S 4, 5, 6</p>
+
+    <div class="grid md:grid-cols-4 gap-4">
+      <div class="md:col-span-2">
+        <label class="lbl">Tipo de uso</label>
+        <select id="tipo" class="inp">
+          <option value="autorizado">Veículo autorizado – uso regular (100%) · Y 30 20 S 4</option>
+          <option value="naoAutorizado">Obreiro sem veículo autorizado, a pedido (150%) · Y 30 20 S 5</option>
+          <option value="longa">Viagem de longa distância em lugar do avião · Y 30 30 S</option>
+          <option value="particular">Uso particular de veículo da Organização (paga o dobro) · Y 30 10 S</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Obreiro</label>
+        <input id="obreiro" class="inp" placeholder="Nome">
+      </div>
+      <div>
+        <label class="lbl">Data</label>
+        <input id="data" type="date" class="inp">
+      </div>
+      <div class="md:col-span-2">
+        <label class="lbl">Trajeto (rota mais direta) <span class="ref">Y 30 30 S 4</span></label>
+        <input id="trajeto" class="inp" placeholder="Ex.: Cidade A → Cidade B → Cidade A">
+      </div>
+      <div>
+        <label class="lbl">Km percorridos (ida + volta)</label>
+        <input id="km" type="number" class="inp" value="0">
+      </div>
+      <div id="boxCota">
+        <label class="lbl">Cota mensal de km atribuída <span class="ref">Y 30 20 S 4</span></label>
+        <input id="cota" type="number" class="inp" placeholder="sem limite">
+      </div>
+      <div id="boxAcomp">
+        <label class="lbl">Acompanhantes <span class="ref">Y 30 30 S 4b</span></label>
+        <select id="acomp" class="inp">
+          <option value="0">Viaja só – 100%</option>
+          <option value="1">1 acompanhante – 115%</option>
+          <option value="2">2 ou mais – 130%</option>
+        </select>
+      </div>
+      <div id="boxPedagio">
+        <label class="lbl">Pedágio / barcaça / balsa (R$) <span class="ref">Y 30 30 S 4c</span></label>
+        <input id="pedagio" type="number" step="0.01" class="inp" value="0">
+      </div>
+      <div id="boxAviao">
+        <label class="lbl">Custo da passagem aérea mais econômica do grupo (R$) <span class="ref">Y 30 30 S 5</span></label>
+        <input id="aviao" type="number" step="0.01" class="inp" placeholder="obrigatório acima de 500 km">
+      </div>
+      <div id="boxRateio">
+        <label class="lbl">Obreiros em viagem oficial no mesmo carro <span class="ref">Y 30 30 S 6</span></label>
+        <input id="nObreiros" type="number" min="1" class="inp" value="1">
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4 mt-6">
+      <div class="md:col-span-2 rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="text-sm font-semibold mb-2">Memória de cálculo</p>
+        <ol id="memoria" class="text-sm text-stnr-muted space-y-1 list-decimal pl-5 num"></ol>
+        <div id="alertas" class="mt-3 space-y-1 text-xs"></div>
+      </div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-accent p-4 flex flex-col">
+        <p class="text-xs text-stnr-muted" id="lblTotal">Valor a reembolsar</p>
+        <p id="outTotal" class="text-3xl font-bold text-stnr-accent num">R$ 0,00</p>
+        <p class="text-xs text-stnr-muted mt-2">Dos quais depreciação do veículo</p>
+        <p id="outDepViagem" class="text-lg font-semibold num">R$ 0,00</p>
+        <p class="text-xs text-stnr-muted mt-2" id="lblPorObreiro">Por obreiro</p>
+        <p id="outPorObreiro" class="text-lg font-semibold num">R$ 0,00</p>
+        <button onclick="salvar()" class="no-print mt-auto pt-2"><span class="w-full block px-4 py-2 rounded-lg bg-stnr-accent hover:bg-stnr-accentHover text-sm">Registrar lançamento</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. LANÇAMENTOS ============ -->
+  <section class="card lg:col-span-5 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2"><i data-lucide="list" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">4. Lançamentos registrados</h2></div>
+      <div class="no-print flex gap-2">
+        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg border border-stnr-border hover:border-stnr-accent text-xs">Exportar CSV</button>
+        <button onclick="limparLanc()" class="px-3 py-1.5 rounded-lg border border-stnr-border hover:border-red-500 text-xs">Limpar</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead><tr class="text-stnr-muted text-left border-b border-stnr-border">
+          <th>Data</th><th>Obreiro</th><th>Tipo</th><th>Trajeto</th><th class="text-right">Km</th><th class="text-right">R$/km</th><th class="text-right">Depreciação</th><th class="text-right">Total</th><th class="no-print"></th>
+        </tr></thead>
+        <tbody id="tbLanc" class="num"></tbody>
+        <tfoot id="tfLanc" class="num font-bold border-t border-stnr-border"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 5. REFERÊNCIA ============ -->
+  <section class="card lg:col-span-5 bg-stnr-card border border-stnr-border rounded-2xl p-6">
+    <div class="flex items-center gap-2 mb-3"><i data-lucide="book-marked" class="w-5 h-5 text-stnr-accent"></i><h2 class="text-lg font-bold">Referência normativa</h2></div>
+    <p class="text-sm text-stnr-muted mb-4">
+      DIVISÃO SUL-AMERICANA DA IGREJA ADVENTISTA DO SÉTIMO DIA. <em>Regulamentos Eclesiástico-Administrativos – REA 2026</em>.
+      Seção Y – Plano de Subsistência e Benefícios do Obreiro, <strong>Y 30 S – Automóvel</strong>, p. 824–828.
+    </p>
+    <div class="grid md:grid-cols-2 gap-4 text-sm">
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="font-semibold text-stnr-accent">Y 30 10 S – Veículos de propriedade da Igreja (p. 824–825)</p>
+        <p class="text-stnr-muted mt-1">Uso particular, só em emergência e com autorização: o usuário paga <strong>o dobro da taxa por quilômetro</strong> fixada para veículos autorizados. As administrações devem fazer a devida reserva para a depreciação dos veículos oficiais.</p>
+      </div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="font-semibold text-stnr-accent">Y 30 15 S – Automóvel autorizado (p. 825)</p>
+        <p class="text-stnr-muted mt-1">Cada União define a média mensal de km que justifica um veículo autorizado. Capelão ordenado e aspirante ao ministério: no mínimo 70% do auxílio do pastor distrital; capelão aspirante: no mínimo 50%.</p>
+      </div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="font-semibold text-stnr-accent">Y 30 20 S – Uso do veículo do obreiro (p. 825–826)</p>
+        <p class="text-stnr-muted mt-1">A planilha do custo do km é aprovada pela Comissão de Orçamentos e Finanças da DSA; a União aplica de 50% a 100%. A ajuda por km inclui: <strong>(a) “a depreciação do veículo, tomando como referência o custo de um veículo médio, depreciado no transcurso de 100 meses”</strong>; (b) combustível, óleo, pneus e manutenção menor; (c) licenciamento e IPVA; (d) seguro obrigatório; (e) bônus de manutenção para estradas não asfaltadas. Obreiro sem veículo autorizado, a pedido: 150% da tarifa.</p>
+      </div>
+      <div class="rounded-xl bg-stnr-bg border border-stnr-border p-4">
+        <p class="font-semibold text-stnr-accent">Y 30 30 S – Viagens de longa distância (p. 827–828)</p>
+        <p class="text-stnr-muted mt-1">Raio de km curta definido pela União (50 a 100 km). Rota mais direta. Só: 100%; com 1 acompanhante: 115%; com 2 ou mais: 130% do valor do km do veículo autorizado. Pedágio, barcaça e balsa reembolsados. Acima de 500 km, o reembolso não pode superar o custo da viagem aérea mais econômica. Vários obreiros no mesmo carro: custo dividido proporcionalmente.</p>
+      </div>
+    </div>
+    <p class="text-xs text-stnr-muted mt-4">Os valores padrão desta tela são apenas exemplos. Use os valores da planilha oficial aprovada pela DSA e do percentual votado pela sua União.</p>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const brl = v => (isFinite(v) ? v : 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const brl4 = v => 'R$ ' + (isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits:4, maximumFractionDigits:4 });
+const n = id => parseFloat($(id).value) || 0;
+const KEY = 'stnr_depreciacao_obreiro';
+const PARAMS = ['vVeiculo','kmBase','pComb','consumo','manut','ipva','segObr','bonus','pctUniao','kmLongaOverride','raio','cota'];
+const TIPOS = { autorizado:'Veíc. autorizado', naoAutorizado:'Sem veíc. autorizado (150%)', longa:'Viagem longa', particular:'Uso particular (2×)' };
+let state = { lanc: [] };
+let ultimo = null;
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) state = s; } catch {}
+  if (state.params) PARAMS.forEach(p => { if (state.params[p] !== undefined) $(p).value = state.params[p]; });
+  if (!Array.isArray(state.lanc)) state.lanc = [];
+}
+function persist() {
+  state.params = {}; PARAMS.forEach(p => state.params[p] = $(p).value);
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+function planilha() {
+  const kmBase = n('kmBase') || 1;
+  const depMes = n('vVeiculo') / 100;                   // Y 30 20 S 4a
+  const combMes = n('consumo') ? (n('pComb') / n('consumo')) * kmBase : 0; // 4b
+  const manutMes = n('manut') * (1 + n('bonus') / 100); // 4b + 4e
+  const ipvaMes = n('ipva') / 12;                        // 4c
+  const segMes = n('segObr') / 12;                       // 4d
+  const comps = [
+    ['a) Depreciação do veículo médio (÷100 meses)', depMes],
+    ['b) Combustível', combMes],
+    ['b/e) Óleo, pneus, manutenção' + (n('bonus') ? ` (+${n('bonus')}% bônus)` : ''), manutMes],
+    ['c) Licenciamento e IPVA', ipvaMes],
+    ['d) Seguro obrigatório', segMes],
+  ];
+  const totalMes = comps.reduce((s, c) => s + c[1], 0);
+  const kmCheio = totalMes / kmBase;
+  const pct = n('pctUniao') / 100;
+  return { comps, totalMes, kmBase, kmCheio, pct, kmAut: kmCheio * pct, depKm: depMes / kmBase * pct, depMes };
+}
+
+function render() {
+  const p = planilha();
+  $('tbComp').innerHTML = p.comps.map(([nome, v]) =>
+    `<tr class="border-b border-stnr-border/50"><td>${nome}</td><td class="text-right">${brl(v)}</td><td class="text-right">${brl4(v / p.kmBase)}</td><td class="text-right">${p.totalMes ? (v / p.totalMes * 100).toFixed(1) : '0'}%</td></tr>`).join('');
+  $('tfComp').innerHTML = `<tr><td>Custo do km (planilha, ${p.kmBase.toLocaleString('pt-BR')} km/mês)</td><td class="text-right">${brl(p.totalMes)}</td><td class="text-right">${brl4(p.kmCheio)}</td><td class="text-right">100%</td></tr>`;
+  $('outKmCheio').textContent = brl4(p.kmCheio) + ' /km';
+  $('outKmAut').textContent = brl4(p.kmAut) + ' /km';
+  $('outDepMes').textContent = brl(p.depMes);
+  $('avisoPct').classList.toggle('hidden', n('pctUniao') >= 50 && n('pctUniao') <= 100);
+
+  // ---- viagem ----
+  const tipo = $('tipo').value;
+  const show = (id, on) => $(id).classList.toggle('hidden', !on);
+  show('boxCota', tipo === 'autorizado');
+  show('boxAcomp', tipo === 'longa');
+  show('boxPedagio', tipo === 'longa');
+  show('boxAviao', tipo === 'longa');
+  show('boxRateio', tipo === 'longa');
+
+  const km = n('km');
+  const mem = [], alertas = [];
+  let fator = 1, kmPago = km, tarifaBase = p.kmAut, total, pedagio = 0, nOb = 1;
+  mem.push(`Tarifa do km do veículo autorizado: ${brl4(p.kmCheio)} × ${(p.pct * 100).toFixed(0)}% (União) = ${brl4(p.kmAut)}`);
+
+  if (tipo === 'autorizado') {
+    const cota = n('cota');
+    if (cota > 0 && km > cota) { kmPago = cota; alertas.push(['amber', `Km excede a cota atribuída: pagos apenas ${cota} km (Y 30 20 S 4).`]); }
+  } else if (tipo === 'naoAutorizado') {
+    fator = 1.5;
+  } else if (tipo === 'particular') {
+    fator = 2;
+  } else if (tipo === 'longa') {
+    const ov = parseFloat($('kmLongaOverride').value);
+    if (ov > 0) { tarifaBase = ov * p.pct; mem.push(`Planilha própria de viagens longas: ${brl4(ov)} × ${(p.pct * 100).toFixed(0)}% = ${brl4(tarifaBase)}`); }
+    fator = [1, 1.15, 1.3][+$('acomp').value];
+    pedagio = n('pedagio');
+    nOb = Math.max(1, Math.floor(n('nObreiros')));
+    if (km > 0 && km <= n('raio')) alertas.push(['amber', `Distância dentro do raio de km curta (${n('raio')} km): normalmente é tratada como quilometragem regular, não como viagem longa (Y 30 30 S 3).`]);
+  }
+
+  const tarifa = tarifaBase * fator;
+  if (fator !== 1) mem.push(`Fator aplicado: ${(fator * 100).toFixed(0)}% → ${brl4(tarifa)} por km`);
+  const valorKm = kmPago * tarifa;
+  mem.push(`${kmPago.toLocaleString('pt-BR')} km × ${brl4(tarifa)} = ${brl(valorKm)}`);
+  total = valorKm;
+  if (pedagio) { total += pedagio; mem.push(`+ Pedágio/barcaça/balsa: ${brl(pedagio)} → ${brl(total)}`); }
+
+  if (tipo === 'longa' && km > 500) {
+    const aviao = n('aviao');
+    if (aviao > 0) {
+      if (total > aviao) { mem.push(`Limite Y 30 30 S 5: reembolso limitado ao custo aéreo ${brl(aviao)}`); total = aviao; }
+      else mem.push(`Dentro do limite do custo aéreo (${brl(aviao)})`);
+    } else alertas.push(['red', 'Viagem acima de 500 km: informe o custo da passagem aérea mais econômica para aplicar o teto (Y 30 30 S 5).']);
+  }
+
+  // depreciação contida no valor do km (proporcional)
+  const propDep = p.kmCheio ? (p.comps[0][1] / p.kmBase) / p.kmCheio : 0;
+  const depViagem = Math.min(total - pedagio, valorKm) * propDep;
+  mem.push(`Parcela de depreciação embutida: ${(propDep * 100).toFixed(1)}% do valor por km = ${brl(depViagem)}`);
+  if (nOb > 1) mem.push(`Rateio entre ${nOb} obreiros (Y 30 30 S 6): ${brl(total / nOb)} cada`);
+
+  $('memoria').innerHTML = mem.map(m => `<li>${m}</li>`).join('');
+  $('alertas').innerHTML = alertas.map(([c, t]) => `<p class="${c === 'red' ? 'text-red-400' : 'text-amber-400'}">⚠ ${t}</p>`).join('');
+  $('lblTotal').textContent = tipo === 'particular' ? 'Valor a pagar à entidade' : 'Valor a reembolsar';
+  $('outTotal').textContent = brl(total);
+  $('outDepViagem').textContent = brl(depViagem);
+  $('outPorObreiro').textContent = brl(total / nOb);
+  $('lblPorObreiro').textContent = nOb > 1 ? `Por obreiro (${nOb})` : 'Por obreiro';
+
+  ultimo = { data: $('data').value, obreiro: $('obreiro').value.trim(), tipo, trajeto: $('trajeto').value.trim(), km, tarifa, dep: depViagem, total };
+  renderLanc();
+  persist();
+}
+
+function renderLanc() {
+  const fd = d => d ? d.split('-').reverse().join('/') : '';
+  $('tbLanc').innerHTML = state.lanc.length ? state.lanc.map((l, i) => `<tr class="border-b border-stnr-border/50">
+    <td>${fd(l.data)}</td><td>${esc(l.obreiro)}</td><td>${TIPOS[l.tipo]}</td><td>${esc(l.trajeto)}</td>
+    <td class="text-right">${l.km.toLocaleString('pt-BR')}</td><td class="text-right">${brl4(l.tarifa)}</td>
+    <td class="text-right">${brl(l.dep)}</td><td class="text-right">${brl(l.total)}</td>
+    <td class="no-print text-right"><button onclick="del(${i})" class="text-red-400 hover:text-red-300 text-xs">excluir</button></td></tr>`).join('')
+    : `<tr><td colspan="9" class="text-center text-stnr-muted py-6">Nenhum lançamento.</td></tr>`;
+  const s = k => state.lanc.reduce((a, l) => a + l[k], 0);
+  $('tfLanc').innerHTML = state.lanc.length ? `<tr><td colspan="4">Totais</td><td class="text-right">${s('km').toLocaleString('pt-BR')}</td><td></td><td class="text-right">${brl(s('dep'))}</td><td class="text-right">${brl(s('total'))}</td><td></td></tr>` : '';
+}
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+function salvar() {
+  if (!ultimo || !ultimo.km) return alert('Informe os km percorridos.');
+  state.lanc.push({ ...ultimo }); persist(); renderLanc();
+}
+function del(i) { state.lanc.splice(i, 1); persist(); renderLanc(); }
+function limparLanc() { if (confirm('Apagar todos os lançamentos?')) { state.lanc = []; persist(); renderLanc(); } }
+function resetAll() { if (confirm('Restaurar os parâmetros padrão? (os lançamentos são mantidos)')) { delete state.params; localStorage.setItem(KEY, JSON.stringify(state)); location.reload(); } }
+function exportCSV() {
+  const f = v => v.toFixed(2).replace('.', ',');
+  const rows = [['Data','Obreiro','Tipo','Trajeto','Km','R$/km','Depreciação','Total']]
+    .concat(state.lanc.map(l => [l.data, l.obreiro, TIPOS[l.tipo], l.trajeto, l.km, l.tarifa.toFixed(4).replace('.', ','), f(l.dep), f(l.total)]));
+  const csv = '﻿' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'depreciacao-viagens-obreiro.csv'; a.click();
+}
+
+load();
+$('data').value = new Date().toISOString().slice(0, 10);
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', render));
+render();
+lucide.createIcons();
+</script>
+</body>
+</html>
