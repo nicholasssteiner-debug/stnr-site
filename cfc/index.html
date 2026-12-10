@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exame de Suficiência CFC — Guia de estudo e simulado comentado</title>
+<meta name="description" content="Quanto cai de cada matéria no Exame de Suficiência do CFC, onde focar, simulado comentado e a prova real 2026.1 resolvida questão por questão.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{--bg:#f6f6fb;--sheet:#fff;--ink:#1b1b2b;--muted:#5d5f74;--rule:#e2e2ee;--accent:#6c63ff;--accent-soft:#eeedff;--bar:#c4c3d4;
+--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f17;--sheet:#171723;--ink:#e8e8f2;--muted:#a0a2b8;--rule:#2a2a3c;--accent:#8b84ff;--accent-soft:#232041;--bar:#4a4a60}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--fb);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.top{max-width:1180px;margin:0 auto;padding:18px 20px 0;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.top a{color:var(--muted);text-decoration:none} .top a:hover{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 20px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px}
+nav.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14px}
+nav.toc .h{font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:12px;margin:8px 0}
+nav.toc ul{list-style:none;margin:0;padding:0} nav.toc li{margin:2px 0}
+nav.toc a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none}
+nav.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+main{min-width:0;overflow-wrap:anywhere;background:var(--sheet);border:1px solid var(--rule);border-radius:18px;padding:36px 44px}
+h1{font:800 clamp(28px,4vw,40px)/1.15 var(--fd);margin:0 0 6px}
+h2{font:700 26px/1.25 var(--fd);margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--rule);scroll-margin-top:16px}
+h3{font:700 19px/1.3 var(--fd);margin:32px 0 8px;color:var(--accent)}
+a{color:var(--accent)}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.figure{margin:18px 0} .chart{width:100%;height:auto}
+.chart .t1{fill:var(--ink)} .chart .t2{fill:var(--muted)} .chart .grid{stroke:var(--rule)}
+.chart .bar{fill:var(--bar)} .chart .accent{fill:var(--accent)} .chart .wh{stroke:var(--ink);stroke-width:1.5}
+figcaption{font-size:13px;color:var(--muted)}
+details.res{margin:8px 0 26px;border:1px solid var(--rule);border-radius:12px;background:var(--bg)}
+details.res summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--accent);list-style:none}
+details.res summary::-webkit-details-marker{display:none}
+details.res summary::before{content:"▸ ";} details.res[open] summary::before{content:"▾ ";}
+.res-body{padding:0 16px 10px}
+.res-body ul{padding-left:20px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tools button{font:500 14px var(--fb);border:1px solid var(--rule);background:var(--sheet);color:var(--ink);padding:7px 12px;border-radius:9px;cursor:pointer}
+.tools button:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)} nav.toc a{white-space:normal} nav.toc{position:static;max-height:none} main{padding:24px 18px}}
+@media print{nav.toc,.top,.tools{display:none} .wrap{display:block} main{border:0} details.res{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top"><a href="/">← stnr.com.br</a><span style="color:var(--muted)">Material de estudo</span></div>
+<div class="wrap">
+<nav class="toc"><div class="h">Nesta página</div><div class="toc">
+<ul>
+<li><a href="#como-e-a-prova">Como é a prova</a></li>
+<li><a href="#quanto-cai-de-cada-assunto">Quanto cai de cada assunto</a></li>
+<li><a href="#dificuldade-e-onde-focar">Dificuldade e onde focar</a></li>
+<li><a href="#parte-1-simulado-com-questoes-criadas-30">Parte 1 — Simulado com questões criadas (30)</a></li>
+<li><a href="#parte-1-gabarito-comentado">Parte 1 — Gabarito comentado</a></li>
+<li><a href="#parte-2-prova-real-1o-exame-de-suficiencia-2026-fgv">Parte 2 — Prova real: 1º Exame de Suficiência 2026 (FGV)</a></li>
+<li><a href="#fontes-e-provas-oficiais">Fontes e provas oficiais</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<h1 id="exame-de-suficiencia-cfc-guia-de-estudo-e-simulado-comentado">Exame de Suficiência CFC — Guia de estudo e simulado comentado</h1>
+<p><em>Atualizado em 10/12/2026</em></p><div class="tools"><button type="button" onclick="document.querySelectorAll('details.res').forEach(d=>d.open=true)">Abrir todas as resoluções</button><button type="button" onclick="document.querySelectorAll('details.res').forEach(d=>d.open=false)">Fechar todas</button></div>
+<h2 id="como-e-a-prova">Como é a prova</h2>
+<p>São 50 questões objetivas de múltipla escolha, 1 ponto cada; passa quem acerta 25 (50%), sem nota mínima por disciplina. A banca é a FGV, e em 2026 houve pela primeira vez três edições no ano.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Detalhe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Questões</td>
+<td>50 objetivas, 1 ponto cada</td>
+</tr>
+<tr>
+<td>Aprovação</td>
+<td>25 acertos, sem mínimo por matéria</td>
+</tr>
+<tr>
+<td>Banca</td>
+<td>FGV</td>
+</tr>
+<tr>
+<td>Áreas do edital</td>
+<td>13 áreas de conhecimento (Edital nº 03/2026), sem quantidade fixa por área</td>
+</tr>
+<tr>
+<td>Aprovação nacional recente</td>
+<td>27,30% na 1ª edição de 2026 (12.614 de 42.535 presentes, segundo o CRC-MS)</td>
+</tr>
+</tbody>
+</table>
+<p>Consequência prática: como não há mínimo por matéria, a estratégia é garantir as matérias que mais caem e as questões "baratas" (Ética, Legislação, Teoria/NBC) e não se desesperar com Atuária ou Perícia.</p>
+<h2 id="quanto-cai-de-cada-assunto">Quanto cai de cada assunto</h2>
+<p>Em média, Contabilidade Geral responde por cerca de 19 das 50 questões; somando Teoria/NBC, Custos, Direito e Setor Público chega-se a umas 34 — mais que o necessário para passar.</p>
+<figure class="figure"><svg class="chart" viewBox="0 0 760 500" role="img" aria-label="Questões por matéria no Exame de Suficiência CFC" font-size="12"><text x="20" y="26" font-size="16" font-weight="600" class="t1">Contabilidade Geral sozinha vale quase 4 de cada 10 questões</text><text x="20" y="48" class="t2">Média de questões por prova (barra) e faixa observada (traço), provas FGV 2023–2026. Contabilidade Geral ≈ 38% da prova.</text><line x1="290.0" x2="290.0" y1="62" y2="460" class="grid"/><text x="290.0" y="478" text-anchor="middle" class="t2">0</text><line x1="392.5" x2="392.5" y1="62" y2="460" class="grid"/><text x="392.5" y="478" text-anchor="middle" class="t2">5</text><line x1="495.0" x2="495.0" y1="62" y2="460" class="grid"/><text x="495.0" y="478" text-anchor="middle" class="t2">10</text><line x1="597.5" x2="597.5" y1="62" y2="460" class="grid"/><text x="597.5" y="478" text-anchor="middle" class="t2">15</text><line x1="700.0" x2="700.0" y1="62" y2="460" class="grid"/><text x="700.0" y="478" text-anchor="middle" class="t2">20</text><text x="280" y="89.0" text-anchor="end" class="t1">Contabilidade Geral / Societária</text><rect x="290" y="76.0" width="385.4" height="18" class="bar accent"><title>Contabilidade Geral / Societária: média 18,8 (faixa 17–20)</title></rect><line x1="638.5" x2="700.0" y1="85.0" y2="85.0" class="wh"/><line x1="638.5" x2="638.5" y1="80.0" y2="90.0" class="wh"/><line x1="700.0" x2="700.0" y1="80.0" y2="90.0" class="wh"/><text x="708.0" y="89.0" class="t1" font-weight="600">18,8</text><text x="280" y="119.0" text-anchor="end" class="t1">Teoria da Contabilidade e NBCs</text><rect x="290" y="106.0" width="86.1" height="18" class="bar"><title>Teoria da Contabilidade e NBCs: média 4,2 (faixa 3–7)</title></rect><line x1="351.5" x2="433.5" y1="115.0" y2="115.0" class="wh"/><line x1="351.5" x2="351.5" y1="110.0" y2="120.0" class="wh"/><line x1="433.5" x2="433.5" y1="110.0" y2="120.0" class="wh"/><text x="441.5" y="119.0" class="t1">4,2</text><text x="280" y="149.0" text-anchor="end" class="t1">Contabilidade de Custos</text><rect x="290" y="136.0" width="84.1" height="18" class="bar"><title>Contabilidade de Custos: média 4,1 (faixa 3–5)</title></rect><line x1="351.5" x2="392.5" y1="145.0" y2="145.0" class="wh"/><line x1="351.5" x2="351.5" y1="140.0" y2="150.0" class="wh"/><line x1="392.5" x2="392.5" y1="140.0" y2="150.0" class="wh"/><text x="400.5" y="149.0" class="t1">4,1</text><text x="280" y="179.0" text-anchor="end" class="t1">Noções de Direito e Legislação</text><rect x="290" y="166.0" width="77.9" height="18" class="bar"><title>Noções de Direito e Legislação: média 3,8 (faixa 3–4)</title></rect><line x1="351.5" x2="372.0" y1="175.0" y2="175.0" class="wh"/><line x1="351.5" x2="351.5" y1="170.0" y2="180.0" class="wh"/><line x1="372.0" x2="372.0" y1="170.0" y2="180.0" class="wh"/><text x="380.0" y="179.0" class="t1">3,8</text><text x="280" y="209.0" text-anchor="end" class="t1">Contabilidade Aplicada ao Setor Público</text><rect x="290" y="196.0" width="65.6" height="18" class="bar"><title>Contabilidade Aplicada ao Setor Público: média 3,2 (faixa 3–4)</title></rect><line x1="351.5" x2="372.0" y1="205.0" y2="205.0" class="wh"/><line x1="351.5" x2="351.5" y1="200.0" y2="210.0" class="wh"/><line x1="372.0" x2="372.0" y1="200.0" y2="210.0" class="wh"/><text x="380.0" y="209.0" class="t1">3,2</text><text x="280" y="239.0" text-anchor="end" class="t1">Auditoria Contábil</text><rect x="290" y="226.0" width="51.2" height="18" class="bar"><title>Auditoria Contábil: média 2,5 (faixa 2–3)</title></rect><line x1="331.0" x2="351.5" y1="235.0" y2="235.0" class="wh"/><line x1="331.0" x2="331.0" y1="230.0" y2="240.0" class="wh"/><line x1="351.5" x2="351.5" y1="230.0" y2="240.0" class="wh"/><text x="359.5" y="239.0" class="t1">2,5</text><text x="280" y="269.0" text-anchor="end" class="t1">Ética e Legislação Profissional</text><rect x="290" y="256.0" width="51.2" height="18" class="bar"><title>Ética e Legislação Profissional: média 2,5 (faixa 2–4)</title></rect><line x1="331.0" x2="372.0" y1="265.0" y2="265.0" class="wh"/><line x1="331.0" x2="331.0" y1="260.0" y2="270.0" class="wh"/><line x1="372.0" x2="372.0" y1="260.0" y2="270.0" class="wh"/><text x="380.0" y="269.0" class="t1">2,5</text><text x="280" y="299.0" text-anchor="end" class="t1">Contabilidade Gerencial</text><rect x="290" y="286.0" width="41.0" height="18" class="bar"><title>Contabilidade Gerencial: média 2 (faixa 2–3)</title></rect><line x1="331.0" x2="351.5" y1="295.0" y2="295.0" class="wh"/><line x1="331.0" x2="331.0" y1="290.0" y2="300.0" class="wh"/><line x1="351.5" x2="351.5" y1="290.0" y2="300.0" class="wh"/><text x="359.5" y="299.0" class="t1">2</text><text x="280" y="329.0" text-anchor="end" class="t1">Controladoria</text><rect x="290" y="316.0" width="41.0" height="18" class="bar"><title>Controladoria: média 2 (faixa 1–2)</title></rect><line x1="310.5" x2="331.0" y1="325.0" y2="325.0" class="wh"/><line x1="310.5" x2="310.5" y1="320.0" y2="330.0" class="wh"/><line x1="331.0" x2="331.0" y1="320.0" y2="330.0" class="wh"/><text x="339.0" y="329.0" class="t1">2</text><text x="280" y="359.0" text-anchor="end" class="t1">Matemática Financeira e Estatística</text><rect x="290" y="346.0" width="41.0" height="18" class="bar"><title>Matemática Financeira e Estatística: média 2 (faixa 1–2)</title></rect><line x1="310.5" x2="331.0" y1="355.0" y2="355.0" class="wh"/><line x1="310.5" x2="310.5" y1="350.0" y2="360.0" class="wh"/><line x1="331.0" x2="331.0" y1="350.0" y2="360.0" class="wh"/><text x="339.0" y="359.0" class="t1">2</text><text x="280" y="389.0" text-anchor="end" class="t1">Perícia Contábil</text><rect x="290" y="376.0" width="41.0" height="18" class="bar"><title>Perícia Contábil: média 2 (faixa 1–3)</title></rect><line x1="310.5" x2="351.5" y1="385.0" y2="385.0" class="wh"/><line x1="310.5" x2="310.5" y1="380.0" y2="390.0" class="wh"/><line x1="351.5" x2="351.5" y1="380.0" y2="390.0" class="wh"/><text x="359.5" y="389.0" class="t1">2</text><text x="280" y="419.0" text-anchor="end" class="t1">Língua Portuguesa Aplicada</text><rect x="290" y="406.0" width="30.8" height="18" class="bar"><title>Língua Portuguesa Aplicada: média 1,5 (faixa 1–2)</title></rect><line x1="310.5" x2="331.0" y1="415.0" y2="415.0" class="wh"/><line x1="310.5" x2="310.5" y1="410.0" y2="420.0" class="wh"/><line x1="331.0" x2="331.0" y1="410.0" y2="420.0" class="wh"/><text x="339.0" y="419.0" class="t1">1,5</text><text x="280" y="449.0" text-anchor="end" class="t1">Atuária</text><rect x="290" y="436.0" width="20.5" height="18" class="bar"><title>Atuária: média 1 (faixa 0–1)</title></rect><line x1="290.0" x2="310.5" y1="445.0" y2="445.0" class="wh"/><line x1="290.0" x2="290.0" y1="440.0" y2="450.0" class="wh"/><line x1="310.5" x2="310.5" y1="440.0" y2="450.0" class="wh"/><text x="318.5" y="449.0" class="t1">1</text></svg><figcaption>Estimativa a partir de levantamentos de cursinhos (provas 2023.1–2026.2 e 2025.1); Português e Atuária são estimativas próprias. O edital não fixa quantidades.</figcaption></figure>
+<p>A distribuição muda de edição para edição: na 2025.1, por exemplo, foram 17 de Contabilidade Geral e 7 de Teoria/NBC; em edições mais recentes Setor Público subiu de 3 para 4 e Auditoria e Ética de 2 para 3. Use os números como peso de estudo, não como garantia.</p>
+<h2 id="dificuldade-e-onde-focar">Dificuldade e onde focar</h2>
+<p>Foque primeiro onde há muitas questões e dificuldade média (Contabilidade Geral, Custos) e nas matérias "baratas" de decoreba (Ética, Teoria/NBC); deixe Atuária e Perícia por último. A coluna de prioridade combina peso na prova com esforço para aprender.</p>
+<table>
+<thead>
+<tr>
+<th>Matéria</th>
+<th>Questões (média)</th>
+<th>Dificuldade</th>
+<th>Prioridade</th>
+<th>O que mais cai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contabilidade Geral / Societária</td>
+<td>\~19</td>
+<td>Média–alta</td>
+<td>1 — máxima</td>
+<td>Lançamentos e efeito no patrimônio; estoques (CPC 16, PEPS/média); imobilizado e depreciação (CPC 27); redução ao valor recuperável (CPC 01); DFC método indireto (CPC 03); DRE e DRA/DMPL; equivalência patrimonial (CPC 18); provisões (CPC 25); arrendamento (CPC 06); receita (CPC 47); AVP e instrumentos financeiros</td>
+</tr>
+<tr>
+<td>Teoria da Contabilidade e NBCs</td>
+<td>\~4</td>
+<td>Baixa–média</td>
+<td>1</td>
+<td>Estrutura Conceitual (CPC 00): características qualitativas, definição de ativo/passivo, bases de mensuração; CPC 26 (apresentação), CPC 23 (políticas, estimativas e erros), CPC 24 (evento subsequente)</td>
+</tr>
+<tr>
+<td>Contabilidade de Custos</td>
+<td>\~4</td>
+<td>Média</td>
+<td>1</td>
+<td>Custeio por absorção × variável; ponto de equilíbrio contábil/econômico/financeiro; margem de contribuição e fator limitante; MOD, CIF e rateio; custo da produção vendida; equivalente de produção</td>
+</tr>
+<tr>
+<td>Noções de Direito e Legislação</td>
+<td>\~4</td>
+<td>Média</td>
+<td>2</td>
+<td>Lei 6.404/76 (reservas, dividendos, demonstrações obrigatórias); Código Civil (empresário, sociedades); tributário básico (fato gerador, lançamento, crédito); trabalhista básico</td>
+</tr>
+<tr>
+<td>Setor Público</td>
+<td>\~3</td>
+<td>Média–alta</td>
+<td>2</td>
+<td>Estágios da receita e da despesa; restos a pagar; regime orçamentário × patrimonial (MCASP); NBC TSP; balanços orçamentário, financeiro e patrimonial</td>
+</tr>
+<tr>
+<td>Ética e Legislação Profissional</td>
+<td>\~3</td>
+<td>Baixa</td>
+<td>1 — fácil de garantir</td>
+<td>Código de Ética (NBC PG 01): deveres, vedações, penalidades (advertência, censura); DL 9.295/46; Resolução de registro e infrações</td>
+</tr>
+<tr>
+<td>Auditoria</td>
+<td>\~2–3</td>
+<td>Média</td>
+<td>2</td>
+<td>Tipos de opinião (com ressalva, adversa, abstenção); materialidade; risco de auditoria; independência (NBC TA/PA)</td>
+</tr>
+<tr>
+<td>Contabilidade Gerencial</td>
+<td>\~2</td>
+<td>Média</td>
+<td>2</td>
+<td>Margem de contribuição, alavancagem operacional, decisões de comprar × fabricar, orçamento</td>
+</tr>
+<tr>
+<td>Controladoria</td>
+<td>\~2</td>
+<td>Média</td>
+<td>3</td>
+<td>Preço de transferência interno, custo-padrão e análise de variações, EVA/ROI, Balanced Scorecard</td>
+</tr>
+<tr>
+<td>Matemática Financeira e Estatística</td>
+<td>\~2</td>
+<td>Média (cálculo)</td>
+<td>2</td>
+<td>Juros compostos, desconto, taxa equivalente, SAC/Price; média, mediana, desvio-padrão</td>
+</tr>
+<tr>
+<td>Perícia</td>
+<td>\~2</td>
+<td>Baixa–média</td>
+<td>3</td>
+<td>NBC TP 01 e PP 01: laudo × parecer, impedimento e suspeição, honorários, quesitos</td>
+</tr>
+<tr>
+<td>Língua Portuguesa</td>
+<td>\~1–2</td>
+<td>Baixa</td>
+<td>3</td>
+<td>Interpretação, concordância, coesão, pontuação</td>
+</tr>
+<tr>
+<td>Atuária</td>
+<td>\~1</td>
+<td>Alta</td>
+<td>4 — última</td>
+<td>Conceitos de plano de benefício definido × contribuição definida, tábua de mortalidade, CPC 33</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Plano sugerido de 8 semanas</strong> (ajuste ao seu tempo):</p>
+<ol>
+<li>Semanas 1–3: Contabilidade Geral todos os dias (1h teoria + 20 questões FGV), alternando com Teoria/NBC.</li>
+<li>Semana 4: Custos e Gerencial — faça muitas contas de ponto de equilíbrio e absorção × variável.</li>
+<li>Semana 5: Setor Público + Direito/Lei 6.404.</li>
+<li>Semana 6: Ética, Auditoria, Perícia (leitura das normas + questões).</li>
+<li>Semana 7: Matemática Financeira, Estatística, Controladoria, Português; revisão de Contabilidade Geral.</li>
+<li>Semana 8: duas provas antigas completas cronometradas (4h) por semana e revisão dos erros.</li>
+</ol>
+<p>Meta realista: 13–14 em Geral, 3 em Teoria, 3 em Custos, 2 em Ética, 2 em Direito e 2 em Setor Público já somam 25–26 — o resto é margem de segurança.</p>
+<h2 id="parte-1-simulado-com-questoes-criadas-30">Parte 1 — Simulado com questões criadas (30)</h2>
+<p>São 30 questões no estilo FGV, com a mesma proporção por matéria da prova real (meia prova + 5). Tempo sugerido: 2h20. Aprovação equivalente: 15 acertos. Anote suas respostas antes de ver o gabarito.</p>
+<h3 id="contabilidade-geral-11">Contabilidade Geral (11)</h3>
+<p><strong>1.</strong> A Cia. Alfa tinha em estoque 100 unidades a R$ 10,00. Comprou 200 unidades a R$ 12,00 e depois vendeu 250 unidades a R$ 20,00 cada. Pelo método PEPS, o lucro bruto da venda foi:</p>
+<p>A) R$ 2.100  B) R$ 2.167  C) R$ 2.200  D) R$ 2.000</p>
+<p><strong>2.</strong> Uma empresa comercial comprou mercadorias por R$ 10.000, com ICMS de 18% incluso no preço, e IPI de 10% (R$ 1.000) destacado à parte. Pagou ainda frete de R$ 600, sem direito a crédito de ICMS. Os impostos recuperáveis seguem a lei. O custo de aquisição do estoque é:</p>
+<p>A) R$ 9.800  B) R$ 8.800  C) R$ 9.200  D) R$ 11.600</p>
+<p><strong>3.</strong> Uma máquina foi comprada por R$ 120.000 e ficou disponível para uso em 01/04/X1. Vida útil de 5 anos, valor residual de R$ 20.000, método linear. O valor contábil em 31/12/X1 é:</p>
+<p>A) R$ 100.000  B) R$ 102.000  C) R$ 96.000  D) R$ 105.000</p>
+<p><strong>4.</strong> Um ativo tem valor contábil de R$ 500.000. Seu valor justo líquido de despesas de venda é R$ 420.000 e seu valor em uso é R$ 450.000. A perda por redução ao valor recuperável (CPC 01) é:</p>
+<p>A) zero  B) R$ 30.000  C) R$ 50.000  D) R$ 80.000</p>
+<p><strong>5.</strong> Dados do exercício: lucro líquido R$ 80.000; depreciação R$ 15.000; aumento de clientes R$ 20.000; aumento de fornecedores R$ 10.000; redução de estoques R$ 5.000; ganho na venda de imobilizado R$ 3.000. O caixa líquido das atividades operacionais (método indireto) é:</p>
+<p>A) R$ 77.000  B) R$ 87.000  C) R$ 93.000  D) R$ 107.000</p>
+<p><strong>6.</strong> A investidora tem 40% de uma coligada, registrado por R$ 300.000. No ano, a coligada teve lucro de R$ 200.000 e distribuiu R$ 50.000 de dividendos. O saldo final do investimento é:</p>
+<p>A) R$ 360.000  B) R$ 380.000  C) R$ 320.000  D) R$ 300.000</p>
+<p><strong>7.</strong> Uma empresa responde a três processos: A, perda provável de R$ 100.000; B, perda possível de R$ 300.000; C, perda remota de R$ 50.000. Pelo CPC 25, a provisão a reconhecer é:</p>
+<p>A) zero  B) R$ 100.000  C) R$ 400.000  D) R$ 450.000</p>
+<p><strong>8.</strong> Em 01/12/X1 a empresa recebeu R$ 60.000 adiantados por um serviço de 12 meses que começou nessa data, prestado de forma uniforme. Em 31/12/X1, a receita do ano e o passivo de contrato são, respectivamente:</p>
+<p>A) R$ 60.000 e zero  B) zero e R$ 60.000  C) R$ 55.000 e R$ 5.000  D) R$ 5.000 e R$ 55.000</p>
+<p><strong>9.</strong> Uma S.A. tem capital de R$ 500.000 e reserva legal de R$ 95.000. O lucro líquido do ano foi R$ 200.000. Pela Lei 6.404/76, o valor a destinar à reserva legal é:</p>
+<p>A) R$ 10.000  B) zero  C) R$ 5.000  D) R$ 2.500</p>
+<p><strong>10.</strong> Em 01/10/X1 a empresa pagou R$ 12.000 por um seguro de 12 meses. Em 31/12/X1, a despesa do ano e o saldo de despesa antecipada são:</p>
+<p>A) R$ 3.000 e R$ 9.000  B) R$ 12.000 e zero  C) R$ 9.000 e R$ 3.000  D) R$ 1.000 e R$ 11.000</p>
+<p><strong>11.</strong> Um arrendatário assina um contrato com 3 pagamentos anuais de R$ 10.000, pagos no fim de cada ano, taxa de 10% ao ano. O passivo de arrendamento inicial (CPC 06) é de aproximadamente:</p>
+<p>A) R$ 22.607  B) R$ 24.869  C) R$ 27.355  D) R$ 30.000</p>
+<h3 id="teoria-da-contabilidade-e-nbcs-3">Teoria da Contabilidade e NBCs (3)</h3>
+<p><strong>12.</strong> Segundo a Estrutura Conceitual (CPC 00), é característica qualitativa <strong>fundamental</strong>:</p>
+<p>A) comparabilidade  B) tempestividade  C) verificabilidade  D) representação fidedigna</p>
+<p><strong>13.</strong> A empresa revisou a vida útil de um equipamento de 10 para 6 anos. Pelo CPC 23, essa alteração deve ser tratada:</p>
+<p>A) retrospectivamente, reapresentando os comparativos  B) como correção de erro, em lucros acumulados  C) prospectivamente, afetando o período atual e os futuros  D) sem ajuste nem divulgação</p>
+<p><strong>14.</strong> Qual evento após a data do balanço exige <strong>ajuste</strong> nas demonstrações (CPC 24)?</p>
+<p>A) Sentença judicial que confirma uma obrigação que já existia na data do balanço  B) Queda no valor de mercado de investimentos após a data do balanço  C) Incêndio que destruiu a fábrica após a data do balanço  D) Dividendos declarados após a data do balanço</p>
+<h3 id="contabilidade-de-custos-3">Contabilidade de Custos (3)</h3>
+<p><strong>15.</strong> Preço de venda R$ 50; custo variável unitário R$ 30; custos e despesas fixos R$ 40.000 por período, dos quais R$ 8.000 são depreciação. Lucro mínimo desejado de R$ 10.000. Os pontos de equilíbrio contábil, econômico e financeiro são, em unidades:</p>
+<p>A) 2.000; 1.600; 2.500  B) 1.333; 2.000; 1.600  C) 2.000; 2.500; 1.600  D) 2.500; 2.000; 1.600</p>
+<p><strong>16.</strong> Uma empresa produziu 10.000 unidades e vendeu 8.000 a R$ 25. Custo variável R$ 10 por unidade; custos fixos de produção R$ 50.000. Não há estoque inicial nem despesas. Os lucros pelo custeio por absorção e pelo custeio variável são:</p>
+<p>A) R$ 70.000 e R$ 80.000  B) R$ 80.000 e R$ 80.000  C) R$ 70.000 e R$ 70.000  D) R$ 80.000 e R$ 70.000</p>
+<p><strong>17.</strong> O produto X tem margem de contribuição de R$ 30 e usa 3 horas-máquina; o produto Y tem margem de R$ 20 e usa 1 hora-máquina. As horas-máquina são o fator limitante e há demanda para os dois. Deve-se priorizar:</p>
+<p>A) X, por ter maior margem unitária  B) Y, por ter maior margem por hora-máquina  C) é indiferente  D) metade de cada</p>
+<h3 id="nocoes-de-direito-e-legislacao-2">Noções de Direito e Legislação (2)</h3>
+<p><strong>18.</strong> Segundo o Código Tributário Nacional, é correto afirmar:</p>
+<p>A) A obrigação principal tem por objeto prestações positivas ou negativas no interesse da arrecadação.  B) O lançamento é atividade administrativa discricionária.  C) A obrigação acessória, pelo simples fato da sua inobservância, converte-se em principal relativamente à penalidade pecuniária.  D) A anistia extingue o crédito tributário.</p>
+<p><strong>19.</strong> Na sociedade limitada (Código Civil):</p>
+<p>A) a responsabilidade de cada sócio é restrita ao valor de suas quotas, mas todos respondem solidariamente pela integralização do capital social.  B) todos os sócios respondem ilimitadamente pelas dívidas sociais.  C) o sócio só responde pelas próprias quotas, mesmo que o capital não esteja integralizado.  D) é proibida a existência de um único sócio.</p>
+<h3 id="contabilidade-aplicada-ao-setor-publico-2">Contabilidade Aplicada ao Setor Público (2)</h3>
+<p><strong>20.</strong> No exercício, um ente empenhou R$ 1.000, liquidou R$ 800 e pagou R$ 600. Os restos a pagar processados e não processados são, respectivamente:</p>
+<p>A) R$ 400 e zero  B) R$ 200 e zero  C) zero e R$ 200  D) R$ 200 e R$ 200</p>
+<p><strong>21.</strong> Pelo art. 35 da Lei 4.320/64, pertencem ao exercício financeiro:</p>
+<p>A) as receitas lançadas e as despesas pagas  B) as receitas arrecadadas e as despesas legalmente empenhadas  C) as receitas previstas e as despesas liquidadas  D) as receitas recolhidas e as despesas liquidadas</p>
+<h3 id="etica-e-legislacao-profissional-2">Ética e Legislação Profissional (2)</h3>
+<p><strong>22.</strong> As penalidades previstas no Código de Ética Profissional do Contador (NBC PG 01) são:</p>
+<p>A) advertência pública, multa e suspensão  B) multa, suspensão e cassação  C) advertência reservada, censura reservada e censura pública  D) censura pública, suspensão e cassação</p>
+<p><strong>23.</strong> É <strong>vedado</strong> ao contador:</p>
+<p>A) assinar documentos ou peças contábeis elaborados por outra pessoa, sem sua orientação, supervisão e fiscalização  B) guardar sigilo sobre o que souber em razão do exercício profissional  C) recusar um trabalho para o qual não se sinta capacitado  D) comunicar ao cliente, por escrito, fatos que possam prejudicar o trabalho</p>
+<h3 id="auditoria-gerencial-controladoria-3">Auditoria, Gerencial, Controladoria (3)</h3>
+<p><strong>24.</strong> O auditor encontrou uma distorção relevante, mas <strong>não generalizada</strong>, nas demonstrações. Sua opinião deve ser:</p>
+<p>A) adversa  B) com ressalva  C) abstenção de opinião  D) sem ressalva, com parágrafo de ênfase</p>
+<p><strong>25.</strong> Margem de contribuição total de R$ 300.000, custos e despesas fixos de R$ 200.000. Se as vendas (em quantidade) aumentarem 10%, mantidos preços e custos unitários, o lucro operacional passa a ser:</p>
+<p>A) R$ 110.000  B) R$ 120.000  C) R$ 300.000  D) R$ 130.000</p>
+<p><strong>26.</strong> Padrão: 2 kg de material por unidade, a R$ 5,00/kg. Foram produzidas 1.000 unidades usando 2.100 kg comprados a R$ 4,80/kg. As variações de preço e de quantidade são:</p>
+<p>A) preço R$ 420 desfavorável; quantidade R$ 500 favorável  B) preço R$ 400 favorável; quantidade R$ 500 desfavorável  C) preço R$ 420 favorável; quantidade R$ 500 desfavorável  D) apenas variação total de R$ 80 favorável</p>
+<h3 id="matematica-financeira-e-estatistica-2">Matemática Financeira e Estatística (2)</h3>
+<p><strong>27.</strong> R$ 10.000 aplicados a juros compostos de 2% ao mês por 3 meses resultam em montante de:</p>
+<p>A) R$ 10.612,08  B) R$ 10.600,00  C) R$ 10.620,00  D) R$ 10.824,32</p>
+<p><strong>28.</strong> Para os dados 2, 4, 4, 5, 7, 8, 12, a mediana e a moda são:</p>
+<p>A) 6 e 4  B) 5 e 6  C) 4 e 5  D) 5 e 4</p>
+<h3 id="pericia-e-portugues-2">Perícia e Português (2)</h3>
+<p><strong>29.</strong> Pela NBC TP 01, a peça elaborada pelo perito do juízo e a peça elaborada pelo assistente técnico chamam-se, respectivamente:</p>
+<p>A) parecer técnico-contábil e laudo pericial  B) laudo pericial e parecer técnico-contábil  C) laudo pericial e laudo técnico  D) relatório de auditoria e parecer</p>
+<p><strong>30.</strong> Assinale a frase correta quanto à concordância:</p>
+<p>A) Fazem três meses que o cliente não paga.  B) Houveram divergências no inventário.  C) Faz cinco anos que o balanço é auditado por terceiros.  D) Seguem anexo os relatórios.</p>
+<h2 id="parte-1-gabarito-comentado">Parte 1 — Gabarito comentado</h2>
+<p>Gabarito: 1-C, 2-A, 3-D, 4-C, 5-B, 6-A, 7-B, 8-D, 9-C, 10-A, 11-B, 12-D, 13-C, 14-A, 15-C, 16-D, 17-B, 18-C, 19-A, 20-D, 21-B, 22-C, 23-A, 24-B, 25-D, 26-C, 27-A, 28-D, 29-B, 30-C.</p>
+<p>As questões são inéditas, então não existe vídeo da resolução exata delas. Cada uma traz um link de busca no YouTube com o tema, que leva a aulas e resoluções de questões FGV/CFC do mesmo assunto.</p>
+<h3 id="contabilidade-geral">Contabilidade Geral</h3>
+<p><strong>1 — C (R$ 2.200).</strong> No PEPS sai primeiro o que entrou primeiro: 100 un × R$ 10 + 150 un × R$ 12 = R$ 2.800 de CMV. Receita 250 × R$ 20 = R$ 5.000. Lucro bruto = 5.000 − 2.800 = R$ 2.200.</p>
+<ul>
+<li>Onde errar: B usa média ponderada (CMV R$ 2.833); A usa UEPS (CMV R$ 2.900), que o CPC 16 não permite; D usa o último preço para tudo.</li>
+<li>Dica: monte a ficha de estoque em 3 colunas (entrada, saída, saldo). Leva 1 minuto e evita confusão.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=exame+CFC+estoques+PEPS+custo+m%C3%A9dio+quest%C3%A3o+resolvida">PEPS e custo médio — questões CFC</a></li>
+</ul>
+<p><strong>2 — A (R$ 9.800).</strong> Custo = preço − ICMS recuperável + IPI não recuperável + frete = 10.000 − 1.800 + 1.000 + 600 = R$ 9.800.</p>
+<ul>
+<li>Onde errar: empresa comercial (não contribuinte do IPI) <strong>não</strong> recupera IPI, então ele entra no custo; o ICMS "por dentro" já está nos R$ 10.000 e sai. B esqueceu o IPI; C esqueceu o frete; D não tirou nada.</li>
+<li>Dica: pergunte sempre "esse tributo volta para a empresa?". Se volta, sai do custo; se não volta, fica.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=custo+de+aquisi%C3%A7%C3%A3o+estoque+ICMS+IPI+recuper%C3%A1vel+exame+CFC">Custo de aquisição com ICMS e IPI</a></li>
+</ul>
+<p><strong>3 — D (R$ 105.000).</strong> Valor depreciável = 120.000 − 20.000 = R$ 100.000; por ano R$ 20.000; abril a dezembro = 9 meses = R$ 15.000. Valor contábil = 120.000 − 15.000 = R$ 105.000.</p>
+<ul>
+<li>Onde errar: B ignora o valor residual; A deprecia o ano inteiro; C faz as duas coisas erradas.</li>
+<li>Dica: a depreciação começa quando o bem está <strong>disponível para uso</strong> (CPC 27), não na compra nem no primeiro uso.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=deprecia%C3%A7%C3%A3o+valor+residual+CPC+27+exame+de+sufici%C3%AAncia">Depreciação com valor residual — CPC 27</a></li>
+</ul>
+<p><strong>4 — C (R$ 50.000).</strong> Valor recuperável = <strong>maior</strong> entre valor justo líquido (420.000) e valor em uso (450.000) = R$ 450.000. Perda = 500.000 − 450.000 = R$ 50.000.</p>
+<ul>
+<li>Onde errar: D usa o menor valor (R$ 80.000). É a pegadinha clássica do CPC 01.</li>
+<li>Dica: a empresa escolhe o melhor caminho para recuperar o ativo, por isso vale o maior.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=impairment+CPC+01+valor+recuper%C3%A1vel+quest%C3%A3o+CFC+FGV">Impairment CPC 01 — questões FGV</a></li>
+</ul>
+<p><strong>5 — B (R$ 87.000).</strong> 80.000 + 15.000 (depreciação, não é saída de caixa) − 20.000 (clientes subiu, entrou menos caixa) + 10.000 (fornecedores subiu, pagou menos) + 5.000 (estoque caiu) − 3.000 (ganho vai para atividade de investimento) = R$ 87.000.</p>
+<ul>
+<li>Onde errar: C soma o ganho; D inverte clientes e fornecedores; A inverte o estoque.</li>
+<li>Dica: ativo aumenta = caixa diminui; passivo aumenta = caixa aumenta. Ganho na venda de imobilizado sai do operacional; perda volta.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=DFC+m%C3%A9todo+indireto+quest%C3%A3o+exame+CFC+resolu%C3%A7%C3%A3o">DFC método indireto — resolução</a></li>
+</ul>
+<p><strong>6 — A (R$ 360.000).</strong> Equivalência = 40% × 200.000 = +80.000. Dividendos recebidos = 40% × 50.000 = −20.000 (reduzem o investimento). Saldo = 300.000 + 80.000 − 20.000 = R$ 360.000.</p>
+<ul>
+<li>Onde errar: B não baixou os dividendos; quem registra dividendo como receita no MEP conta o resultado duas vezes.</li>
+<li>Dica: no MEP, dividendo é só troca de ativo (sai investimento, entra caixa/dividendo a receber).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=equival%C3%AAncia+patrimonial+dividendos+CPC+18+exame+CFC">Equivalência patrimonial CPC 18</a></li>
+</ul>
+<p><strong>7 — B (R$ 100.000).</strong> Provável → provisão; possível → só nota explicativa (passivo contingente); remota → nada.</p>
+<ul>
+<li>Onde errar: C provisiona o possível; D provisiona tudo.</li>
+<li>Dica: decore a tabela "provável / possível / remota → provisiona / divulga / ignora".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=provis%C3%A3o+passivo+contingente+CPC+25+prov%C3%A1vel+poss%C3%ADvel+remota">Provisões e passivos contingentes CPC 25</a></li>
+</ul>
+<p><strong>8 — D (R$ 5.000 e R$ 55.000).</strong> O serviço de dezembro (1 mês de 12) foi prestado: 60.000 ÷ 12 = R$ 5.000 de receita. O resto (R$ 55.000) é obrigação de prestar serviço: passivo de contrato.</p>
+<ul>
+<li>Onde errar: A reconhece pelo recebimento (regime de caixa).</li>
+<li>Dica: receita segue a satisfação da obrigação de desempenho (CPC 47), não o dinheiro.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=receita+antecipada+CPC+47+compet%C3%AAncia+exame+CFC">Receita antecipada e CPC 47</a></li>
+</ul>
+<p><strong>9 — C (R$ 5.000).</strong> 5% do lucro = R$ 10.000, mas a reserva legal não pode passar de 20% do capital (R$ 100.000). Como já há R$ 95.000, só cabem R$ 5.000 (art. 193 da Lei 6.404/76).</p>
+<ul>
+<li>Onde errar: A esquece o limite de 20%.</li>
+<li>Dica: confira sempre os dois limites do art. 193: o obrigatório (20% do capital) e o facultativo (pode deixar de constituir quando reserva legal + reservas de capital passarem de 30% do capital).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=reserva+legal+limite+20%25+capital+lei+6404+exame+CFC">Reserva legal e destinação do lucro</a></li>
+</ul>
+<p><strong>10 — A (R$ 3.000 e R$ 9.000).</strong> O seguro custa R$ 1.000 por mês; outubro a dezembro = 3 meses = R$ 3.000 de despesa. Os 9 meses restantes ficam no ativo.</p>
+<ul>
+<li>Onde errar: B lança tudo como despesa no pagamento; C inverte os valores.</li>
+<li>Dica: "pagamento antecipado" é ativo; vira despesa mês a mês.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=despesa+antecipada+seguro+regime+de+compet%C3%AAncia+exame+CFC">Despesas antecipadas — competência</a></li>
+</ul>
+<p><strong>11 — B (≈ R$ 24.869).</strong> Valor presente: 10.000/1,10 + 10.000/1,21 + 10.000/1,331 = 9.090,91 + 8.264,46 + 7.513,15 = R$ 24.868,52. No início debita direito de uso e credita passivo de arrendamento por esse valor.</p>
+<ul>
+<li>Onde errar: C trata os pagamentos como antecipados (o 1º não seria descontado); D esquece de trazer a valor presente.</li>
+<li>Dica: leia "no fim" (postecipado) ou "no início" (antecipado). Juros do 1º ano = 10% × 24.868,52 = R$ 2.486,85.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=arrendamento+CPC+06+arrendat%C3%A1rio+direito+de+uso+passivo+quest%C3%A3o">Arrendamento CPC 06 (R2) — arrendatário</a></li>
+</ul>
+<h3 id="teoria-da-contabilidade-e-nbcs">Teoria da Contabilidade e NBCs</h3>
+<p><strong>12 — D (representação fidedigna).</strong> As fundamentais são duas: relevância e representação fidedigna. Comparabilidade, verificabilidade, tempestividade e compreensibilidade são de melhoria.</p>
+<ul>
+<li>Onde errar: achar que comparabilidade é fundamental porque "parece importante".</li>
+<li>Dica: "RR" = Relevância e Representação fidedigna; o resto é "CVTC" de melhoria.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=caracter%C3%ADsticas+qualitativas+fundamentais+melhoria+CPC+00+exame+CFC">Características qualitativas — CPC 00</a></li>
+</ul>
+<p><strong>13 — C (prospectivamente).</strong> Vida útil é estimativa. Mudança de estimativa afeta o período atual e os futuros, sem mexer no passado (CPC 23).</p>
+<ul>
+<li>Onde errar: A é o tratamento de mudança de <strong>política</strong> contábil; B é o de <strong>erro</strong>.</li>
+<li>Dica: política → retrospectiva; erro → retificação retrospectiva; estimativa → prospectiva.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+23+mudan%C3%A7a+de+estimativa+pol%C3%ADtica+cont%C3%A1bil+erro+quest%C3%A3o">CPC 23 — políticas, estimativas e erros</a></li>
+</ul>
+<p><strong>14 — A (sentença que confirma obrigação existente).</strong> Ajusta quando o evento dá evidência de condição que <strong>já existia</strong> na data do balanço. B e C são condições novas (só divulgação); D, dividendos declarados depois, não são passivo na data.</p>
+<ul>
+<li>Onde errar: achar que todo evento relevante depois do balanço gera ajuste.</li>
+<li>Dica: pergunte "a causa já existia em 31/12?". Sim → ajusta. Não → divulga.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=eventos+subsequentes+CPC+24+ajuste+n%C3%A3o+ajuste+quest%C3%A3o">Eventos subsequentes — CPC 24</a></li>
+</ul>
+<h3 id="contabilidade-de-custos">Contabilidade de Custos</h3>
+<p><strong>15 — C (2.000; 2.500; 1.600).</strong> Margem de contribuição unitária = 50 − 30 = R$ 20. Contábil: 40.000 ÷ 20 = 2.000. Econômico: (40.000 + 10.000) ÷ 20 = 2.500. Financeiro: (40.000 − 8.000) ÷ 20 = 1.600.</p>
+<ul>
+<li>Onde errar: trocar a ordem (A e D) ou dividir pelo preço em vez da margem.</li>
+<li>Dica: econômico <strong>soma</strong> o lucro desejado; financeiro <strong>tira</strong> o que não é desembolso (depreciação).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=ponto+de+equil%C3%ADbrio+cont%C3%A1bil+econ%C3%B4mico+financeiro+exame+CFC">Ponto de equilíbrio contábil, econômico e financeiro</a></li>
+</ul>
+<p><strong>16 — D (R$ 80.000 e R$ 70.000).</strong> Absorção: custo unitário = 10 + 50.000/10.000 = R$ 15; lucro = 8.000 × (25 − 15) = R$ 80.000. Variável: margem = 8.000 × 15 = 120.000 − 50.000 fixo = R$ 70.000. Diferença de R$ 10.000 = fixo que ficou no estoque final (2.000 × R$ 5).</p>
+<ul>
+<li>Onde errar: inverter os resultados (A).</li>
+<li>Dica: produção &gt; vendas → absorção dá lucro maior. Produção &lt; vendas → variável dá lucro maior.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=custeio+por+absor%C3%A7%C3%A3o+x+vari%C3%A1vel+diferen%C3%A7a+lucro+quest%C3%A3o+CFC">Custeio por absorção × variável</a></li>
+</ul>
+<p><strong>17 — B (Y).</strong> Com fator limitante, vale a margem por unidade do recurso escasso: X = 30 ÷ 3 = R$ 10/hora; Y = 20 ÷ 1 = R$ 20/hora.</p>
+<ul>
+<li>Onde errar: escolher pela maior margem unitária (A).</li>
+<li>Dica: viu "fator limitante" ou "restrição" → divida a margem pelo recurso escasso.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=margem+de+contribui%C3%A7%C3%A3o+fator+limitante+quest%C3%A3o+resolvida">Margem de contribuição e fator limitante</a></li>
+</ul>
+<h3 id="nocoes-de-direito-e-legislacao">Noções de Direito e Legislação</h3>
+<p><strong>18 — C.</strong> Texto do art. 113, §3º do CTN. A descreve a obrigação <strong>acessória</strong> (a principal é pagar tributo ou penalidade); B está errada porque o lançamento é vinculado e obrigatório (art. 142); D está errada porque anistia <strong>exclui</strong> o crédito (art. 175).</p>
+<ul>
+<li>Onde errar: confundir exclusão (isenção e anistia) com extinção (pagamento, compensação, prescrição etc.).</li>
+<li>Dica: "exclusão = IA" (Isenção, Anistia).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=obriga%C3%A7%C3%A3o+tribut%C3%A1ria+principal+acess%C3%B3ria+exclus%C3%A3o+cr%C3%A9dito+CTN+exame+CFC">Obrigação tributária e crédito — CTN</a></li>
+</ul>
+<p><strong>19 — A.</strong> Art. 1.052 do Código Civil. Desde a Lei 13.874/2019, a limitada também pode ter um só sócio (D errada).</p>
+<ul>
+<li>Onde errar: C esquece a solidariedade pela integralização.</li>
+<li>Dica: na limitada o risco é "até o capital estar todo integralizado".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=sociedade+limitada+responsabilidade+s%C3%B3cios+integraliza%C3%A7%C3%A3o+c%C3%B3digo+civil">Sociedade limitada no Código Civil</a></li>
+</ul>
+<h3 id="contabilidade-aplicada-ao-setor-publico">Contabilidade Aplicada ao Setor Público</h3>
+<p><strong>20 — D (R$ 200 e R$ 200).</strong> Processados = liquidados e não pagos: 800 − 600 = R$ 200. Não processados = empenhados e não liquidados: 1.000 − 800 = R$ 200.</p>
+<ul>
+<li>Onde errar: A chama todo o empenhado não pago de processado.</li>
+<li>Dica: "processado" = já passou pela liquidação (o credor já entregou).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=restos+a+pagar+processados+n%C3%A3o+processados+quest%C3%A3o+CFC">Restos a pagar processados e não processados</a></li>
+</ul>
+<p><strong>21 — B.</strong> Art. 35 da Lei 4.320/64: receitas arrecadadas e despesas legalmente empenhadas (regime orçamentário). No patrimonial, o MCASP aplica competência.</p>
+<ul>
+<li>Onde errar: misturar com os estágios da receita (previsão, lançamento, arrecadação, recolhimento).</li>
+<li>Dica: "Arrecadou e Empenhou" = pertence ao exercício.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=lei+4320+art+35+regime+or%C3%A7ament%C3%A1rio+receita+arrecadada+despesa+empenhada">Regime orçamentário — Lei 4.320 art. 35</a></li>
+</ul>
+<h3 id="etica-e-legislacao-profissional">Ética e Legislação Profissional</h3>
+<p><strong>22 — C.</strong> NBC PG 01: advertência reservada, censura reservada e censura pública.</p>
+<ul>
+<li>Onde errar: B lista as penalidades <strong>disciplinares</strong> do DL 9.295/46 (multa, suspensão, cassação), que são de outra norma. A FGV adora misturar as duas.</li>
+<li>Dica: Código de Ética = "advertência e censura"; DL 9.295 = "multa, suspensão, cassação".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=c%C3%B3digo+de+%C3%A9tica+contador+NBC+PG+01+penalidades+exame+CFC">Código de Ética do Contador — NBC PG 01</a></li>
+</ul>
+<p><strong>23 — A.</strong> Assinar trabalho que não orientou nem supervisionou é vedação expressa. B, C e D são deveres ou permissões.</p>
+<ul>
+<li>Onde errar: ler rápido e marcar um dever.</li>
+<li>Dica: sublinhe "vedado", "exceto" e "incorreto" no enunciado antes de ler as alternativas.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=veda%C3%A7%C3%B5es+profissional+contabilidade+NBC+PG+01+quest%C3%B5es">Vedações do Código de Ética</a></li>
+</ul>
+<h3 id="auditoria-gerencial-e-controladoria">Auditoria, Gerencial e Controladoria</h3>
+<p><strong>24 — B (com ressalva).</strong> Relevante e não generalizada → ressalva. Relevante e generalizada → adversa. Sem evidência suficiente e efeito generalizado → abstenção.</p>
+<ul>
+<li>Onde errar: confundir adversa com abstenção.</li>
+<li>Dica: tabela 2 × 2 da NBC TA 705: distorção ou falta de evidência × generalizada ou não.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=NBC+TA+705+opini%C3%A3o+com+ressalva+adversa+absten%C3%A7%C3%A3o">Tipos de opinião — NBC TA 705</a></li>
+</ul>
+<p><strong>25 — D (R$ 130.000).</strong> Lucro atual = 300.000 − 200.000 = R$ 100.000. GAO = 300.000 ÷ 100.000 = 3. Vendas +10% → lucro +30% → R$ 130.000. (Conferência: nova margem 330.000 − 200.000 = 130.000.)</p>
+<ul>
+<li>Onde errar: A aumenta o lucro só 10%, esquecendo que o fixo não cresce.</li>
+<li>Dica: na dúvida, recalcule direto a nova margem menos o fixo.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=grau+de+alavancagem+operacional+quest%C3%A3o+resolvida+CFC">Grau de alavancagem operacional</a></li>
+</ul>
+<p><strong>26 — C.</strong> Preço: (4,80 − 5,00) × 2.100 kg reais = −R$ 420 (pagou menos, favorável). Quantidade: (2.100 − 2.000) × R$ 5,00 padrão = R$ 500 (usou mais, desfavorável). Total: R$ 80 desfavorável.</p>
+<ul>
+<li>Onde errar: B calcula a variação de preço sobre a quantidade padrão.</li>
+<li>Dica: preço usa quantidade <strong>real</strong>; quantidade usa preço <strong>padrão</strong>.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=custo+padr%C3%A3o+varia%C3%A7%C3%A3o+de+pre%C3%A7o+e+quantidade+quest%C3%A3o">Custo-padrão e análise de variações</a></li>
+</ul>
+<h3 id="matematica-financeira-e-estatistica">Matemática Financeira e Estatística</h3>
+<p><strong>27 — A (R$ 10.612,08).</strong> M = 10.000 × 1,02³ = 10.000 × 1,061208 = R$ 10.612,08.</p>
+<ul>
+<li>Onde errar: B usa juros simples; D usa 4 meses.</li>
+<li>Dica: faça 1,02 × 1,02 = 1,0404 e depois × 1,02 = 1,061208. Não precisa de tabela.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=juros+compostos+montante+quest%C3%A3o+exame+CFC+matem%C3%A1tica+financeira">Juros compostos — exame CFC</a></li>
+</ul>
+<p><strong>28 — D (5 e 4).</strong> Os 7 dados já estão em ordem; o do meio (4º) é 5 = mediana. O 4 aparece duas vezes = moda. A média seria 42 ÷ 7 = 6.</p>
+<ul>
+<li>Onde errar: A confunde mediana com média.</li>
+<li>Dica: antes da mediana, sempre ordene os dados.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=m%C3%A9dia+mediana+moda+quest%C3%A3o+concurso+FGV">Média, mediana e moda</a></li>
+</ul>
+<h3 id="pericia-e-portugues">Perícia e Português</h3>
+<p><strong>29 — B.</strong> Perito do juízo → laudo pericial contábil. Assistente técnico (contratado pela parte) → parecer técnico-contábil.</p>
+<ul>
+<li>Onde errar: inverter os nomes (A).</li>
+<li>Dica: "Juiz → Laudo"; "Parte → Parecer".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=NBC+TP+01+laudo+pericial+parecer+t%C3%A9cnico+cont%C3%A1bil+per%C3%ADcia">Laudo pericial × parecer — NBC TP 01</a></li>
+</ul>
+<p><strong>30 — C.</strong> "Fazer" indicando tempo é impessoal: fica no singular ("faz cinco anos"). "Haver" no sentido de existir também é impessoal ("houve divergências"). "Anexo" concorda com o substantivo ("seguem anexos os relatórios").</p>
+<ul>
+<li>Onde errar: concordar "fazer" e "haver" com o substantivo seguinte.</li>
+<li>Dica: troque por "existir": se o verbo original é "haver", ele não vai ao plural.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=verbos+impessoais+haver+fazer+concord%C3%A2ncia+FGV">Verbos impessoais haver e fazer</a></li>
+</ul>
+<h3 id="como-usar-o-resultado">Como usar o resultado</h3>
+<ul>
+<li>22 a 30 acertos: ritmo de aprovação; faça provas antigas completas.</li>
+<li>15 a 21: perto da linha; revise os temas das questões erradas e refaça em 3 dias.</li>
+<li>Menos de 15: volte ao plano de 8 semanas, começando por Contabilidade Geral.</li>
+</ul>
+<h2 id="parte-2-prova-real-1o-exame-de-suficiencia-2026-fgv">Parte 2 — Prova real: 1º Exame de Suficiência 2026 (FGV)</h2>
+<p>Esta é a prova aplicada em 24/05/2026, caderno <strong>Tipo 2 (verde)</strong>, com o gabarito definitivo oficial da FGV. Os enunciados foram resumidos, sem perder nenhum dado necessário; as alternativas estão completas. Duas questões foram anuladas (10 e 40) e valeram ponto para todos. Abra cada "Ver resolução" só depois de responder.</p>
+<p>As 50 questões dessa prova ficaram assim (classificação feita aqui pelo conteúdo de cada uma):</p>
+<table>
+<thead>
+<tr>
+<th>Matéria</th>
+<th>Questões</th>
+<th>Nº das questões</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contabilidade Geral / Societária</td>
+<td>22</td>
+<td>13–34</td>
+</tr>
+<tr>
+<td>Custos</td>
+<td>4</td>
+<td>35–38</td>
+</tr>
+<tr>
+<td>Gerencial e Análise de Demonstrações</td>
+<td>4</td>
+<td>39–42</td>
+</tr>
+<tr>
+<td>Teoria / Estrutura Conceitual</td>
+<td>3</td>
+<td>10–12</td>
+</tr>
+<tr>
+<td>Direito (Administrativo)</td>
+<td>3</td>
+<td>5–7</td>
+</tr>
+<tr>
+<td>Ética Profissional</td>
+<td>3</td>
+<td>8, 9, 46</td>
+</tr>
+<tr>
+<td>Setor Público</td>
+<td>3</td>
+<td>43–45</td>
+</tr>
+<tr>
+<td>Português</td>
+<td>2</td>
+<td>1–2</td>
+</tr>
+<tr>
+<td>Matemática Financeira e Estatística</td>
+<td>2</td>
+<td>3–4</td>
+</tr>
+<tr>
+<td>Auditoria</td>
+<td>2</td>
+<td>47–48</td>
+</tr>
+<tr>
+<td>Perícia</td>
+<td>2</td>
+<td>49–50</td>
+</tr>
+</tbody>
+</table>
+<p>Repare: Contabilidade Geral teve 22 questões nessa edição, mais que a média de \~19. A prova vem em blocos na ordem acima. Ou seja, as 30 primeiras questões decidem quase tudo.</p>
+<p>Vídeos: cada questão tem um link de busca no YouTube com a edição e o tema. Os cursinhos (Gran, Estratégia, entre outros) costumam publicar a correção da prova inteira logo depois da aplicação, mas a numeração deles pode seguir outro tipo de caderno.</p>
+<h3 id="portugues-matematica-e-estatistica-14">Português, Matemática e Estatística (1–4)</h3>
+<p><strong>1.</strong> Nem sempre os números indicam uma quantidade precisa. Assinale a frase em que há precisão.</p>
+<p>(A) Os especialistas em contagem de público dizem que havia mais de um milhão de pessoas na passeata. (B) O mesmo motorista envolvido no acidente de ontem já havia passado por três outras ocorrências semelhantes. (C) Perto de mil veículos passaram pelo pedágio, no mesmo dia, em função do feriado. (D) O vídeo mostrava cerca de 50 automóveis que estavam parados por causa do desmoronamento.</p>
+<details class="res"><summary>Ver resolução — questão 1</summary><div class="res-body"><p><strong>Gabarito: B.</strong> "Três outras ocorrências" é uma contagem exata. "Mais de um milhão", "perto de mil" e "cerca de 50" são aproximações.</p>
+<ul>
+<li>Onde errar: achar que número grande é preciso (A). Os marcadores "mais de", "perto de" e "cerca de" indicam imprecisão.</li>
+<li>Dica: procure a palavra que acompanha o número, não o número.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=exame+CFC+2026.1+portugu%C3%AAs+resolu%C3%A7%C3%A3o">busca — CFC 2026.1 português</a></li>
+</ul></div></details>
+<p><strong>2.</strong> Texto de Bertrand Russell: "A matemática, vista corretamente, possui não apenas verdade, mas também suprema beleza – uma beleza fria e austera, como a da escultura." Assinale a afirmação correta sobre o texto.</p>
+<p>(A) A frase mostra simultaneamente aspectos positivos e negativos da matemática. (B) O emprego da expressão "não apenas verdade" abre a possibilidade de dizer-se "mas suprema beleza". (C) A expressão "uma beleza fria e austera" nega a afirmação anterior de que a matemática possui suprema beleza. (D) Ao afirmar que a beleza da matemática é como a da escultura, a frase desvaloriza a escultura.</p>
+<details class="res"><summary>Ver resolução — questão 2</summary><div class="res-body"><p><strong>Gabarito: B.</strong> "Não apenas... mas também" é uma estrutura aditiva: a primeira parte prepara a segunda. "Fria e austera" qualifica a beleza; não é crítica nem negação.</p>
+<ul>
+<li>Onde errar: ler "fria" como algo negativo (A e C).</li>
+<li>Dica: em interpretação na FGV, desconfie de alternativas com "nega", "desvaloriza" ou "contradiz" quando o texto é um elogio.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=n%C3%A3o+apenas+mas+tamb%C3%A9m+conectivo+aditivo+interpreta%C3%A7%C3%A3o+FGV">busca — conectivos aditivos não só... mas também</a></li>
+</ul></div></details>
+<p><strong>3.</strong> Uma empresa financiou R$ 240.000,00 em 30 pagamentos mensais, postecipados, pelo SAC, à taxa de 4% a.m. O valor do 5º pagamento será de:</p>
+<p>(A) R$ 8.320,00. (B) R$ 16.000,00. (C) R$ 16.320,00. (D) R$ 17.600,00.</p>
+<details class="res"><summary>Ver resolução — questão 3</summary><div class="res-body"><p><strong>Gabarito: C.</strong> No SAC a amortização é constante: 240.000 ÷ 30 = R$ 8.000. Antes do 5º pagamento já foram amortizadas 4 parcelas: saldo = 240.000 − 4 × 8.000 = R$ 208.000. Juros do 5º mês = 4% × 208.000 = R$ 8.320. Pagamento = 8.000 + 8.320 = <strong>R$ 16.320</strong>.</p>
+<ul>
+<li>Onde errar: A é só o juro; D (17.600 = 8.000 + 9.600) é a 1ª parcela; B (16.000) é a parcela calculada sobre o saldo depois do 5º pagamento.</li>
+<li>Dica: no SAC, os juros da parcela n são calculados sobre o saldo após (n − 1) amortizações.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=SAC+sistema+de+amortiza%C3%A7%C3%A3o+constante+valor+da+parcela+exame+CFC">busca — SAC valor da parcela</a></li>
+</ul></div></details>
+<p><strong>4.</strong> O faturamento diário segue distribuição normal com média R$ 40.000. A probabilidade de ficar entre R$ 38.000 e R$ 42.000 é 52%. A probabilidade de faturamento inferior a R$ 38.000 é:</p>
+<p>(A) 24%. (B) 26%. (C) 48%. (D) 76%.</p>
+<details class="res"><summary>Ver resolução — questão 4</summary><div class="res-body"><p><strong>Gabarito: A.</strong> A normal é simétrica em torno da média, e o intervalo 38–42 mil é simétrico. Fora dele ficam 100% − 52% = 48%, metade de cada lado: <strong>24%</strong> abaixo de 38 mil.</p>
+<ul>
+<li>Onde errar: C esquece de dividir por 2; D soma 52% + 24% (é a probabilidade de ficar abaixo de 42 mil).</li>
+<li>Dica: desenhe o sino e pinte as áreas. Simetria resolve sem tabela Z.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=distribui%C3%A7%C3%A3o+normal+simetria+probabilidade+quest%C3%A3o+FGV">busca — distribuição normal simetria</a></li>
+</ul></div></details>
+<h3 id="direito-administrativo-57">Direito Administrativo (5–7)</h3>
+<p><strong>5.</strong> Uma concessionária de serviço público interrompeu o serviço num sábado, sem aviso prévio, por situação de emergência. Pela Lei nº 8.987/1995:</p>
+<p>(A) não se está diante de descontinuidade do serviço, pois a interrupção, em caso de emergência ou motivada por razões de ordem técnica, independe de aviso prévio. (B) não se está diante de descontinuidade do serviço, pois a interrupção ocorreu em situação de emergência, dispensando aviso prévio. (C) há descontinuidade, pois a interrupção, ainda que em emergência, não pode se iniciar no final de semana. (D) há descontinuidade, pois a interrupção, ainda que em emergência, pressupõe aviso prévio.</p>
+<details class="res"><summary>Ver resolução — questão 5</summary><div class="res-body"><p><strong>Gabarito: B.</strong> Art. 6º, §3º: não é descontinuidade a interrupção "em situação de emergência <strong>ou</strong> após prévio aviso" quando motivada por razões técnicas ou por inadimplemento. Emergência dispensa aviso; razão técnica <strong>exige</strong> aviso.</p>
+<ul>
+<li>Onde errar: A parece mais completa, mas erra ao dizer que razão técnica dispensa aviso. A restrição a fim de semana (art. 6º, §4º) vale para corte por inadimplemento, não para emergência.</li>
+<li>Dica: na FGV, a alternativa "mais completa" costuma esconder um acréscimo errado.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=lei+8987+art+6+interrup%C3%A7%C3%A3o+emerg%C3%AAncia+aviso+pr%C3%A9vio">busca — Lei 8.987 art. 6º interrupção</a></li>
+</ul></div></details>
+<p><strong>6.</strong> O Estado contratou, pela Lei nº 14.133/2021, a construção de um prédio e precisa modificar o contrato durante a execução para atender ao interesse público. O Estado:</p>
+<p>(A) não poderá modificar o contrato, que em execução é lei entre as partes. (B) poderá modificar, desde que haja concordância expressa ou tácita da contratada. (C) poderá modificar unilateralmente o contrato, respeitados os direitos do contratado. (D) não poderá modificar, salvo com autorização judicial.</p>
+<details class="res"><summary>Ver resolução — questão 6</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Prerrogativa (cláusula exorbitante) do art. 104, I: a Administração pode modificar o contrato unilateralmente para melhor adequá-lo ao interesse público, respeitados os direitos do contratado.</p>
+<ul>
+<li>Onde errar: aplicar lógica de contrato privado (A, B).</li>
+<li>Dica: contrato administrativo = Administração em posição de supremacia (alterar, extinguir, fiscalizar e sancionar unilateralmente).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=cl%C3%A1usulas+exorbitantes+lei+14133+art+104+altera%C3%A7%C3%A3o+unilateral">busca — cláusulas exorbitantes Lei 14.133</a></li>
+</ul></div></details>
+<p><strong>7.</strong> Um município e um estado vão gerenciar atas de registro de preços. Um órgão da Administração Pública <strong>Federal</strong> quer aderir a elas. Pela Lei nº 14.133/2021, o órgão federal:</p>
+<p>(A) não poderá aderir, salvo com concordância expressa dos entes. (B) poderá aderir à ata estadual, mas não à municipal. (C) poderá aderir à ata municipal, mas não à estadual. (D) não poderá aderir às atas do município nem do estado.</p>
+<details class="res"><summary>Ver resolução — questão 7</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Art. 86, §8º: é vedada aos órgãos e entidades da Administração Pública federal a adesão a ata de registro de preços gerenciada por órgão estadual, distrital ou municipal.</p>
+<ul>
+<li>Onde errar: B, pensando numa "hierarquia" que permitiria aderir à ata estadual.</li>
+<li>Dica: a adesão ("carona") só sobe ou fica no mesmo nível; o federal não "desce".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=ades%C3%A3o+ata+de+registro+de+pre%C3%A7os+lei+14133+%C3%B3rg%C3%A3o+federal+vedada">busca — adesão ata registro de preços 14.133</a></li>
+</ul></div></details>
+<h3 id="etica-e-teoria-da-contabilidade-812">Ética e Teoria da Contabilidade (8–12)</h3>
+<p><strong>8.</strong> Uma firma de auditoria contratada para asseguração aceitou, no mesmo exercício, assumir decisões administrativas sobre a elaboração dessas mesmas informações. Pela NBC PG 100 (R1) e NBC PG 01:</p>
+<p>(A) a independência pode ser relativizada se houver confiança mútua entre auditor e administração. (B) assumir responsabilidade gerencial é aceitável quando não houver impacto financeiro relevante. (C) a firma pode assumir funções administrativas desde que reveja tecnicamente seu próprio trabalho depois. (D) a firma não deve assumir responsabilidade de gestão, pois isso gera ameaças à independência e compromete o interesse público.</p>
+<details class="res"><summary>Ver resolução — questão 8</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Assumir decisões de gestão cria ameaça de autorrevisão e de defesa de interesse do cliente, incompatível com a independência.</p>
+<ul>
+<li>Onde errar: C descreve justamente a ameaça (rever o próprio trabalho), não a solução.</li>
+<li>Dica: em ética, a resposta certa quase sempre protege o interesse público e a independência, sem "desde que" ou "salvo se".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=amea%C3%A7as+independ%C3%AAncia+autorrevis%C3%A3o+NBC+PG+100+auditor">busca — ameaças à independência NBC PG 100</a></li>
+</ul></div></details>
+<p><strong>9.</strong> O contador foi pressionado pela administração a postergar uma despesa relevante para melhorar artificialmente o resultado. Pela NBC PG 01, a conduta adequada é:</p>
+<p>(A) atender, desde que não gere impacto tributário relevante. (B) ajustar temporariamente, se a administração formalizar por escrito a responsabilidade. (C) negociar a postergação para o exercício seguinte, conciliando interesses. (D) manter a escrituração conforme as normas, preservando a integridade e a objetividade, mesmo sob pressão.</p>
+<details class="res"><summary>Ver resolução — questão 9</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Pressão não autoriza descumprir o regime de competência. Integridade e objetividade são princípios fundamentais.</p>
+<ul>
+<li>Onde errar: B, achando que um documento escrito transfere a responsabilidade técnica.</li>
+<li>Dica: questões de ética da FGV costumam ter só uma alternativa "sem jeitinho". É ela.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=NBC+PG+01+integridade+objetividade+press%C3%A3o+quest%C3%A3o+CFC">busca — princípios fundamentais ética contador</a></li>
+</ul></div></details>
+<p><strong>10. (ANULADA)</strong> Equipamento comprado em 01/03/2026: R$ 100.000 à vista mais uma parcela de R$ 105.000 em 60 dias, cujo valor presente era R$ 100.000. Pede o custo histórico do passivo no momento da compra (Estrutura Conceitual R2). Alternativas: (A) R$ 100.000. (B) R$ 105.000. (C) R$ 200.000. (D) R$ 205.000.</p>
+<details class="res"><summary>Ver resolução — questão 10</summary><div class="res-body"><p><strong>Anulada pela FGV: o ponto foi dado a todos.</strong> Mesmo assim, vale como estudo: pela Estrutura Conceitual, o custo histórico de um passivo é o valor da contraprestação recebida em troca de assumir a obrigação, líquido de custos de transação. Aqui isso aponta para o valor presente de R$ 100.000, e os R$ 5.000 de diferença são juros a apropriar ao longo dos 60 dias.</p>
+<ul>
+<li>Dica: em compra a prazo relevante, separe preço à vista (custo do ativo) e juros (despesa financeira) — conceito de AVP (NBC TG 12).</li>
+</ul></div></details>
+<p><strong>11.</strong> Pela Estrutura Conceitual (R2), ativo é um recurso econômico presente, controlado pela entidade como resultado de eventos passados. Um recurso econômico representa:</p>
+<p>(A) um bem ou um direito que pertence à entidade. (B) uma obrigação de transferir benefícios econômicos. (C) um direito que tem o potencial de produzir benefícios econômicos. (D) uma obrigação que resulta em aumento no patrimônio líquido, exceto contribuições dos sócios.</p>
+<details class="res"><summary>Ver resolução — questão 11</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Definição literal da Estrutura Conceitual: recurso econômico é um direito que tem o potencial de produzir benefícios econômicos.</p>
+<ul>
+<li>Onde errar: A é a definição antiga, de "bens e direitos" e de "propriedade". A norma atual fala em <strong>controle</strong>, não em propriedade.</li>
+<li>Dica: decore as três definições novas: ativo, passivo e recurso econômico.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=estrutura+conceitual+R2+defini%C3%A7%C3%A3o+de+ativo+recurso+econ%C3%B4mico">busca — Estrutura Conceitual recurso econômico</a></li>
+</ul></div></details>
+<p><strong>12.</strong> A empresa sabia que a inadimplência real seria de cerca de 5%, mas os administradores (avaliados pelo resultado) mantiveram a estimativa anterior de 2%. Sobre a representação fidedigna:</p>
+<p>(A) pode ser, pois é comparável. (B) pode ser, pois é tempestiva. (C) não pode ser, pois não é neutra. (D) não pode ser, pois não é verificável.</p>
+<details class="res"><summary>Ver resolução — questão 12</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Representação fidedigna exige informação completa, <strong>neutra</strong> e livre de erro. Escolher a estimativa para favorecer a avaliação dos gestores é viés: falta neutralidade.</p>
+<ul>
+<li>Onde errar: D. Verificabilidade é característica de melhoria, não componente da representação fidedigna.</li>
+<li>Dica: "completa, neutra, livre de erro" são os três atributos da representação fidedigna.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=representa%C3%A7%C3%A3o+fidedigna+completa+neutra+livre+de+erro+exame+CFC">busca — representação fidedigna neutralidade</a></li>
+</ul></div></details>
+<h3 id="contabilidade-geral-societaria-1334">Contabilidade Geral / Societária (13–34)</h3>
+<p><strong>13.</strong> Contrato de compra de máquina (R$ 50.000) assinado em janeiro; pagamento integral em fevereiro; máquina recebida, instalada e disponível para uso em março; uso efetivo a partir de abril. A máquina deve ser reconhecida no Balanço a partir de:</p>
+<p>(A) janeiro. (B) fevereiro. (C) março. (D) abril.</p>
+<details class="res"><summary>Ver resolução — questão 13</summary><div class="res-body"><p><strong>Gabarito: C.</strong> O ativo é reconhecido quando a entidade obtém o controle, com o recebimento em março. Em fevereiro o pagamento é um adiantamento a fornecedor. A depreciação também começa em março, quando o bem fica disponível para uso, mesmo que só seja usado em abril.</p>
+<ul>
+<li>Onde errar: D confunde "disponível para uso" com "em uso"; B confunde pagamento com controle.</li>
+<li>Dica: contrato = compromisso; pagamento = adiantamento; recebimento = imobilizado.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+27+reconhecimento+imobilizado+dispon%C3%ADvel+para+uso+deprecia%C3%A7%C3%A3o+in%C3%ADcio">busca — reconhecimento imobilizado disponível para uso</a></li>
+</ul></div></details>
+<p><strong>14.</strong> A empresa tem ativos fiscais diferidos (prejuízos fiscais e diferenças temporárias) suportados por projeções de lucro tributável. O auditor incluiu parágrafo chamando atenção para a incerteza sobre o prazo de realização, sem ressalvar a opinião. Pela NBC TG 32:</p>
+<p>(A) prejuízos fiscais acumulados impedem reconhecer ativo diferido; só se reconhece quando houver lucro efetivo. (B) a entidade deve reconhecer ativo fiscal diferido de prejuízos fiscais somente quando for provável a existência de lucro tributável futuro suficiente. (C) pode reconhecer com base nas estimativas da administração, independentemente da avaliação de probabilidade. (D) o parágrafo do auditor indica discordância e implica opinião modificada.</p>
+<details class="res"><summary>Ver resolução — questão 14</summary><div class="res-body"><p><strong>Gabarito: B.</strong> O ativo fiscal diferido é reconhecido na medida em que for <strong>provável</strong> haver lucro tributável futuro. O parágrafo de ênfase não modifica a opinião.</p>
+<ul>
+<li>Onde errar: D confunde ênfase com ressalva.</li>
+<li>Dica: "chamar atenção" = ênfase, com opinião limpa; "exceto por" = ressalva.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=ativo+fiscal+diferido+preju%C3%ADzo+fiscal+CPC+32+prov%C3%A1vel+lucro+tribut%C3%A1vel">busca — ativo fiscal diferido CPC 32</a></li>
+</ul></div></details>
+<p><strong>15.</strong> Uma varejista vendeu um livro on-line; o pagamento foi feito via PIX e a nota fiscal foi emitida na hora. A entrega é feita por caminhão próprio. Antes da entrega, o caminhão se acidentou e o livro foi destruído. Pela NBC TG 47, a receita deve ser reconhecida:</p>
+<p>(A) no PIX, pois a contraprestação foi recebida e a NF emitida; a perda é do cliente. (B) no despacho, pois a empresa já cumpriu a obrigação principal; a perda é do cliente. (C) quando o livro for efetivamente entregue ao cliente, momento da transferência de controle; como o acidente ocorreu antes, a perda é da própria companhia. (D) na emissão da NF, que caracteriza a transferência jurídica; a perda é despesa do cliente.</p>
+<details class="res"><summary>Ver resolução — questão 15</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Receita é reconhecida quando o <strong>controle</strong> passa ao cliente. Com entrega por logística própria, isso ocorre na entrega. O PIX recebido antes é passivo de contrato.</p>
+<ul>
+<li>Onde errar: A e D usam dinheiro ou documento fiscal como gatilho da receita.</li>
+<li>Dica: no CPC 47, nota fiscal e pagamento não decidem nada; decide quem controla o bem.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+47+transfer%C3%AAncia+de+controle+reconhecimento+receita+entrega+quest%C3%A3o">busca — CPC 47 transferência de controle</a></li>
+</ul></div></details>
+<p><strong>16.</strong> Sobre um arrendamento de máquina entre a arrendatária ABC e a arrendadora XYZ (NBC TG 06 R3), assinale o procedimento correto:</p>
+<p>(A) O direito de uso é mensurado inicialmente pelo valor justo da máquina e depois pelo valor contábil de máquinas similares da ABC. (B) Ao definir a vida útil do direito de uso, a ABC precisa definir se ficará com a máquina; se não ficar ao final do contrato, a vida útil será a menor entre o prazo do arrendamento e a vida útil da máquina. (C) O reconhecimento do direito de uso pela ABC implica a baixa do imobilizado pela XYZ. (D) A depreciação do direito de uso tem como contrapartida o passivo de arrendamento.</p>
+<details class="res"><summary>Ver resolução — questão 16</summary><div class="res-body"><p><strong>Gabarito: B.</strong> Se a propriedade não for transferida (ou não for razoavelmente certo exercer a opção de compra), deprecia-se pelo <strong>menor</strong> entre o prazo do arrendamento e a vida útil.</p>
+<ul>
+<li>Onde errar: A (a mensuração inicial é pelo custo: passivo + pagamentos antecipados + custos diretos); D (a contrapartida da depreciação é despesa, e o passivo só cai com pagamentos).</li>
+<li>Dica: direito de uso → depreciação; passivo → juros e pagamentos. São dois "trilhos" separados.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+06+R2+deprecia%C3%A7%C3%A3o+direito+de+uso+prazo+do+arrendamento+vida+%C3%BAtil">busca — CPC 06 depreciação direito de uso</a></li>
+</ul></div></details>
+<p><strong>17.</strong> Segmentos operacionais: Cervejas tem 12% da receita combinada; Refrigerantes tem 9% da receita, mas 11% dos ativos combinados. Ambos são revisados pelo CODM. Pela NBC TG 22:</p>
+<p>(A) só Cervejas deve ser divulgado, pois só ele passa de 10% da receita. (B) só Refrigerantes, pois o critério de ativos é suficiente. (C) ambos devem ser divulgados separadamente, pois cada um atende a pelo menos um dos critérios quantitativos. (D) nenhum, pois é preciso atender simultaneamente receita, resultado e ativos.</p>
+<details class="res"><summary>Ver resolução — questão 17</summary><div class="res-body"><p><strong>Gabarito: C.</strong> O segmento é reportável se atingir 10% em <strong>qualquer um</strong> dos três critérios: receita, resultado ou ativos. Cervejas passa na receita; Refrigerantes passa nos ativos.</p>
+<ul>
+<li>Onde errar: D, achando que os critérios são cumulativos.</li>
+<li>Dica: "10% de receita <strong>ou</strong> lucro <strong>ou</strong> ativo", e os segmentos reportáveis precisam somar pelo menos 75% da receita externa.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+22+informa%C3%A7%C3%B5es+por+segmento+crit%C3%A9rio+10%25+receita+ativos">busca — CPC 22 segmentos 10%</a></li>
+</ul></div></details>
+<p><strong>18.</strong> Uma enchente inutilizou 25% dos estoques de uma metalúrgica. A perda deve ser reconhecida como:</p>
+<p>(A) CMV, pois impacta o volume disponível para venda. (B) despesa operacional, sem ajuste no saldo de estoques. (C) perda normal das operações, apropriada como custo diluído entre as unidades produzidas. (D) despesa (perdas por sinistro), com a correspondente baixa no saldo de estoques.</p>
+<details class="res"><summary>Ver resolução — questão 18</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Perda anormal (sinistro) vai direto para o resultado como despesa/perda, e o estoque é baixado: D Perdas com sinistro / C Estoques.</p>
+<ul>
+<li>Onde errar: C trata como perda normal, que integra o custo de produção; B esquece a baixa.</li>
+<li>Dica: perda normal (inerente ao processo) → custo; perda anormal (enchente, incêndio, roubo) → despesa.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=perdas+normais+e+anormais+estoques+sinistro+custo+ou+despesa+CFC">busca — perdas normais e anormais estoques</a></li>
+</ul></div></details>
+<p><strong>19.</strong> Alfa tem 70% de Beta (comprada por R$ 5.000.000). Beta teve lucro de R$ 1.000.000: R$ 800.000 para reservas e R$ 200.000 para dividendos. O ganho de equivalência patrimonial de Alfa é:</p>
+<p>(A) R$ 140.000. (B) R$ 560.000. (C) R$ 700.000. (D) R$ 3.500.000.</p>
+<details class="res"><summary>Ver resolução — questão 19</summary><div class="res-body"><p><strong>Gabarito: C.</strong> MEP = 70% × lucro <strong>total</strong> = 70% × 1.000.000 = R$ 700.000. A destinação não importa: os dividendos (R$ 140.000) apenas reduzem o investimento.</p>
+<ul>
+<li>Onde errar: A aplica 70% sobre os dividendos; B, sobre as reservas.</li>
+<li>Dica: no MEP, resultado = % × lucro líquido; dividendo = baixa do investimento.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=resultado+de+equival%C3%AAncia+patrimonial+dividendos+reduzem+investimento+quest%C3%A3o+CFC">busca — equivalência patrimonial resultado dividendos</a></li>
+</ul></div></details>
+<p><strong>20.</strong> Compra à vista para revenda: 1.000 un a R$ 200; imposto de importação R$ 10/un (por fora); seguro R$ 6.000; transporte R$ 4.000; ICMS R$ 20/un embutido (não recuperável); desconto comercial R$ 15/un. O custo total do estoque é:</p>
+<p>(A) R$ 205.000. (B) R$ 210.000. (C) R$ 220.000. (D) R$ 235.000.</p>
+<details class="res"><summary>Ver resolução — questão 20</summary><div class="res-body"><p><strong>Gabarito: A.</strong> 200.000 + 10.000 (II) + 6.000 + 4.000 − 15.000 (desconto) = <strong>R$ 205.000</strong>. O ICMS não recuperável já está embutido no preço e fica no custo.</p>
+<ul>
+<li>Onde errar: C esquece o desconto; tirar o ICMS daria R$ 185.000. A questão testa justamente se você sabe que ele só sai quando é recuperável.</li>
+<li>Dica: desconto comercial (incondicional) reduz o custo; desconto financeiro (condicional) é receita financeira.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=custo+de+aquisi%C3%A7%C3%A3o+estoque+imposto+importa%C3%A7%C3%A3o+desconto+comercial+ICMS+n%C3%A3o+recuper%C3%A1vel">busca — custo de aquisição estoques importação desconto</a></li>
+</ul></div></details>
+<p><strong>21.</strong> Em 31/12/2025: Cia. X tem Disponibilidades e PL de R$ 80.000; Cia. Y tem Disponibilidades e PL de R$ 40.000 (valores contábeis = valores justos). Em 01/01/2026, X comprou 90% de Y por R$ 42.000 à vista; a diferença foi atribuída a goodwill. O Ativo Circulante consolidado após a compra é:</p>
+<p>(A) R$ 38.000. (B) R$ 74.000. (C) R$ 75.800. (D) R$ 78.000.</p>
+<details class="res"><summary>Ver resolução — questão 21</summary><div class="res-body"><p><strong>Gabarito: D.</strong> X paga R$ 42.000 e fica com 80.000 − 42.000 = R$ 38.000 em caixa. Na consolidação somam-se <strong>100%</strong> dos ativos da controlada: 38.000 + 40.000 = <strong>R$ 78.000</strong>. O investimento é eliminado contra o PL de Y; sobram goodwill (R$ 6.000) e participação de não controladores (R$ 4.000).</p>
+<ul>
+<li>Onde errar: A só olha X; B soma só 90% do caixa de Y (38.000 + 36.000).</li>
+<li>Dica: na consolidação integral, os ativos e passivos da controlada entram 100%, sempre; o percentual só aparece nos não controladores.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=consolida%C3%A7%C3%A3o+balan%C3%A7o+controlada+90%25+participa%C3%A7%C3%A3o+n%C3%A3o+controladores+goodwill+quest%C3%A3o">busca — consolidação 100% ativos não controladores</a></li>
+</ul></div></details>
+<p><strong>22.</strong> Concessionária emitiu faturas de R$ 100.000 para 12 meses; o AVP relevante é de R$ 5.000 (juros embutidos). O lançamento no reconhecimento da receita é:</p>
+<p>(A) D Clientes 100.000 / C Receita de Serviços 100.000. (B) D Clientes 95.000 / C Receita Financeira a Apropriar 5.000 / C Receita de Serviços 100.000. (C) D Clientes 95.000 / D Juros a Apropriar 5.000 / C Receita de Serviços 100.000. (D) D Clientes 100.000 / C Receita de Serviços 95.000 / C Juros a Apropriar 5.000.</p>
+<details class="res"><summary>Ver resolução — questão 22</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Clientes fica pelo valor nominal (100.000) com conta redutora "Juros a apropriar" (5.000); a receita de serviços vai a valor presente (95.000). Os R$ 5.000 viram receita financeira ao longo dos 12 meses.</p>
+<ul>
+<li>Onde errar: A ignora o AVP; B e C não fecham débito = crédito (confira sempre: B tem 95 de débito e 105 de crédito).</li>
+<li>Dica: antes de analisar o conceito, some débitos e créditos de cada alternativa. Partida dobrada elimina alternativas rápido.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=ajuste+a+valor+presente+CPC+12+venda+a+prazo+lan%C3%A7amento+juros+a+apropriar">busca — AVP vendas a prazo lançamento</a></li>
+</ul></div></details>
+<p><strong>23.</strong> Venda de R$ 250.000 com transferência imediata de controle; recebimento: 50% em Caixa, 25% em Banco e 25% a prazo (30 dias). O lançamento correto é:</p>
+<p>(A) D Caixa 125.000 / D Banco 62.500 / D Duplicatas a Receber 62.500 / C Receita de Vendas 250.000. (B) D Caixa 125.000 / D Duplicatas a Receber 125.000 / C Receita 250.000. (C) D Caixa 250.000 / C Receita 250.000. (D) D Caixa 125.000 / D Banco 125.000 / C Receita 250.000.</p>
+<details class="res"><summary>Ver resolução — questão 23</summary><div class="res-body"><p><strong>Gabarito: A.</strong> 50% × 250.000 = 125.000 (Caixa); 25% = 62.500 (Banco); 25% = 62.500 (Duplicatas a receber).</p>
+<ul>
+<li>Onde errar: na pressa, juntar Banco e Duplicatas (B) ou Caixa e Banco (D).</li>
+<li>Dica: questão "de graça". Gaste no máximo 1 minuto e garanta o ponto.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=lan%C3%A7amento+cont%C3%A1bil+venda+%C3%A0+vista+e+a+prazo+caixa+banco+duplicatas+a+receber">busca — lançamento venda à vista e a prazo</a></li>
+</ul></div></details>
+<p><strong>24.</strong> Sobre influência significativa (NBC TG 18): I. Presume-se influência com 20% ou mais do poder de voto, salvo demonstração em contrário. II. Com menos de 20% não é admissível supor influência em nenhuma hipótese. III. Representação no Conselho de Administração ou na diretoria pode evidenciar influência. Está correto o que se afirma em:</p>
+<p>(A) I, apenas. (B) II e III, apenas. (C) I, II e III. (D) I e III, apenas.</p>
+<details class="res"><summary>Ver resolução — questão 24</summary><div class="res-body"><p><strong>Gabarito: D.</strong> I e III estão na norma. II está errada: com menos de 20% presume-se que <strong>não</strong> há influência, mas ela pode ser demonstrada, por exemplo com representação no conselho (que é a III).</p>
+<ul>
+<li>Onde errar: não perceber que II e III se contradizem.</li>
+<li>Dica: "em nenhuma hipótese" e "sempre" em questão de norma contábil quase sempre indicam afirmativa falsa.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=influ%C3%AAncia+significativa+CPC+18+20%25+presun%C3%A7%C3%A3o+representa%C3%A7%C3%A3o+conselho">busca — influência significativa CPC 18 20%</a></li>
+</ul></div></details>
+<p><strong>25.</strong> Intangível gerado internamente: R$ 10.000 com obtenção de novo conhecimento; R$ 15.000 com formulação, projeto, avaliação e seleção final de alternativas para materiais e processos; R$ 20.000 com projeto, construção e teste de protótipos e modelos pré-produção. Requisitos da fase de desenvolvimento atendidos; vida útil 10 anos; residual zero; linha reta. A amortização anual é:</p>
+<p>(A) R$ 0. (B) R$ 2.000. (C) R$ 3.500. (D) R$ 4.500.</p>
+<details class="res"><summary>Ver resolução — questão 25</summary><div class="res-body"><p><strong>Gabarito: B.</strong> Pelo CPC 04, os dois primeiros gastos são exemplos de <strong>pesquisa</strong> (despesa). Só os protótipos (R$ 20.000) são <strong>desenvolvimento</strong> e viram ativo: 20.000 ÷ 10 = <strong>R$ 2.000</strong>.</p>
+<ul>
+<li>Onde errar: C trata "formulação e seleção de alternativas" como desenvolvimento (35.000 ÷ 10). É a pegadinha da questão.</li>
+<li>Dica: pesquisa = buscar e escolher alternativas; desenvolvimento = construir e testar o que já foi escolhido (protótipo, piloto, ferramentas).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+04+fase+de+pesquisa+x+desenvolvimento+intang%C3%ADvel+gerado+internamente+quest%C3%A3o">busca — CPC 04 pesquisa x desenvolvimento</a></li>
+</ul></div></details>
+<p><strong>26.</strong> Uma construtora gastou R$ 500.000 nos três primeiros meses de obra. Moradores entraram na Justiça pedindo a suspensão da obra e indenização de R$ 200.000; os advogados julgaram a perda <strong>possível</strong>. A obra foi suspensa até 31/12/2025. Pela NBC TG 25, no Balanço de 31/12/2025:</p>
+<p>(A) houve provisão de R$ 200.000. (B) houve provisão de R$ 500.000. (C) houve provisão de R$ 700.000. (D) não houve impacto nos elementos patrimoniais.</p>
+<details class="res"><summary>Ver resolução — questão 26</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Perda possível = passivo contingente: só nota explicativa, sem provisão. Os R$ 500.000 são custo da obra (ativo), não obrigação.</p>
+<ul>
+<li>Onde errar: A provisiona uma perda possível; B e C confundem gasto incorrido com provisão.</li>
+<li>Dica: "provável" é a única palavra que gera provisão.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+25+perda+poss%C3%ADvel+passivo+contingente+n%C3%A3o+provisiona+quest%C3%A3o">busca — CPC 25 perda possível</a></li>
+</ul></div></details>
+<p><strong>27.</strong> A empresa passou a apresentar a DFC pelo método indireto e reapresentou a de 2024 por esse método para fins comparativos. As três atividades geraram caixa. Comparando o caixa gerado pelas três atividades em 2024, pelos métodos direto e indireto:</p>
+<p>(A) permanece igual. (B) apresenta mudança nas três atividades. (C) só a atividade operacional muda. (D) só a atividade de financiamento muda.</p>
+<details class="res"><summary>Ver resolução — questão 27</summary><div class="res-body"><p><strong>Gabarito: A.</strong> Direto e indireto mudam só a <strong>forma</strong> de apresentar o fluxo operacional (recebimentos e pagamentos × conciliação do lucro). O valor final de cada atividade é o mesmo.</p>
+<ul>
+<li>Onde errar: C, achando que o valor operacional muda. Muda a apresentação, não o total.</li>
+<li>Dica: investimento e financiamento são sempre pelo método direto, nos dois casos.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=DFC+m%C3%A9todo+direto+x+indireto+diferen%C3%A7a+fluxo+operacional">busca — DFC método direto x indireto</a></li>
+</ul></div></details>
+<p><strong>28.</strong> Pela NBC TG 03, juros pagos sobre empréstimo podem ser classificados na DFC como fluxos:</p>
+<p>(A) operacionais ou de investimento. (B) operacionais ou de financiamento. (C) de investimento ou de financiamento. (D) de financiamento ou de equivalentes de caixa.</p>
+<details class="res"><summary>Ver resolução — questão 28</summary><div class="res-body"><p><strong>Gabarito: B.</strong> Juros pagos: operacional ou financiamento (a norma "encoraja" o operacional). Juros e dividendos recebidos: operacional ou investimento. Dividendos pagos: financiamento ou operacional.</p>
+<ul>
+<li>Onde errar: A é a regra dos juros <strong>recebidos</strong>.</li>
+<li>Dica: pagou juros = custo de financiamento → operacional/financiamento; recebeu juros = retorno de aplicação → operacional/investimento.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=DFC+CPC+03+classifica%C3%A7%C3%A3o+juros+pagos+recebidos+dividendos">busca — DFC classificação juros pagos</a></li>
+</ul></div></details>
+<p><strong>29.</strong> Prédio administrativo: custo R$ 500.000, vida útil 20 anos, residual R$ 100.000. Após 5 anos (05/01/2025) foi classificado como mantido para venda; em 05/01/2026 a empresa desistiu da venda e o devolveu ao imobilizado. Dados de 05/01/2026: valor justo R$ 450.000, despesas de venda R$ 45.000, valor em uso R$ 420.000. (Em 05/01/2025: valor justo R$ 500.000, despesas de venda R$ 50.000, valor em uso R$ 300.000.) O prédio deve voltar ao imobilizado por:</p>
+<p>(A) R$ 380.000. (B) R$ 405.000. (C) R$ 420.000. (D) R$ 450.000.</p>
+<details class="res"><summary>Ver resolução — questão 29</summary><div class="res-body"><p><strong>Gabarito: A.</strong> Pelo CPC 31, volta pelo <strong>menor</strong> entre: (a) o valor contábil que teria se nunca tivesse sido classificado como mantido para venda, ajustado pela depreciação que teria sido reconhecida; e (b) o valor recuperável na data da desistência. Depreciação anual = (500 − 100) ÷ 20 = R$ 20.000; após 6 anos = 500.000 − 120.000 = R$ 380.000. Recuperável = maior entre 405.000 e 420.000 = R$ 420.000. Menor = <strong>R$ 380.000</strong>.</p>
+<ul>
+<li>Onde errar: esquecer o ano em que o prédio ficou classificado para venda sem depreciação (daria R$ 400.000), ou pegar direto o recuperável (C).</li>
+<li>Dica: na volta do "mantido para venda", recupere a depreciação "perdida" no período.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+31+desist%C3%AAncia+venda+reclassifica%C3%A7%C3%A3o+imobilizado+mensura%C3%A7%C3%A3o+deprecia%C3%A7%C3%A3o">busca — CPC 31 reclassificação mantido para venda</a></li>
+</ul></div></details>
+<p><strong>30.</strong> Saldos: 1. Adiantamento a fornecedor R$ 12.000; 2. Adiantamento de clientes R$ 8.000; 3. Encargos financeiros a transcorrer (sobre empréstimos obtidos) R$ 3.500; 4. Ações em tesouraria R$ 5.000; 5. JCP a pagar R$ 4.500; 6. Perdas estimadas com créditos de liquidação duvidosa R$ 2.000. A soma das contas de natureza <strong>devedora</strong> é:</p>
+<p>(A) R$ 20.500. (B) R$ 15.500. (C) R$ 12.000. (D) R$ 20.000.</p>
+<details class="res"><summary>Ver resolução — questão 30</summary><div class="res-body"><p><strong>Gabarito: A.</strong> Devedoras: adiantamento a fornecedor (ativo) 12.000 + encargos a transcorrer (redutora de passivo) 3.500 + ações em tesouraria (redutora de PL) 5.000 = <strong>R$ 20.500</strong>. Credoras: adiantamento de clientes, JCP a pagar e PECLD (redutora de ativo).</p>
+<ul>
+<li>Onde errar: tratar a PECLD como devedora (ela reduz um ativo, então é credora) ou esquecer as redutoras de passivo e PL.</li>
+<li>Dica: conta redutora tem a natureza <strong>oposta</strong> ao grupo que reduz.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=natureza+devedora+credora+contas+redutoras+a%C3%A7%C3%B5es+em+tesouraria+encargos+a+transcorrer">busca — natureza devedora credora contas redutoras</a></li>
+</ul></div></details>
+<p><strong>31.</strong> Custo médio ponderado móvel; sem estoque inicial. 02/07: compra 20 un a R$ 3.000. 10/07: venda 10 un. 15/07: compra 15 un a R$ 3.200. 20/07: venda 8 un. 27/07: venda 5 un. O estoque em 31/07 é:</p>
+<p>(A) R$ 36.988. (B) R$ 37.200. (C) R$ 37.440. (D) R$ 61.200.</p>
+<details class="res"><summary>Ver resolução — questão 31</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Depois da venda de 10/07 sobram 10 un × 3.000 = 30.000. Compra de 15/07: 30.000 + 48.000 = 78.000 para 25 un → média R$ 3.120. Vendas posteriores (8 + 5 = 13 un) saem a 3.120. Saldo: 12 un × 3.120 = <strong>R$ 37.440</strong>.</p>
+<ul>
+<li>Onde errar: usar o preço de venda (5.000 / 5.200) no estoque ou fazer média simples de 3.000 e 3.200 (B).</li>
+<li>Dica: o preço de venda é distrator. Estoque sempre a custo.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=custo+m%C3%A9dio+ponderado+m%C3%B3vel+ficha+de+estoque+quest%C3%A3o+exame+CFC">busca — custo médio ponderado móvel ficha de estoque</a></li>
+</ul></div></details>
+<p><strong>32.</strong> Contas de resultado: tributos sobre o lucro R$ 510.000; despesas operacionais R$ 20.000; receita bruta de serviços R$ 1.500.000; impostos sobre serviços R$ 40.000; descontos incondicionais R$ 30.000; custo dos serviços R$ 400.000. A Cia. apurou:</p>
+<p>(A) lucro bruto de R$ 1.050.000. (B) receita líquida de R$ 1.030.000. (C) lucro bruto de R$ 1.010.000. (D) lucro líquido de R$ 500.000.</p>
+<details class="res"><summary>Ver resolução — questão 32</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Receita líquida = 1.500.000 − 40.000 − 30.000 = 1.430.000. Lucro bruto = 1.430.000 − 400.000 = 1.030.000. LAIR = 1.030.000 − 20.000 = 1.010.000. Lucro líquido = 1.010.000 − 510.000 = <strong>R$ 500.000</strong>.</p>
+<ul>
+<li>Onde errar: B usa o valor do lucro bruto como receita líquida; C usa o LAIR como lucro bruto.</li>
+<li>Dica: monte a DRE inteira, linha a linha. As alternativas erradas são linhas trocadas.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=estrutura+DRE+receita+l%C3%ADquida+lucro+bruto+LAIR+quest%C3%A3o+exame+CFC">busca — estrutura da DRE</a></li>
+</ul></div></details>
+<p><strong>33.</strong> Na DVA: despesas financeiras R$ 35.000; assistência médica a empregados R$ 80.000; aluguel R$ 120.000; remuneração direta de empregados R$ 240.000. O saldo de "Remuneração de Capitais de Terceiros" é:</p>
+<p>(A) R$ 155.000. (B) R$ 235.000. (C) R$ 320.000. (D) R$ 475.000.</p>
+<details class="res"><summary>Ver resolução — questão 33</summary><div class="res-body"><p><strong>Gabarito: A.</strong> Capitais de terceiros = juros (35.000) + aluguéis (120.000) = <strong>R$ 155.000</strong>. Assistência médica e salários vão para "Pessoal".</p>
+<ul>
+<li>Onde errar: incluir benefícios de empregados (B, C, D).</li>
+<li>Dica: distribuição da DVA = Pessoal; Impostos, taxas e contribuições; Capitais de terceiros (juros, aluguéis); Capitais próprios (JCP, dividendos, lucros retidos).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=DVA+distribui%C3%A7%C3%A3o+do+valor+adicionado+remunera%C3%A7%C3%A3o+de+capitais+de+terceiros+alugu%C3%A9is+juros">busca — DVA distribuição capitais de terceiros</a></li>
+</ul></div></details>
+<p><strong>34.</strong> Imobilizado em 31/12/X1: custo R$ 105.000; depreciação acumulada R$ 20.000; perda por impairment reconhecida em X0 R$ 10.000. Teste: valor justo líquido R$ 80.000; valor em uso R$ 90.000. É correto afirmar:</p>
+<p>(A) o valor contábil líquido, antes do ajuste, é R$ 85.000. (B) o valor recuperável é R$ 80.000. (C) o valor recuperável é R$ 90.000. (D) a perda estimada é R$ 25.000.</p>
+<details class="res"><summary>Ver resolução — questão 34</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Recuperável = maior entre 80.000 e 90.000 = <strong>R$ 90.000</strong>. O valor contábil é 105.000 − 20.000 − 10.000 = 75.000, abaixo do recuperável; então não há perda nova (pode haver reversão, limitada ao que o ativo teria sem a perda).</p>
+<ul>
+<li>Onde errar: A esquece a perda anterior; B pega o menor valor.</li>
+<li>Dica: também na reversão vale a regra do maior valor. E goodwill nunca tem reversão.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=revers%C3%A3o+perda+impairment+CPC+01+valor+recuper%C3%A1vel+maior+quest%C3%A3o">busca — reversão de impairment CPC 01</a></li>
+</ul></div></details>
+<h3 id="custos-3538">Custos (35–38)</h3>
+<p><strong>35.</strong> Eventos da Indústria J: consumo de matéria-prima R$ 17.900; depreciação do prédio do escritório R$ 6.600; compra de matéria-prima R$ 100.000; depreciação das máquinas da fábrica R$ 8.500; salários do Faturamento R$ 23.000; aquisição de máquina para a fábrica R$ 149.000. Custos, Despesas e Investimentos são:</p>
+<p>(A) C 126.400; D 29.600; I 149.000. (B) C 26.400; D 29.600; I 249.000. (C) C 26.400; D 52.600; I 149.000. (D) C 35.100; D 29.600; I 228.000.</p>
+<details class="res"><summary>Ver resolução — questão 35</summary><div class="res-body"><p><strong>Gabarito: B.</strong> Custos (gastos da produção) = consumo de MP 17.900 + depreciação das máquinas 8.500 = 26.400. Despesas = depreciação do escritório 6.600 + salários do faturamento 23.000 = 29.600. Investimentos (vão para o ativo) = compra de MP 100.000 + máquina 149.000 = 249.000.</p>
+<ul>
+<li>Onde errar: A trata a <strong>compra</strong> de MP como custo. Compra é investimento (estoque); só o <strong>consumo</strong> vira custo.</li>
+<li>Dica: gasto → investimento (ativo) → custo (quando entra na produção) → despesa (quando vende ou consome fora da fábrica).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=terminologia+custos+gasto+custo+despesa+investimento+quest%C3%A3o+exame+CFC">busca — gasto, custo, despesa e investimento</a></li>
+</ul></div></details>
+<p><strong>36.</strong> Custo padrão × real (por insumo: quantidade, custo unitário, total). Tensoativos: padrão 3,00 × 45,00 = 135,00; real 4,50 × 55,00 = 247,50. Óleo de Argan: padrão 6,00 × 6,55 = 39,30; real 9,00 × 5,47 = 49,30. Estabilizantes: padrão 255,00 × 0,15 = 38,25; real 127,50 × 0,11 = 14,03. Espessantes: padrão 56,00 × 0,10 = 5,60; real 28,00 × 0,50 = 14,00. É correto afirmar:</p>
+<p>(A) o Óleo de Argan apresentou variações favoráveis. (B) os Estabilizantes de espuma apresentam variações favoráveis. (C) as variações de custo total dos Estabilizantes e dos Espessantes são desfavoráveis. (D) as variações de custo total dos Tensoativos e do Óleo de Argan são favoráveis.</p>
+<details class="res"><summary>Ver resolução — questão 36</summary><div class="res-body"><p><strong>Gabarito: B.</strong> Estabilizantes: usou menos (127,5 &lt; 255) e pagou menos (0,11 &lt; 0,15). As duas variações são favoráveis. Argan: preço favorável, mas quantidade e total desfavoráveis (49,30 &gt; 39,30). Tensoativos e Espessantes: total desfavorável.</p>
+<ul>
+<li>Onde errar: A, olhando só o preço do Argan.</li>
+<li>Dica: real <strong>menor</strong> que o padrão = favorável. Compare quantidade, preço e total separadamente.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=custo+padr%C3%A3o+varia%C3%A7%C3%A3o+favor%C3%A1vel+desfavor%C3%A1vel+quantidade+pre%C3%A7o+quest%C3%A3o">busca — custo padrão variações favoráveis</a></li>
+</ul></div></details>
+<p><strong>37.</strong> Violinos K (1º mês): preço R$ 2.000; produziu 1.200 e vendeu 900; custo variável R$ 600/un. Fixos mensais: supervisores da fábrica R$ 150.000; pessoal administrativo R$ 30.000; depreciação das máquinas R$ 39.800; aluguel da fábrica R$ 15.000; custos diversos de manufatura R$ 10.000; propaganda R$ 20.000. O Lucro Bruto pelo custeio por absorção é:</p>
+<p>(A) R$ 1.061.397. (B) R$ 1.465.200. (C) R$ 1.045.200. (D) R$ 1.098.900.</p>
+<details class="res"><summary>Ver resolução — questão 37</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Custos fixos de <strong>produção</strong> = 150.000 + 39.800 + 15.000 + 10.000 = 214.800 ÷ 1.200 un = R$ 179/un. Custo unitário = 600 + 179 = R$ 779. CPV = 900 × 779 = 701.100. Receita = 900 × 2.000 = 1.800.000. Lucro bruto = <strong>R$ 1.098.900</strong>.</p>
+<ul>
+<li>Onde errar: C lança todo o fixo de produção no resultado (lógica do custeio variável); incluir administrativo e propaganda no custo também erra. Esses são despesas.</li>
+<li>Dica: no absorção, o fixo de produção é dividido pela quantidade <strong>produzida</strong>, não pela vendida.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=lucro+bruto+custeio+por+absor%C3%A7%C3%A3o+custo+fixo+unit%C3%A1rio+produzidas+vendidas+quest%C3%A3o">busca — lucro bruto custeio por absorção</a></li>
+</ul></div></details>
+<p><strong>38.</strong> Energia da produção R$ 25.000, rateada por área: Montagem 30 m² e Acabamento 50 m². O valor alocado à Montagem é:</p>
+<p>(A) R$ 15.625. (B) R$ 9.375. (C) R$ 12.500. (D) R$ 10.000.</p>
+<details class="res"><summary>Ver resolução — questão 38</summary><div class="res-body"><p><strong>Gabarito: B.</strong> 25.000 × 30 ÷ (30 + 50) = 25.000 × 0,375 = <strong>R$ 9.375</strong>.</p>
+<ul>
+<li>Onde errar: A é o valor do Acabamento; C divide igualmente.</li>
+<li>Dica: confira se a soma dos dois setores dá o total (9.375 + 15.625 = 25.000).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=rateio+custos+indiretos+crit%C3%A9rio+%C3%A1rea+ocupada+departamentos+quest%C3%A3o">busca — rateio de custos indiretos por área</a></li>
+</ul></div></details>
+<h3 id="gerencial-e-analise-de-demonstracoes-3942">Gerencial e Análise de Demonstrações (39–42)</h3>
+<p><strong>39.</strong> Projeções: vendas a prazo R$ 250.000; CPV R$ 110.000; compras de MP a prazo R$ 90.000; demais despesas operacionais R$ 30.000. Prazos médios: recebimento 38 dias; estoques 32 dias; pagamento a fornecedores 34 dias; demais despesas a pagar 22 dias. A necessidade de capital de giro é:</p>
+<p>(A) R$ 25.479. (B) R$ 26.027. (C) R$ 27.287. (D) R$ 35.671.</p>
+<details class="res"><summary>Ver resolução — questão 39</summary><div class="res-body"><p><strong>Gabarito: A.</strong> NCG = clientes + estoques − fornecedores − despesas a pagar, com ano de <strong>365 dias</strong>: 250.000 × 38/365 = 26.027,40; 110.000 × 32/365 = 9.643,84; 90.000 × 34/365 = 8.383,56; 30.000 × 22/365 = 1.808,22. NCG = 26.027,40 + 9.643,84 − 8.383,56 − 1.808,22 = <strong>R$ 25.479,46</strong>.</p>
+<ul>
+<li>Onde errar: B é só o valor de clientes. Com ano de 360 dias o resultado (≈ R$ 25.833) não aparece nas alternativas. Sinal de que a banca usou 365.</li>
+<li>Dica: quando o resultado não bate com nenhuma alternativa, refaça com 365 (ou 360) dias antes de mudar o raciocínio.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=necessidade+de+capital+de+giro+prazos+m%C3%A9dios+c%C3%A1lculo+quest%C3%A3o+CFC">busca — necessidade de capital de giro prazos médios</a></li>
+</ul></div></details>
+<p><strong>40. (ANULADA)</strong> Ativo circulante R$ 1.000.000; ativo total R$ 1.800.000; passivo não circulante R$ 400.000; liquidez seca 0,50; estoque médio R$ 400.000. Pede o PL. Alternativas: (A) R$ 200.000. (B) R$ 400.000. (C) R$ 1.200.000. (D) R$ 1.600.000.</p>
+<details class="res"><summary>Ver resolução — questão 40</summary><div class="res-body"><p><strong>Anulada pela FGV: o ponto foi dado a todos.</strong> O cálculo pretendido: liquidez seca = (AC − estoques) ÷ PC → 0,5 = 600.000 ÷ PC → PC = 1.200.000; PL = 1.800.000 − 1.200.000 − 400.000 = R$ 200.000. O problema provável é a liquidez seca usar o estoque do balanço, e a questão dar o estoque <strong>médio</strong>.</p>
+<ul>
+<li>Dica: decore as fórmulas de liquidez: corrente (AC/PC), seca ((AC − estoques)/PC), imediata (disponível/PC), geral ((AC + RLP)/(PC + PNC)).</li>
+</ul></div></details>
+<p><strong>41.</strong> A empresa compra matéria-prima a prazo (paga em 20 dias), leva 70 dias para fabricar, armazenar e vender e recebe, em média, 80 dias após a venda. O ciclo operacional é:</p>
+<p>(A) 70 dias. (B) 90 dias. (C) 150 dias. (D) 160 dias.</p>
+<details class="res"><summary>Ver resolução — questão 41</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Ciclo operacional = prazo de estocagem + prazo de recebimento = 70 + 80 = <strong>150 dias</strong>. (O ciclo financeiro seria 150 − 20 = 130.)</p>
+<ul>
+<li>Onde errar: usar o prazo máximo de 90 dias em vez da média de 80 (D = 70 + 90); descontar o prazo de pagamento (isso é ciclo financeiro).</li>
+<li>Dica: operacional = da compra ao recebimento; financeiro = do pagamento ao recebimento.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=ciclo+operacional+ciclo+financeiro+prazo+m%C3%A9dio+quest%C3%A3o+exame+CFC">busca — ciclo operacional e financeiro</a></li>
+</ul></div></details>
+<p><strong>42.</strong> Relógios a R$ 300; custo variável R$ 170; ponto de equilíbrio contábil de 500 unidades. O preço sobe para R$ 330, mantidos os custos. O novo ponto de equilíbrio é:</p>
+<p>(A) 407 unidades. (B) 455 unidades. (C) 475 unidades. (D) 550 unidades.</p>
+<details class="res"><summary>Ver resolução — questão 42</summary><div class="res-body"><p><strong>Gabarito: A.</strong> Custos fixos = 500 × (300 − 170) = 65.000. Nova margem = 330 − 170 = 160. PE = 65.000 ÷ 160 = 406,25 → <strong>407 unidades</strong> (arredonda para cima, pois não se vende fração).</p>
+<ul>
+<li>Onde errar: D aumenta o PE junto com o preço; B e C aplicam o aumento de 10% sobre o PE.</li>
+<li>Dica: o caminho é sempre achar o custo fixo primeiro e depois dividir pela nova margem.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=ponto+de+equil%C3%ADbrio+cont%C3%A1bil+aumento+de+pre%C3%A7o+novo+ponto+de+equil%C3%ADbrio+quest%C3%A3o">busca — ponto de equilíbrio aumento de preço</a></li>
+</ul></div></details>
+<h3 id="setor-publico-4345">Setor Público (43–45)</h3>
+<p><strong>43.</strong> Um governo estadual incluiu na LOA receitas de um tributo novo, cuja criação ainda dependia de aprovação legislativa. Essa prática viola principalmente o princípio da:</p>
+<p>(A) universalidade. (B) exclusividade. (C) legalidade. (D) anualidade.</p>
+<details class="res"><summary>Ver resolução — questão 43</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Tributo só pode ser exigido se instituído por lei. Prever receita de tributo ainda não criado fere a legalidade.</p>
+<ul>
+<li>Onde errar: B. A exclusividade proíbe a LOA de tratar de matéria estranha à previsão de receita e à fixação de despesa.</li>
+<li>Dica: faça um quadro dos princípios orçamentários (unidade, universalidade, anualidade, exclusividade, legalidade, especificação, não afetação) com um exemplo de violação de cada.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=princ%C3%ADpios+or%C3%A7ament%C3%A1rios+universalidade+exclusividade+legalidade+anualidade+quest%C3%A3o">busca — princípios orçamentários</a></li>
+</ul></div></details>
+<p><strong>44.</strong> Um empenho formalizado foi anulado parcialmente. Um possível motivo é que:</p>
+<p>(A) o objeto do contrato não foi cumprido. (B) a nota de empenho foi emitida de modo incorreto. (C) o valor do empenho excedia o montante da despesa realizada. (D) o valor empenhado era insuficiente para a despesa.</p>
+<details class="res"><summary>Ver resolução — questão 44</summary><div class="res-body"><p><strong>Gabarito: C.</strong> Anulação <strong>parcial</strong> acontece quando se empenhou mais do que o necessário. A sobra é anulada e volta à dotação.</p>
+<ul>
+<li>Onde errar: A e B levam à anulação <strong>total</strong>; D pede reforço do empenho, não anulação.</li>
+<li>Dica: parcial = excesso; total = serviço não prestado ou empenho errado.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=anula%C3%A7%C3%A3o+de+empenho+parcial+total+MCASP+quest%C3%A3o">busca — anulação de empenho parcial e total</a></li>
+</ul></div></details>
+<p><strong>45.</strong> Pelo MCASP, sobre ativos da concessão de serviços públicos: I. A mensuração inicial é pelo menor entre custo histórico e valor recuperável. II. Se o concedente não controla nem regula os serviços, não reconhece o ativo. III. Os ativos são classificados como intangível, sem segregação em classes. IV. Os ativos estão sujeitos a depreciação, reavaliação e redução ao valor recuperável, como os demais itens do imobilizado. Estão corretas apenas:</p>
+<p>(A) I e IV. (B) III e IV. (C) II e III. (D) II e IV.</p>
+<details class="res"><summary>Ver resolução — questão 45</summary><div class="res-body"><p><strong>Gabarito: D.</strong> II: sem controle ou regulação, o concedente não reconhece o ativo. IV: aplicam-se depreciação, reavaliação e impairment. I está errada (a mensuração inicial é pelo valor justo). III está errada (os ativos são imobilizado ou intangível, segregados por classe).</p>
+<ul>
+<li>Onde errar: I, por confundir com a regra de estoques ("menor entre custo e realizável").</li>
+<li>Dica: concessão no setor público (NBC TSP 05) — quem controla e regula o serviço reconhece o ativo, pelo valor justo.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=NBC+TSP+05+contrato+de+concess%C3%A3o+concedente+ativo+MCASP">busca — contrato de concessão concedente NBC TSP 05</a></li>
+</ul></div></details>
+<h3 id="etica-auditoria-e-pericia-4650">Ética, Auditoria e Perícia (46–50)</h3>
+<p><strong>46.</strong> Numa organização contábil, o contador definiu diretrizes gerais de qualidade, os gestores as traduziram em metas por setor e a equipe executou as rotinas diárias. Associe: 1. Estratégico; 2. Tático; 3. Operacional — com I. Execução das rotinas diárias; II. Diretrizes gerais e objetivos de longo prazo; III. Desdobramento em metas setoriais.</p>
+<p>(A) 1–III; 2–II; 3–I. (B) 1–I; 2–III; 3–II. (C) 1–II; 2–I; 3–III. (D) 1–II; 2–III; 3–I.</p>
+<details class="res"><summary>Ver resolução — questão 46</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Estratégico = diretrizes e longo prazo (II); tático = metas por setor (III); operacional = rotina diária (I).</p>
+<ul>
+<li>Onde errar: trocar tático e estratégico (A).</li>
+<li>Dica: estratégia é "para onde vamos"; tática é "como cada área contribui"; operação é "o que faço hoje".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=planejamento+estrat%C3%A9gico+t%C3%A1tico+operacional+diferen%C3%A7a">busca — níveis de planejamento</a></li>
+</ul></div></details>
+<p><strong>47.</strong> Mesmo com procedimentos adequados, pode haver emissão de opinião inadequada. Esse é o conceito de risco de auditoria, definido como:</p>
+<p>(A) julgamento técnico baseado na experiência do auditor, sujeito a interpretações. (B) erro natural no processo contábil, sem intenção, que afeta o resultado. (C) probabilidade de falha nos procedimentos ou controles, levando a conclusões incorretas. (D) possibilidade de o auditor emitir opinião inadequada sobre demonstrações que contenham distorções relevantes não detectadas.</p>
+<details class="res"><summary>Ver resolução — questão 47</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Definição literal da NBC TA 200. Risco de auditoria = risco de distorção relevante (inerente + controle) × risco de detecção.</p>
+<ul>
+<li>Onde errar: C mistura risco de controle com risco de auditoria.</li>
+<li>Dica: o risco de auditoria é sobre <strong>opinião errada</strong>, não sobre o erro em si.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=risco+de+auditoria+NBC+TA+200+risco+inerente+controle+detec%C3%A7%C3%A3o">busca — risco de auditoria NBC TA 200</a></li>
+</ul></div></details>
+<p><strong>48.</strong> O auditor constatou que um funcionário do financeiro registrou vendas fictícias para inflar as receitas (fraude). Pela norma sobre fraude, o auditor deve, imediatamente:</p>
+<p>(A) procurar ajuda de especialistas. (B) renunciar ao trabalho. (C) fazer denúncia anônima à Polícia Federal. (D) relatar ao Conselho de Administração.</p>
+<details class="res"><summary>Ver resolução — questão 48</summary><div class="res-body"><p><strong>Gabarito: D.</strong> A NBC TA 240 manda comunicar tempestivamente a fraude aos responsáveis pela governança (aqui, o Conselho de Administração).</p>
+<ul>
+<li>Onde errar: B. Renunciar pode ser considerado depois, mas não é a primeira medida.</li>
+<li>Dica: fraude identificada → comunicar a governança (e a administração apropriada) → avaliar efeitos no relatório.</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=NBC+TA+240+fraude+auditor+comunica%C3%A7%C3%A3o+respons%C3%A1veis+pela+governan%C3%A7a">busca — NBC TA 240 fraude comunicação governança</a></li>
+</ul></div></details>
+<p><strong>49.</strong> Empregado admitido em 01/03/2021, desligado em 31/03/2023, salário R$ 3.600. Gozou 15 dias de férias; o restante ficou acumulado. Com 1/3 e meses de 30 dias, o laudo deve apurar, de saldo de férias até o término:</p>
+<p>(A) R$ 4.800. (B) R$ 5.200. (C) R$ 6.780. (D) R$ 7.600.</p>
+<details class="res"><summary>Ver resolução — questão 49</summary><div class="res-body"><p><strong>Gabarito: D.</strong> 1º período aquisitivo (03/21–02/22): 30 dias, gozou 15 → restam 15. 2º período (03/22–02/23): 30 dias vencidos. Proporcionais: março/2023 = 1/12 de 30 = 2,5 dias. Total = 47,5 dias × R$ 120/dia = 5.700; + 1/3 = <strong>R$ 7.600</strong>.</p>
+<ul>
+<li>Onde errar: esquecer o mês proporcional de 2023 ou o terço constitucional.</li>
+<li>Dica: em perícia trabalhista, separe períodos vencidos (completos) e proporcionais (avos de 1/12).</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=c%C3%A1lculo+f%C3%A9rias+vencidas+proporcionais+1%2F3+rescis%C3%A3o+per%C3%ADcia+cont%C3%A1bil">busca — cálculo de férias vencidas e proporcionais</a></li>
+</ul></div></details>
+<p><strong>50.</strong> O juiz fixou 30 dias úteis para o laudo. O perito, com dificuldades técnicas, pediu prorrogação. Pelo CPC/2015, o juiz:</p>
+<p>(A) poderá conceder, por uma vez, mais 30 dias úteis, com motivo justificado. (B) deverá conceder, por uma vez, mais 15 dias úteis, com motivo justificado. (C) deverá conceder, por uma vez, mais 30 dias úteis, com motivo justificado. (D) poderá conceder, por uma vez, mais 15 dias úteis, com motivo justificado.</p>
+<details class="res"><summary>Ver resolução — questão 50</summary><div class="res-body"><p><strong>Gabarito: D.</strong> Art. 476 do CPC: o juiz <strong>poderá</strong> conceder, por uma vez, prorrogação pela <strong>metade</strong> do prazo original. Metade de 30 = 15 dias.</p>
+<ul>
+<li>Onde errar: "deverá" (B e C). A prorrogação é faculdade do juiz.</li>
+<li>Dica: duas chaves — "poderá" e "metade do prazo".</li>
+<li>Vídeo: <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=CPC+art+476+prorroga%C3%A7%C3%A3o+prazo+laudo+perito+metade">busca — CPC art. 476 prorrogação laudo</a></li>
+</ul></div></details>
+<h3 id="gabarito-oficial-e-pontuacao">Gabarito oficial e pontuação</h3>
+<p>Tipo 2 (definitivo): 1-B, 2-B, 3-C, 4-A, 5-B, 6-C, 7-D, 8-D, 9-D, 10-anulada, 11-C, 12-C, 13-C, 14-B, 15-C, 16-B, 17-C, 18-D, 19-C, 20-A, 21-D, 22-D, 23-A, 24-D, 25-B, 26-D, 27-A, 28-B, 29-A, 30-A, 31-C, 32-D, 33-A, 34-C, 35-B, 36-B, 37-D, 38-B, 39-A, 40-anulada, 41-C, 42-A, 43-C, 44-C, 45-D, 46-D, 47-D, 48-D, 49-D, 50-D.</p>
+<p>Some 2 pontos pelas anuladas. Com 25 pontos ou mais, você teria sido aprovado nessa edição.</p>
+<h2 id="fontes-e-provas-oficiais">Fontes e provas oficiais</h2>
+<p>As contagens por matéria vêm de levantamentos de cursinhos e sites de questões; o edital não fixa quantidades. Os números médios foram tirados dos resultados de busca dessas páginas. A Parte 2 foi feita a partir do caderno oficial da prova 2026.1 e do gabarito definitivo da FGV, ambos lidos na íntegra. Confira os PDFs oficiais para estudar pelas provas reais.</p>
+<p><strong>Provas e editais oficiais (FGV)</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/cfc20251t02.pdf">Prova 1º Exame 2025 (tipo 2)</a></li>
+<li><a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/cfc20252t02.pdf">Prova 2º Exame 2025 (tipo 2)</a></li>
+<li><a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/cfc20261t2.pdf">Prova 1º Exame 2026 (tipo 2)</a></li>
+<li><a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/cfc20242t02_0.pdf">Prova 2º Exame 2024 (tipo 2)</a></li>
+<li><a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/cfc-edital-2026.3-05.10.2026.pdf">Edital 3º Exame 2026</a> e <a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/cfc-edital-2026.2-08.07.2026.pdf">Edital 2º Exame 2026</a></li>
+</ul>
+<p>Gabaritos definitivos: <a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/gabarito-definitivo_1.pdf">Exame 1/2026</a> e <a target="_blank" rel="noopener" href="https://conhecimento.fgv.br/sites/default/files/concursos/conselho-federal-de-contabilidade-cfc-exame-de-suficiencia-022026.pdf">Exame 2/2026</a>.</p>
+<p><strong>CFC e CRCs</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://cfc.org.br/pesquisas-academicas-disponiveis/pesquisas-academicas-disponiveis-pesquisas-academicas-disponiveis/1o-exame-de-suficiencia-de-2026/">CFC — 1º Exame de Suficiência de 2026</a></li>
+<li><a target="_blank" rel="noopener" href="https://cfc.org.br/?p=93095">CFC — terceira edição em 2026</a></li>
+<li><a target="_blank" rel="noopener" href="https://cfc.org.br/noticias/2a-edicao-do-exame-de-suficiencia-resultado-final-publicado/">CFC — resultado final da 2ª edição 2026</a></li>
+<li><a target="_blank" rel="noopener" href="https://crcms.org.br/indice-de-aprovacao-na-1a-edicao-do-exame-de-suficiencia-de-2026-em-ms-foi-de-2240/">CRC-MS — índice de aprovação da 1ª edição 2026</a></li>
+</ul>
+<p><strong>Levantamentos de matérias e resoluções</strong></p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://cadernocfc.online/o-que-mais-cai/exame-de-suficiencia/">Caderno CFC — o que mais cai</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.meucrc.com/post/quais-mat%C3%A9rias-mais-ca%C3%ADram-nos-%C3%BAltimos-exames-de-sufici%C3%AAncia-da-fgv">MeuCRC — matérias que mais caíram na FGV</a></li>
+<li><a target="_blank" rel="noopener" href="https://contadorasempreendedoras.com/prova-cfc-2025-1.html">Contadoras Empreendedoras — prova 2025.1 comentada</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.grancursosonline.com.br/lp/exame-cfc-2025-2-resolucao-de-questoes-fgv">Gran Cursos — resolução da prova 2025.2 (inclui maratona no YouTube)</a></li>
+<li><a target="_blank" rel="noopener" href="https://mkt.estrategia.com/concursos/wp-content/uploads/sites/2/2025/03/EBOOK-EXAME-CFC-Prova-2024.2.pdf">Estratégia — e-book com a prova 2024.2 comentada</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.estrategiaconcursos.com.br/blog/como-estudar-para-o-exame-cfc/">Estratégia — como estudar para o Exame CFC</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.qconcursos.com/questoes-de-concursos/provas/fgv-2026-cfc-exame-de-suficiencia">QConcursos — prova FGV 2026 CFC</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>
