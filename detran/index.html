@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prova do Detran: estudo rápido e simulados</title>
+<meta name="description" content="O que cai na prova prática de direção, quanto custa cada erro e dois simulados: do percurso e da prova teórica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#fff;--soft:#f1f4f2;--ink:#15201b;--mute:#55635c;--line:#d5ddd8;--green:#00693e;--green-ink:#fff;--yellow:#ffc72c;--red:#b3211f;--ok:#e3f3ea;--no:#fbe7e5}
+@media (prefers-color-scheme:dark){:root{--bg:#121815;--soft:#1c2420;--ink:#eaf0ec;--mute:#a3b1a9;--line:#34403a;--green:#3fbf86;--green-ink:#08150f;--red:#ff8a80;--ok:#173627;--no:#452220}}
+*{box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Overpass,system-ui,sans-serif}
+main,.in{max-width:780px;margin:0 auto;padding:0 18px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;border-bottom:4px solid transparent;color:var(--mute);font:600 16px Overpass,system-ui,sans-serif;padding:16px 9px 11px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--yellow)}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.1;font-weight:800;margin:32px 0 12px;text-wrap:balance}
+h2{font-size:25px;line-height:1.2;font-weight:800;margin:46px 0 10px;text-wrap:balance}
+h3{font-size:18px;font-weight:800;margin:24px 0 4px}
+p{margin:8px 0 12px} a{color:var(--green)}
+ul,ol{padding-left:24px;margin:8px 0 14px} li{margin:6px 0}
+.mute{color:var(--mute);font-size:15px}
+.lim{display:flex;gap:18px;align-items:center;background:var(--yellow);color:#15201b;border-radius:12px;padding:18px 20px;margin:20px 0}
+.lim b{font-size:56px;line-height:1;font-weight:800}.lim p{margin:0}
+.note{background:var(--soft);border-radius:12px;padding:14px 18px;margin:18px 0}.note p:first-child{margin-top:0}.note p:last-child{margin-bottom:0}
+button.go{background:var(--green);color:var(--green-ink);border:0;border-radius:10px;font:800 17px Overpass,system-ui,sans-serif;padding:14px 20px;cursor:pointer;margin:6px 8px 6px 0}
+button.alt{background:none;color:var(--ink);border:2px solid var(--line);border-radius:10px;font:600 16px Overpass,system-ui,sans-serif;padding:12px 16px;cursor:pointer;margin:6px 8px 6px 0}
+button.alt:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.tb{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}th{font-size:15px;color:var(--mute)}
+td.n{font-weight:800;font-size:20px;width:44px;font-variant-numeric:tabular-nums}
+figure{margin:14px 0;background:var(--soft);border-radius:12px;padding:12px}figure svg{display:block;width:100%;max-width:440px;height:auto;margin:auto}figcaption{font-size:15px;color:var(--mute);margin-top:8px}
+svg text{font-family:Overpass,system-ui,sans-serif;font-size:16px;font-weight:800}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.filt button{border:2px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:8px 12px;font:600 15px Overpass,system-ui,sans-serif;cursor:pointer}.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin:20px 0 8px;font-variant-numeric:tabular-nums}
+.prog{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green)}
+.q{font-size:20px;line-height:1.4;font-weight:600;margin:20px 0 14px}
+.pl{width:130px;height:130px;object-fit:contain;display:block;margin:16px 0;background:#fff;border-radius:10px;padding:8px}
+.op{display:block;width:100%;text-align:left;background:none;border:2px solid var(--line);border-radius:10px;color:var(--ink);font:400 17px/1.4 Overpass,system-ui,sans-serif;padding:13px 15px;margin:9px 0;cursor:pointer}
+.op:hover:enabled{border-color:var(--green)}.op[aria-pressed=true]{border-color:var(--green);background:var(--ok)}.op.ok{background:var(--ok);border-color:var(--green)}.op.no{background:var(--no);border-color:var(--red)}.op:disabled{cursor:default;opacity:1}
+.res{font-size:clamp(34px,9vw,54px);font-weight:800;line-height:1.1;margin:26px 0 6px}.g{color:var(--green)}.r{color:var(--red)}
+.rev{border-top:1px solid var(--line);padding:14px 0}.rev p{margin:4px 0}
+footer{margin:60px 0 40px;padding-top:18px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<nav><div class="in" role="tablist" aria-label="Seções">
+<button role="tab" data-t="estudo" aria-selected="true">Estudar</button>
+<button role="tab" data-t="pratico" aria-selected="false">Prova prática</button>
+<button role="tab" data-t="faltas" aria-selected="false">Erros</button>
+<button role="tab" data-t="teorico" aria-selected="false">Teórica</button>
+</div></nav>
+<main>
+
+<section id="estudo">
+<h1>Prova prática hoje: o que fazer para passar</h1>
+<p>Você dirige na rua, seguindo um trajeto que o examinador indica. Começa com zero e soma pontos a cada infração.</p>
+<div class="lim"><b>10</b><p><strong>pontos é o máximo para ser aprovado.</strong> Com 11 você reprova. Um erro gravíssimo custa 6, então dois deles já reprovam.</p></div>
+<p>Essa é a regra nacional. <a href="#pr">No Paraná pode valer uma tabela mais rígida</a>.</p>
+<button class="go" data-ir="pratico">Fazer o simulado prático</button><button class="alt" data-ir="faltas">Ver quanto custa cada erro</button>
+
+<h2>Se você só tem 10 minutos</h2>
+<p>Decore estes oito hábitos. Eles evitam quase todos os erros caros.</p>
+<ol>
+<li><strong>Placa PARE: pare totalmente.</strong> Passar devagar conta como avançar. Custa 6.</li>
+<li><strong>Pedestre na faixa, ou esperando para atravessar: pare.</strong> Custa 6.</li>
+<li><strong>Seta em tudo:</strong> sair da vaga, mudar de faixa, virar, encostar e estacionar. Cada esquecimento custa 4.</li>
+<li><strong>Não suba na calçada</strong> nem no canteiro. Custa 6.</li>
+<li><strong>Confira a mão da rua antes de virar.</strong> Entrar na contramão de uma rua de mão única custa 6.</li>
+<li><strong>Olhe o painel.</strong> Fique um pouco abaixo do limite da placa.</li>
+<li><strong>Duas mãos no volante.</strong> Tire uma só para trocar a marcha ou acionar um comando.</li>
+<li><strong>Mostre que está olhando:</strong> vire a cabeça e use os espelhos. O examinador precisa perceber.</li>
+</ol>
+
+<h2>Antes de ligar o carro</h2>
+<p>Faça sempre nesta ordem, com calma e com o carro parado:</p>
+<ol>
+<li>Feche bem a porta.</li>
+<li>Ajuste o banco: você precisa afundar a embreagem até o fim sem esticar a perna toda.</li>
+<li>Ajuste os três espelhos.</li>
+<li>Coloque o cinto e veja se os passageiros colocaram.</li>
+<li>Confira se está em ponto morto, pise na embreagem e ligue.</li>
+<li>Olhe o painel. Se for noite, chuva ou neblina, ligue o farol baixo.</li>
+</ol>
+<h3>Para sair</h3>
+<p>Pise na embreagem, engate a primeira, ligue a seta, olhe os espelhos e por cima do ombro. Solte o freio de mão <strong>até o fim</strong>. Saia só quando a rua estiver livre.</p>
+<p>Em carro automático: pé no freio, coloque em D e faça o resto igual. As regras nacionais aceitam carro automático.</p>
+
+<h2>As quatro manobras para dominar</h2>
+<h3>1. Cruzamento com PARE</h3>
+<figure>
+<svg viewBox="0 0 440 300" role="img" aria-label="O carro para antes da linha e depois para de novo no ponto em que enxerga a rua">
+<rect width="440" height="300" fill="#9dbfa5"/><rect y="20" width="440" height="90" fill="#4a5550"/><rect x="170" y="110" width="100" height="190" fill="#4a5550"/>
+<path d="M0 65H440" stroke="#ffc72c" stroke-width="3" stroke-dasharray="16 10"/><path d="M220 224V300" stroke="#ffc72c" stroke-width="3"/>
+<path d="M222 216H268" stroke="#fff" stroke-width="6"/><g fill="#fff"><rect x="176" y="176" width="9" height="28"/><rect x="194" y="176" width="9" height="28"/><rect x="212" y="176" width="9" height="28"/><rect x="230" y="176" width="9" height="28"/><rect x="248" y="176" width="9" height="28"/></g>
+<rect x="231" y="226" width="30" height="54" rx="7" fill="#fff" stroke="#15201b" stroke-width="2"/><rect x="235" y="238" width="22" height="11" fill="#15201b"/>
+<rect x="231" y="115" width="30" height="54" rx="7" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M301 176l10-10h14l10 10v14l-10 10h-14l-10-10z" fill="#b3211f" stroke="#fff" stroke-width="3"/><text x="318" y="187" text-anchor="middle" style="font-size:10px" fill="#fff">PARE</text>
+<g fill="#15201b"><text x="282" y="250">1ª: antes da linha</text><text x="282" y="135">2ª: onde você</text><text x="282" y="154">enxerga a rua</text></g>
+</svg>
+<figcaption>Se a linha fica longe da esquina, pare duas vezes: uma para o pedestre e outra para ver os carros.</figcaption></figure>
+<p>Pare totalmente antes da linha. Olhe para a esquerda, para a direita e para a esquerda de novo. Avance devagar e pare outra vez se não enxergar. No Paraná, o manual do examinador pede as duas paradas quando há linha no chão.</p>
+
+<h3>2. Virar à direita</h3>
+<p>Dê seta com antecedência, encoste à direita da pista e reduza para a segunda. Dê passagem a quem está atravessando a rua em que você vai entrar. Faça a curva perto da guia, sem subir nela.</p>
+
+<h3>3. Virar à esquerda</h3>
+<figure>
+<svg viewBox="0 0 440 300" role="img" aria-label="O carro espera junto à linha central o carro que vem de frente, e depois entra no lado direito da rua transversal">
+<rect width="440" height="300" fill="#9dbfa5"/><rect x="170" width="100" height="300" fill="#4a5550"/><rect y="90" width="440" height="90" fill="#4a5550"/>
+<path d="M220 0V88M220 182V300M0 135H168M272 135H440" stroke="#ffc72c" stroke-width="3" stroke-dasharray="14 9"/>
+<rect x="226" y="205" width="30" height="54" rx="7" fill="#fff" stroke="#15201b" stroke-width="2"/><rect x="230" y="218" width="22" height="11" fill="#15201b"/>
+<rect x="182" y="12" width="30" height="54" rx="7" fill="#ffc72c" stroke="#15201b" stroke-width="2"/><rect x="186" y="42" width="22" height="11" fill="#15201b"/>
+<path d="M241 200V150Q241 112 200 112H70" fill="none" stroke="#fff" stroke-width="5"/><path d="M78 101L58 112l20 11z" fill="#fff"/>
+<g fill="#15201b"><text x="12" y="34">Este passa antes</text><text x="282" y="226">Você espera junto</text><text x="282" y="246">à linha do meio</text></g>
+</svg><figcaption>Rua de mão dupla. Na rua em que você entra, fique do lado direito.</figcaption></figure>
+<p>Dê seta, aproxime-se da linha do meio e reduza. Espere quem vem de frente e o pedestre da rua em que vai entrar. Se a sua rua for de mão única, vá antes para a faixa mais à esquerda.</p>
+
+<h3>4. Estacionar</h3>
+<figure>
+<svg viewBox="0 0 440 210" role="img" aria-label="O carro entra de ré em uma vaga entre dois carros">
+<rect width="440" height="210" fill="#4a5550"/><rect y="170" width="440" height="40" fill="#c9cfca"/><path d="M0 170H440" stroke="#fff" stroke-width="4"/>
+<rect x="14" y="128" width="84" height="38" rx="8" fill="#8b9791"/><rect x="290" y="128" width="84" height="38" rx="8" fill="#8b9791"/>
+<rect x="290" y="66" width="84" height="38" rx="8" fill="#fff" stroke="#15201b" stroke-width="2"/><rect x="344" y="71" width="11" height="28" fill="#15201b"/>
+<rect x="150" y="128" width="84" height="38" rx="8" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/>
+<path d="M284 85Q245 88 222 112" fill="none" stroke="#ffc72c" stroke-width="5"/><path d="M230 117l-18 6 4-19z" fill="#ffc72c"/>
+<text x="262" y="46" fill="#fff">1. Pare ao lado</text><text x="90" y="80" fill="#fff">2. Entre de ré</text><text x="110" y="196" fill="#15201b">3. Até 50 cm da guia</text>
+</svg></figure>
+<ol>
+<li>Ligue a seta para o lado da vaga e pare ao lado do carro da frente, a uns 70 cm dele.</li>
+<li>Olhe em volta, engate a ré e vá bem devagar.</li>
+<li>Quando a sua traseira passar a dele, gire todo o volante para a guia.</li>
+<li>Com o carro em uns 45 graus, endireite o volante e siga de ré.</li>
+<li>Quando a sua frente passar a traseira dele, gire tudo para o outro lado até alinhar.</li>
+<li>Puxe o freio de mão e deixe em ponto morto, ou em P no automático.</li>
+</ol>
+<p class="mute">Os pontos de giro são uma referência de treino e mudam um pouco em cada carro. Se sair torto, arrume sem pressa. Entre 50 cm e 1 metro da guia custa 1 ponto; a mais de 1 metro, 4.</p>
+
+<h2>Se o carro morrer</h2>
+<p>Pela regra nacional, não é o fim da prova: o manual não tem uma ficha específica para isso. Pise no freio e na embreagem, ponha em ponto morto, ligue de novo, confira os espelhos e saia. Se morrer toda hora, a comissão pode interromper o exame por falta de controle.</p>
+<h3>Na subida</h3>
+<p>Puxe o freio de mão e engate a primeira. Solte a embreagem devagar até o carro tremer e a frente levantar um pouco. Acelere de leve e só então solte o freio de mão.</p>
+
+<h2>O que pode impedir ou encerrar a prova</h2>
+<ul>
+<li>Chinelo ou calçado solto. Vá de tênis.</li>
+<li>Esquecer os óculos, se constam no seu exame médico.</li>
+<li>Qualquer sinal de bebida ou droga.</li>
+<li>Desrespeitar ou desobedecer o examinador, ou tentar fraudar.</li>
+<li>Mostrar que não consegue controlar o carro com segurança.</li>
+<li>Carro sem condição de rodar ou com documento irregular.</li>
+</ul>
+<h3>Leve com você</h3>
+<p>Documento oficial com foto, a licença de aprendizagem (LADV), óculos se usa, e o comprovante do agendamento. Confira a lista na mensagem do seu Detran, porque ela pode variar.</p>
+
+<h2 id="pr">Se a sua prova é no Paraná</h2>
+<div class="note">
+<p>O Detran-PR tirou a baliza com cones da prova de carro em 30/01/2026. A mesma portaria manteve a tabela antiga do estado até ele regulamentar o manual nacional. <strong>Não encontrei a confirmação de que isso já aconteceu.</strong></p>
+<p>Pergunte antes de começar: “A pontuação é a nova, de até 10 pontos?”. Na dúvida, dirija pela tabela antiga, que é mais rígida:</p>
+</div>
+<ul>
+<li><strong>Reprovam na hora:</strong> avançar sinal ou PARE, avançar a preferencial, subir na guia, contramão, passar do limite de velocidade, causar acidente ou cometer qualquer infração gravíssima.</li>
+<li><strong>Graves, 3 pontos:</strong> seta errada ou esquecida, cinto, porta aberta, perder o controle, deixar o carro voltar na subida, raspar o pneu na guia.</li>
+<li><strong>Médias, 2 pontos:</strong> carro morrer, freio de mão puxado, marcha errada, pisar na embreagem antes do freio, curva aberta ou fechada demais, não olhar o espelho ao sair.</li>
+<li><strong>Leves, 1 ponto:</strong> solavanco, banco ou espelho mal ajustado, dirigir com o pé apoiado na embreagem.</li>
+</ul>
+<p>Pela regra antiga, passava quem não cometia falta eliminatória e somava no máximo 3 pontos.</p>
+
+<h2>Se a prova for de moto</h2>
+<ul>
+<li>Capacete afivelado e viseira fechada antes de sair. Sem capacete custa 6; viseira errada, 2.</li>
+<li>Recolha o cavalete lateral antes de andar.</li>
+<li>Farol baixo sempre aceso, inclusive de dia.</li>
+<li>As duas mãos no guidão. Soltar uma sem ser para sinalizar custa 4.</li>
+<li>Olhe para onde quer ir, não para o cone. Mantenha aceleração leve e constante.</li>
+</ul>
+<p class="mute">O formato da pista muda de estado para estado. No Paraná, a tabela antiga elimina quem derruba ou bate em cone, põe o pé no chão andando ou sai do percurso.</p>
+
+<h2>Para controlar o nervosismo</h2>
+<p>Dirija com calma e sem pressa. Se não entender a instrução, peça para repetir. Errou? Siga, porque pela regra nacional um erro sozinho não passa de 6 pontos. Ficar pensando no erro anterior é o que causa o próximo.</p>
+<p>Se não der certo, não há limite de tentativas, e a segunda pode ser marcada sem nova taxa.</p>
+<div class="note"><p><strong>Este material ensina as regras, não a prática.</strong> Se você quase não dirigiu, use o tempo que resta para uma aula com instrutor: saída, PARE, curvas e estacionamento. Ou remarque, se o seu Detran permitir.</p></div>
+<button class="go" data-ir="pratico">Fazer o simulado prático</button>
+</section>
+
+<section id="pratico" hidden></section>
+
+<section id="faltas" hidden>
+<h1>Quanto custa cada erro</h1>
+<p>Pesos do Manual Brasileiro de Exames de Direção Veicular. O limite é 10 pontos.</p>
+<div class="filt" id="filt"></div>
+<div class="tb"><table><thead><tr><th>Pontos</th><th>O que você fez</th></tr></thead><tbody id="tf"></tbody></table></div>
+<p class="mute">Lista com as situações mais prováveis em prova de carro. O manual completo está no link do rodapé.</p>
+</section>
+
+<section id="teorico" hidden></section>
+
+<footer class="mute">
+<p><strong>De onde veio:</strong>
+<a href="https://www.portaldotransito.com.br/wp-content/uploads/2026/01/MBEDV_e_fichas_de_procedimento.pdf">Manual Brasileiro de Exames de Direção Veicular (Senatran)</a>,
+<a href="https://www.legisweb.com.br/legislacao/?id=490304">Portaria Detran-PR 108/2026</a>,
+<a href="https://www.detran.pr.gov.br/arquivos/File/coordenadoria/cooha/manuais/manualexaminador2016.pdf">manual do examinador do Detran-PR</a> e Banco Nacional de Questões da Senatran, na versão organizada por <a href="https://github.com/Roundeprigous/simulado-cnh">Roundeprigous</a>.
+As situações do simulado prático foram escritas para esta página, com os pesos do manual.
+Placas: Wikimedia Commons, <a href="placas/CREDITOS.txt">autores e licenças</a>.</p>
+<p><strong>Outros simulados:</strong> aplicativo CNH do Brasil (o oficial), <a href="https://roundeprigous.github.io/simulado-cnh/">Simulado CNH do Brasil</a> e <a href="https://www.aprovadetran.com.br/simulado-detran-pr">AprovaDetran Paraná</a>.</p>
+<p>Página de estudo independente, sem ligação com o Detran. Em caso de diferença, vale o que o examinador disser.</p>
+</footer>
+</main>
+<script src="banco.js"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function ir(t){['estudo','pratico','faltas','teorico'].forEach(x=>$('#'+x).hidden=x!==t);
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));scrollTo(0,0);history.replaceState(null,'','#'+t)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-ir]');if(b)ir(b.dataset.t||b.dataset.ir)});
+
+/* tabela de erros */
+const F=[[6,'Avançar o sinal vermelho ou não parar totalmente na placa PARE'],[6,'Não dar passagem a quem está na faixa de pedestres ou esperando nela'],[6,'Não esperar idoso, criança, gestante ou pessoa com deficiência atravessar'],[6,'Arrancar com o pedestre ainda atravessando, mesmo com sinal verde'],[6,'Subir ou andar na calçada, canteiro, ciclovia ou acostamento'],[6,'Entrar na contramão de rua de mão única'],[6,'Fazer retorno onde é proibido, ou de forma perigosa'],[6,'Ultrapassar pela contramão em faixa contínua, curva sem visão, ponte ou faixa de pedestres'],[6,'Não dar passagem a ambulância, bombeiros ou polícia com sirene e luz ligadas'],[6,'Não parar antes de cruzar a linha do trem'],[6,'Não reduzir perto de escola, hospital ou muito pedestre'],[6,'Passar do limite de velocidade em mais de 50%'],[6,'Usar faixa exclusiva de ônibus'],[6,'Estacionar em vaga de idoso ou de pessoa com deficiência sem credencial'],[6,'Arrancada, freada ou derrapagem para se exibir'],
+[4,'Não dar seta ao sair, virar, mudar de faixa, parar ou estacionar'],[4,'Dar seta para um lado e ir para o outro'],[4,'Não dar preferência na placa triangular “Dê a Preferência”'],[4,'Cruzamento sem placa: não dar preferência a quem vem da direita'],[4,'Entrar na rotatória na frente de quem já está nela'],[4,'Virar e não esperar o pedestre que atravessa a rua em que você vai entrar'],[4,'Andar na contramão em rua de mão dupla'],[4,'Virar onde é proibido'],[4,'Não manter distância do carro da frente ou do lado'],[4,'Não reduzir em cruzamento sem placa, curva fechada, chuva, obra ou descida'],[4,'Passar do limite de velocidade entre 20% e 50%'],[4,'Dar ré além do necessário'],[4,'Estacionar a mais de 1 metro da guia, em fila dupla, na calçada ou na faixa de pedestres'],[4,'Dirigir na chuva sem ligar o limpador'],[4,'Desobedecer o agente de trânsito'],
+[2,'Passar do limite de velocidade em até 20%'],[2,'Parar em cima da faixa de pedestres quando o sinal fecha'],[2,'Não ir para a faixa certa antes de virar'],[2,'Andar em cima da divisão das faixas'],[2,'Dirigir com uma só mão sem motivo'],[2,'Andar a menos da metade da velocidade da via, atrapalhando'],[2,'Descer ladeira em ponto morto ou com o carro desligado'],[2,'Passar a menos de 1,5 m de uma bicicleta'],[2,'Ultrapassar pela direita'],[2,'Não ligar o farol baixo à noite, na chuva ou em túnel'],[2,'Usar o pisca-alerta com o carro andando, sem emergência'],[2,'Braço para fora da janela'],[2,'Fone de ouvido ou celular'],[2,'Calçado que não firma no pé'],[2,'Estacionar a menos de 5 m da esquina, na contramão ou em frente a garagem'],[2,'Sair da vaga sem dar preferência a quem vem na rua'],
+[1,'Não olhar para os lados ao sair'],[1,'Não olhar o painel'],[1,'Andar com o freio de mão puxado'],[1,'Usar a marcha errada'],[1,'Andar com a porta aberta ou mal fechada'],[1,'Estacionar entre 50 cm e 1 metro da guia'],[1,'Farol alto em rua iluminada'],[1,'Buzinar sem necessidade']];
+let ff=0;function tf(){$('#tf').innerHTML=F.filter(x=>!ff||x[0]===ff).map(x=>`<tr><td class="n">${x[0]}</td><td>${x[1]}</td></tr>`).join('');
+ $('#filt').innerHTML=[[0,'Todos'],[6,'Gravíssimos: 6'],[4,'Graves: 4'],[2,'Médios: 2'],[1,'Leves: 1']].map(x=>`<button data-f="${x[0]}" aria-pressed="${ff===x[0]}">${x[1]}</button>`).join('')}
+$('#filt').onclick=e=>{const b=e.target.closest('button');if(b){ff=+b.dataset.f;tf()}};tf();
+
+/* simulado pratico: [situacao, certa, [[errada,pontos]...], explicacao] */
+const P=[
+['Você chega a uma placa PARE. Não vem ninguém.','Paro totalmente, olho para os dois lados e sigo',[['Reduzo para 5 km/h, olho bem e sigo',6],['Sigo direto, porque a rua está livre',6]],'A parada tem de ser total, mesmo com a rua vazia.'],
+['Há uma linha de parada no chão, mas dali você não enxerga a rua que vai cruzar.','Paro na linha, avanço devagar e paro de novo onde consigo ver',[['Passo da linha e paro só onde consigo ver',6],['Paro na linha e depois cruzo sem olhar de novo',1]],'A parada obrigatória é antes da linha. A segunda parada é para enxergar os carros.'],
+['Um pedestre está na calçada, esperando para atravessar na faixa sem semáforo.','Paro antes da faixa e deixo atravessar',[['Passo rápido, porque ele ainda não desceu da calçada',6],['Buzino para ele esperar e sigo',6]],'No manual, quem aguarda para atravessar na faixa também tem preferência.'],
+['O seu sinal abriu, mas uma senhora ainda está no meio da travessia.','Espero ela terminar',[['Saio devagar, passando por trás dela',6],['Saio, porque o verde é meu',6]],'A preferência é de quem já começou a atravessar, mesmo com sinal verde para o carro.'],
+['O examinador pede: “Vire na próxima à direita”. Você:','Dou seta, olho os espelhos, encosto à direita e reduzo',[['Reduzo, começo a virar e dou seta já na curva',4],['Viro sem seta, porque não vem ninguém atrás',4]],'A seta vem antes da manobra, com ou sem carro atrás.'],
+['Você vai sair da vaga, no começo da prova. A primeira já está engatada. E agora?','Seta, espelhos, olhar por cima do ombro e soltar todo o freio de mão',[['Olho os espelhos, solto o freio de mão e saio',4],['Ligo o pisca-alerta, olho e saio devagar',4]],'Sair sem seta é falta grave. Não olhar para os lados também soma 1 ponto.'],
+['Ao virar à direita, há gente atravessando a rua em que você vai entrar. Ali não tem faixa pintada.','Espero terminarem de atravessar',[['Passo na frente, pois não há faixa',4],['Buzino e entro devagar',4]],'O pedestre que atravessa a rua em que você entra tem preferência.'],
+['Cruzamento sem placa e sem semáforo. Vem um carro pela sua direita.','Deixo ele passar',[['Passo, porque cheguei um pouco antes',4],['Passo, porque minha rua é mais larga',4]],'Sem sinalização, a preferência é de quem vem pela direita.'],
+['Você vai entrar em uma rotatória sem placas.','Espero quem já está circulando nela',[['Entro, porque venho da direita',4],['Entro acelerando para não atrapalhar',4]],'Quem já está na rotatória passa primeiro.'],
+['O limite é 40 km/h. Você percebe que está a 46.','Alivio o pedal até ficar abaixo de 40',[['Mantenho, pois há uma tolerância',2],['Mantenho e reduzo só quando vir um radar',2]],'Na prova, até 20% acima já soma 2 pontos. Corrija com suavidade.'],
+['O sinal ficou amarelo e ainda dá para parar com segurança.','Paro antes da linha',[['Acelero para passar, e ele fecha antes',6],['Freio tarde e paro em cima da faixa de pedestres',2]],'Cruzar no vermelho custa 6. Parar em cima da faixa custa 2.'],
+['Você vai virar à esquerda em rua de mão dupla. Vem um carro de frente.','Espero junto à linha do meio, com a seta ligada',[['Viro rápido, antes de ele chegar',4],['Espero encostado na direita e viro de lá',2]],'Quem vem de frente passa antes, e a posição certa é junto à linha central.'],
+['Você vai virar à esquerda, saindo de uma rua de mão única com duas faixas.','Vou antes para a faixa da esquerda',[['Dou seta e viro da faixa da direita',2],['Fico em cima da divisão das duas faixas',2]],'É preciso ir com antecedência para a faixa do lado da curva.'],
+['O examinador manda virar, mas há uma placa proibindo a conversão.','Não viro e aviso que é proibido',[['Viro, porque ele mandou',4],['Viro devagar, com a seta ligada',4]],'A sinalização continua valendo. Avise com educação e peça outra orientação.'],
+['Ao dar seta para virar, você vê a placa de sentido proibido naquela rua.','Não entro e sigo em frente com segurança',[['Entro devagar, pois está vazia',6],['Entro só até a primeira garagem',6]],'Contramão em via de mão única custa 6.'],
+['O carro morre logo depois que o sinal abre.','Freio, embreagem, ponto morto, ligo e saio com cuidado',[['Ligo e saio correndo para compensar',1],['Deixo o carro rolar enquanto tento ligar',1]],'Com calma, a prova continua. A pressa é que vira falta de atenção. Pela tabela antiga do Paraná, o carro morrer já soma 2.'],
+['Você está parado em uma subida e precisa sair.','Uso o freio de mão, acho o ponto da embreagem, acelero e solto o freio',[['Solto os pedais rápido e acelero muito',1],['Deixo voltar um pouco e depois acelero',1]],'O carro não deve voltar. Pela tabela antiga do Paraná, isso é falta grave.'],
+['Em uma descida longa, o melhor é:','Descer com o carro engrenado, freando de leve',[['Pôr em ponto morto para economizar',2],['Pisar na embreagem e controlar só no freio',2]],'O carro deve descer ligado e engrenado. Solto, soma 2 pontos.'],
+['Começou a chover forte durante o percurso.','Ligo limpador e farol baixo, e reduzo',[['Reduzo, mas deixo o limpador para quando piorar',4],['Ligo o limpador e mantenho a mesma velocidade',4]],'Chuva sem limpador é falta grave, e não reduzir também. O farol baixo é obrigatório.'],
+['Há um ciclista à sua frente, do lado direito.','Reduzo e passo com pelo menos 1,5 m de distância',[['Reduzo e passo perto, sem sair da faixa',2],['Passo rápido para terminar logo',6]],'Passar perto custa 2. Não reduzir ao ultrapassar o ciclista custa 6.'],
+['Uma ambulância vem atrás com sirene e luzes ligadas.','Dou seta, vou para a direita e deixo passar',[['Acelero para não atrapalhar',6],['Continuo igual, porque estou em prova',6]],'A prova não muda a prioridade dela.'],
+['Você está passando em frente a uma escola na hora da saída.','Reduzo bem e fico pronto para parar',[['Mantenho a velocidade da placa',6],['Buzino para avisar e sigo',6]],'Não reduzir perto de escola é falta gravíssima.'],
+['Você parou a uns 70 cm da guia ao estacionar. O examinador ainda não encerrou.','Arrumo com calma até ficar bem perto',[['Deixo assim, pois não encostei em nada',1],['Subo um pouco na calçada para alinhar',6]],'Entre 50 cm e 1 metro custa 1 ponto. Subir na calçada custa 6.'],
+['O examinador pede para você escolher um lugar para estacionar. Qual serve?','Uma vaga livre, longe da esquina e sem placa de proibição',[['Uma vaga de idoso, só por um minuto',6],['Uma vaga larga, a 3 metros da esquina',2]],'A escolha da vaga também é avaliada.'],
+['Você quer mudar para a faixa da esquerda.','Seta, espelho, olhar por cima do ombro e mudar aos poucos',[['Olho o espelho e mudo, pois está livre',4],['Dou seta e mudo em seguida, sem olhar',1]],'A seta avisa, mas não dá preferência. Faça os dois: avise e olhe.'],
+['Com a pista livre, como ficam as suas mãos?','As duas no volante',[['Uma no volante e outra no câmbio',2],['Uma no volante e o braço na janela',2]],'Só tire a mão para trocar a marcha ou acionar um comando.'],
+['O trânsito está lento e o carro da frente para toda hora.','Mantenho boa distância dele',[['Ando colado, para ninguém entrar na frente',4],['Buzino sempre que ele freia',1]],'Não manter distância de segurança é falta grave.'],
+['Você encontra a placa triangular “Dê a Preferência” e vem um carro.','Paro e deixo ele passar',[['Sigo, porque não é placa PARE',4],['Acelero para entrar antes dele',4]],'Se não viesse ninguém, bastaria reduzir e olhar.'],
+['A prova é à noite, em rua iluminada.','Farol baixo ligado',[['Farol alto, para ver melhor',1],['Só a lanterna, porque há luz na rua',2]],'Alto em rua iluminada custa 1. Sem farol baixo à noite custa 2.'],
+['O sinal está verde, mas a rua depois do cruzamento está travada.','Espero antes do cruzamento',[['Entro e espero no meio',1],['Entro e, quando fecha, fico em cima da faixa',2]],'Não entre se não há espaço para sair.'],
+['Você não entendeu para onde o examinador mandou ir.','Peço para repetir e sigo em frente com atenção',[['Paro no meio da rua para pensar',1],['Viro de repente, no palpite',4]],'Melhor perguntar do que virar sem avisar.'],
+['Há um carro parado na sua faixa, em rua de mão dupla.','Espero a faixa contrária ficar livre, dou seta e desvio',[['Desvio sem seta, pois é óbvio',4],['Passo com duas rodas na calçada',6]],'Desviar também é deslocamento lateral e pede seta.'],
+['Você vai cruzar uma linha de trem sem cancela. Não se ouve nada.','Paro, olho para os dois lados e cruzo',[['Reduzo bastante, olho e cruzo',6],['Passo rápido para ficar menos tempo ali',6]],'A parada antes da linha do trem é obrigatória.'],
+['O examinador pediu um retorno, mas ali há placa proibindo retornar.','Sigo até um local permitido',[['Retorno depressa, porque está vazio',6],['Retorno com o pisca-alerta ligado',6]],'Retorno em lugar proibido é gravíssimo.']
+];
+let p;
+function pIni(){$('#pratico').innerHTML=`<h1>Simulado da prova prática</h1><p>São 15 situações do percurso, sorteadas entre ${P.length}. Cada escolha errada soma os pontos que ela custaria na rua. Passa quem termina com até 10.</p><button class="go" onclick="pGo()">Começar o percurso</button>`}
+function pGo(){p={q:mix(P).slice(0,15),i:0,t:0,e:[]};pQ()}
+const pts=n=>n+(n===1?' ponto':' pontos');
+function pQ(){const q=p.q[p.i];p.o=mix([[q[1],0],...q[2]]);
+ $('#pratico').innerHTML=`<div class="bar"><span>Situação ${p.i+1} de 15</span><span class="${p.t>10?'r':''}">${pts(p.t)}</span></div><div class="prog"><i style="width:${p.i/15*100}%"></i></div><p class="q">${q[0]}</p>${p.o.map((o,i)=>`<button class="op" onclick="pR(${i})">${o[0]}</button>`).join('')}<div id="pf" aria-live="polite"></div>`;scrollTo(0,0)}
+function pR(i){const q=p.q[p.i],o=p.o[i];document.querySelectorAll('#pratico .op').forEach((b,j)=>{b.disabled=true;if(!p.o[j][1])b.classList.add('ok');else if(j===i)b.classList.add('no')});
+ if(o[1]){p.t+=o[1];p.e.push([q,o])}
+ $('#pf').innerHTML=`<div class="note"><p><strong>${o[1]?`Somou ${pts(o[1])}. Total: ${p.t}.`:'Certo. Nenhum ponto.'}</strong></p><p>${q[3]}</p></div><button class="go" onclick="pN()">${p.i<14?'Próxima':'Ver resultado'}</button>`;$('#pf .go').focus({preventScroll:true});$('#pf').scrollIntoView({block:'nearest'})}
+function pN(){if(++p.i<15)return pQ();const ok=p.t<=10;
+ $('#pratico').innerHTML=`<div class="res ${ok?'g':'r'}">${ok?'Aprovado':'Reprovado'}</div><p>Você somou <strong>${pts(p.t)}</strong>. O limite é 10.</p><button class="go" onclick="pGo()">Fazer outro percurso</button><button class="alt" data-ir="faltas">Ver a tabela de erros</button>${p.e.length?'<h2>Reveja estes</h2>'+p.e.map(([q,o])=>`<div class="rev"><p><strong>${q[0]}</strong></p><p class="r">Você: ${o[0]} (${pts(o[1])})</p><p class="g">Certo: ${q[1]}</p><p>${q[3]}</p></div>`).join(''):'<p>Nenhum erro neste percurso.</p>'}`;scrollTo(0,0)}
+pIni();
+
+/* simulado teorico */
+const M={1:'Placas e circulação',2:'Infrações e consequências',3:'Direção defensiva',4:'Socorro, veículo e cidadania'};let t,tk;
+function tIni(){clearInterval(tk);const B=window.BNQ||[];$('#teorico').innerHTML=`<h1>Simulado da prova teórica</h1><p>Serve se a sua prova de hoje for a de múltipla escolha, ou para firmar as regras. As questões são do Banco Nacional da Senatran, de onde saem as provas.</p>${B.length?`<p><strong>30 questões, 60 minutos, 20 acertos para passar.</strong></p><button class="go" onclick="tGo(0)">Começar a prova</button><h2>Treinar por assunto</h2><p>20 questões com a resposta na hora, sem tempo.</p>${[1,2,3,4].map(m=>`<button class="alt" onclick="tGo(${m})">${M[m]}</button>`).join('')}
+<h2>Para decorar antes</h2><div class="tb"><table><tbody>
+<tr><td>Pontos na CNH</td><td>Leve 3, média 4, grave 5, gravíssima 7</td></tr>
+<tr><td>Suspensão em 12 meses</td><td>40 pontos sem gravíssima, 30 com uma, 20 com duas ou mais</td></tr>
+<tr><td>Limite na cidade, sem placa</td><td>Trânsito rápido 80, arterial 60, coletora 40, local 30 km/h</td></tr>
+<tr><td>Limite fora da cidade, sem placa</td><td>Carro em pista dupla 110, em pista simples 100. Estrada de terra 60 km/h</td></tr>
+<tr><td>Cores das placas</td><td>Vermelha e branca manda, amarela avisa, verde e azul orientam</td></tr>
+<tr><td>CNH provisória</td><td>Vale 1 ano. Não pode ter infração grave nem gravíssima, nem repetir média</td></tr>
+<tr><td>Vítima de acidente</td><td>Sinalize o local, ligue 192 ou 193, não mova a vítima e não dê água</td></tr>
+</tbody></table></div>`:'<p>As questões não carregaram. Verifique a internet e recarregue a página.</p>'}`}
+function tGo(m){const B=window.BNQ;let q;if(m)q=mix(B.filter(x=>x.m===m)).slice(0,20);else{const n={1:8,2:4,3:13,4:5};q=mix([1,2,3,4].flatMap(k=>mix(B.filter(x=>x.m===k)).slice(0,n[k])))}
+ t={m,i:0,fim:Date.now()+36e5,q:q.map(x=>({x,o:mix([x.c,...x.x]),r:null}))};clearInterval(tk);if(!m)tk=setInterval(()=>{const s=t.fim-Date.now();if(s<=0)return tF();const e=$('#rel');if(e)e.textContent=rel(s)},1000);tQ()}
+const rel=s=>{s=Math.max(0,s/1000|0);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+function tQ(top=true){const a=t.q[t.i],x=a.x,v=t.m&&a.r!==null,n=t.q.length;
+ $('#teorico').innerHTML=`<div class="bar"><span>Questão ${t.i+1} de ${n}</span><span id="rel">${t.m?M[t.m]:rel(t.fim-Date.now())}</span></div><div class="prog"><i style="width:${t.q.filter(z=>z.r!==null).length/n*100}%"></i></div>${x.p?`<img class="pl" src="placas/${x.p}.svg" alt="Placa da questão">`:''}<p class="q">${esc(x.e)}</p>${a.o.map((o,i)=>`<button class="op ${v?(o===x.c?'ok':a.r===i?'no':''):''}" ${v?'disabled':''} aria-pressed="${a.r===i}" onclick="tR(${i})">${esc(o)}</button>`).join('')}${v?`<div class="note"><p><strong>${a.o[a.r]===x.c?'Certo.':'Errado.'}</strong> ${esc(x.k)}</p></div>`:''}<button class="alt" ${t.i?'':'disabled'} onclick="t.i--;tQ()">Anterior</button>${t.i<n-1?`<button class="go" onclick="t.i++;tQ()">Próxima</button>`:`<button class="go" onclick="tE()">Terminar</button>`}`;if(top)scrollTo(0,0)}
+function tR(i){t.q[t.i].r=i;tQ(false)}
+function tE(){const f=t.q.filter(a=>a.r===null).length;if(f&&!t.av){t.av=1;const d=document.createElement('div');d.className='note';d.innerHTML=`<p><strong>${f===1?'Falta 1 questão':`Faltam ${f} questões`} sem resposta.</strong> Toque em Terminar de novo para encerrar assim mesmo.</p>`;$('#teorico').append(d);d.scrollIntoView({block:'nearest'});return}tF()}
+function tF(){clearInterval(tk);const n=t.q.length,e=t.q.filter(a=>a.r===null||a.o[a.r]!==a.x.c),c=n-e.length,ok=c>=20;
+ $('#teorico').innerHTML=`<div class="res ${t.m?'':ok?'g':'r'}">${t.m?`${c} de ${n}`:ok?'Aprovado':'Reprovado'}</div><p>${t.m?M[t.m]:`Você acertou <strong>${c} de ${n}</strong>. Precisa de 20.`}</p><button class="go" onclick="tGo(${t.m})">Fazer outro</button><button class="alt" onclick="tIni()">Voltar</button>${e.length?'<h2>Reveja estas</h2>'+e.map(a=>`<div class="rev">${a.x.p?`<img class="pl" src="placas/${a.x.p}.svg" alt="Placa da questão">`:''}<p><strong>${esc(a.x.e)}</strong></p><p class="r">Você: ${a.r===null?'sem resposta':esc(a.o[a.r])}</p><p class="g">Certo: ${esc(a.x.c)}</p><p>${esc(a.x.k)}</p></div>`).join(''):''}`;scrollTo(0,0)}
+tIni();
+const h=location.hash.slice(1);if(['pratico','faltas','teorico'].includes(h))ir(h);
+</script>
+</body>
+</html>
