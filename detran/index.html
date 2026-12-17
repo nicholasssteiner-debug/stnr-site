@@ -207,12 +207,12 @@ footer{margin:60px 0 40px;padding-top:18px;border-top:1px solid var(--line)}
 <a href="https://www.legisweb.com.br/legislacao/?id=490304">Portaria Detran-PR 108/2026</a>,
 <a href="https://www.detran.pr.gov.br/arquivos/File/coordenadoria/cooha/manuais/manualexaminador2016.pdf">manual do examinador do Detran-PR</a> e Banco Nacional de Questões da Senatran, na versão organizada por <a href="https://github.com/Roundeprigous/simulado-cnh">Roundeprigous</a>.
 As situações do simulado prático foram escritas para esta página, com os pesos do manual.
-Placas: Wikimedia Commons, <a href="placas/CREDITOS.txt">autores e licenças</a>.</p>
+Banco cruzado com a cópia de <a href="https://github.com/ricodealma/simula_cnh">ricodealma</a>. Placas: Wikimedia Commons, <a href="placas/CREDITOS.txt">autores e licenças</a>.</p>
 <p><strong>Outros simulados:</strong> aplicativo CNH do Brasil (o oficial), <a href="https://roundeprigous.github.io/simulado-cnh/">Simulado CNH do Brasil</a> e <a href="https://www.aprovadetran.com.br/simulado-detran-pr">AprovaDetran Paraná</a>.</p>
 <p>Página de estudo independente, sem ligação com o Detran. Em caso de diferença, vale o que o examinador disser.</p>
 </footer>
 </main>
-<script src="banco.js"></script>
+<script src="banco.js?v=2"></script>
 <script>
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -264,13 +264,45 @@ const P=[
 ['Você não entendeu para onde o examinador mandou ir.','Peço para repetir e sigo em frente com atenção',[['Paro no meio da rua para pensar',1],['Viro de repente, no palpite',4]],'Melhor perguntar do que virar sem avisar.'],
 ['Há um carro parado na sua faixa, em rua de mão dupla.','Espero a faixa contrária ficar livre, dou seta e desvio',[['Desvio sem seta, pois é óbvio',4],['Passo com duas rodas na calçada',6]],'Desviar também é deslocamento lateral e pede seta.'],
 ['Você vai cruzar uma linha de trem sem cancela. Não se ouve nada.','Paro, olho para os dois lados e cruzo',[['Reduzo bastante, olho e cruzo',6],['Passo rápido para ficar menos tempo ali',6]],'A parada antes da linha do trem é obrigatória.'],
-['O examinador pediu um retorno, mas ali há placa proibindo retornar.','Sigo até um local permitido',[['Retorno depressa, porque está vazio',6],['Retorno com o pisca-alerta ligado',6]],'Retorno em lugar proibido é gravíssimo.']
+['O examinador pediu um retorno, mas ali há placa proibindo retornar.','Sigo até um local permitido',[['Retorno depressa, porque está vazio',6],['Retorno com o pisca-alerta ligado',6]],'Retorno em lugar proibido é gravíssimo.'],
+["Você está em uma rua larga. Um ônibus escolar parou à frente para descer crianças.","Espero, ou passo devagar pela esquerda se for permitido e seguro",[["Passo pela direita, entre ele e a calçada",6],["Buzino para ele andar",1]],"Passar pela direita de ônibus parado para embarque ou desembarque é gravíssimo."],
+["A rua tem linha amarela contínua no meio, e o carro da frente está bem lento.","Fico atrás, mantendo distância",[["Ultrapasso rápido, pois não vem ninguém",6],["Colo na traseira dele para ele andar mais",4]],"Linha contínua proíbe ultrapassar, mesmo com a pista livre."],
+["A fila está parada no semáforo e a faixa contrária está vazia.","Aguardo na fila",[["Vou pela contramão até a frente da fila",6],["Aproveito o acostamento para avançar",6]],"Passar pela contramão veículos parados em fila custa 6. Andar no acostamento também."],
+["Há uma faixa só para ônibus à direita. Você vai seguir em frente.","Fico fora dela",[["Uso a faixa, porque está vazia",1],["Ando em cima da linha que separa as faixas",2]],"Na pista da direita, a faixa exclusiva custa 1 ponto. Andar entre as faixas custa 2."],
+["O limite é 60 km/h, a rua está livre e você está a 25.","Subo aos poucos, sem passar de 60",[["Continuo a 25 para não errar",2],["Acelero até 70 para compensar",2]],"Andar a menos da metade do limite, atrapalhando o trânsito, também pontua."],
+["O limite é 40 km/h e você está a 55.","Alivio o pedal na hora, até ficar abaixo de 40",[["Mantenho, é só um pouco acima",4],["Reduzo só se o examinador avisar",4]],"55 é mais de 20% acima de 40. Isso é falta grave, 4 pontos."],
+["Você vai sair da garagem para a rua, cruzando a calçada.","Paro antes da calçada, olho os pedestres, depois paro de novo e olho a rua",[["Paro só quando já estou na rua",2],["Saio buzinando para avisar",2]],"O pedestre da calçada vem primeiro, e depois os carros da rua."],
+["Você está estacionado em fila e quer voltar para a rua. Vem um carro.","Espero ele passar e então saio com a seta ligada",[["Dou seta e saio, porque ele vai reduzir",2],["Saio sem seta assim que ele passar",4]],"Quem está na rua tem preferência. Seta não dá preferência."],
+["Você errou a entrada e passou da rua indicada.","Sigo em frente e aguardo nova orientação",[["Dou ré até a esquina",4],["Faço o retorno ali mesmo, em cima do canteiro",6]],"Errar o caminho não é infração. Corrigir do jeito errado é."],
+["Há cones e trabalhadores na pista.","Reduzo bem e sigo a sinalização",[["Mantenho a velocidade da via",4],["Passo pela calçada para evitar a obra",6]],"Não reduzir perto de obra sinalizada é falta grave."],
+["Um agente de trânsito manda parar, mas o semáforo está verde.","Paro",[["Sigo, porque está verde",4],["Reduzo e passo devagar por ele",4]],"A ordem do agente vale mais que o semáforo."],
+["O semáforo está verde, e o agente não está ali. Uma pessoa em cadeira de rodas começa a atravessar.","Espero ela atravessar",[["Sigo, porque está verde para mim",6],["Dou um toque de farol e passo",6]],"Pessoa com deficiência, criança, idoso e gestante têm preferência ao atravessar."],
+["Você quer estacionar em frente a uma casa. A guia é rebaixada para garagem.","Procuro outro lugar",[["Estaciono, porque o portão está fechado",2],["Estaciono em fila dupla ao lado",4]],"Guia rebaixada custa 2, e fila dupla custa 4."],
+["Na rua de mão dupla, há vaga só do outro lado, com os carros virados para você.","Não estaciono ali. Procuro vaga no meu sentido",[["Atravesso e paro virado ao contrário dos outros",2],["Paro em cima da calçada do meu lado",4]],"Estacionar na contramão custa 2 pontos. Sobre a calçada, 4."],
+["Vai estacionar. Onde a seta entra?","Antes de parar, para o lado da vaga",[["Só depois de parar",4],["Não precisa, porque vou devagar",4]],"A manobra de parar também pede seta com antecedência."],
+["Está escurecendo e a prova vai começar.","Ligo o farol baixo antes de sair",[["Espero ficar escuro de vez",2],["Ligo só o farol de milha",2]],"À noite o farol baixo é obrigatório. Na dúvida, ligue."],
+["Seu celular toca durante o percurso.","Ignoro. O certo é desligar antes da prova",[["Atendo rápido no viva-voz, segurando com a mão",2],["Dirijo com um fone só, para não perder ligação",2]],"Fone ou celular ao volante soma 2 pontos, e ainda tira a atenção."],
+["O carro está com um barulho estranho ao sair e parece preso.","Paro e confiro se o freio de mão está todo solto",[["Acelero mais até ele soltar",1],["Sigo assim até o fim do percurso",1]],"Andar com o freio de mão puxado soma ponto. A luz no painel avisa."],
+["Cruzamento em T. Você vem pela rua que termina, sem placa, e vem um carro na outra, pela direita.","Dou preferência a ele",[["Entro, porque não há placa PARE",4],["Entro rápido antes dele",4]],"Sem placa, vale quem vem da direita. Em um T, o seguro é sempre parar e ceder."],
+["Você vai cruzar uma rodovia sem sinalização no cruzamento.","Espero os carros da rodovia passarem",[["Passo, se eu vier pela direita deles",4],["Passo junto com o carro da frente",4]],"Quem está na rodovia tem preferência."],
+["O trânsito anda em duas filas. O carro da frente liga a seta para a esquerda e espera.","Posso passar pela direita com cuidado, dentro da minha mão",[["Passo pela esquerda, na contramão",4],["Passo subindo um pouco na calçada",6]],"Essa é a única situação em que passar pela direita é permitido."],
+["Um cachorro aparece andando perto da pista.","Reduzo e fico pronto para parar",[["Mantenho a velocidade e buzino",4],["Desvio de repente para a faixa ao lado, sem seta",4]],"Não reduzir perto de animal na pista é falta grave."],
+["Um carro atrás dá sinal de que quer passar, e você está na faixa da esquerda.","Dou seta e vou para a direita quando for seguro",[["Continuo na esquerda, porque estou no limite",2],["Freio para ele desistir",2]],"Deixar de dar passagem pela esquerda soma 2 pontos."],
+["Vai entrar em uma curva fechada.","Reduzo antes da curva e mantenho a marcha engatada",[["Entro rápido e freio no meio",4],["Passo a curva em ponto morto",1]],"A velocidade se corrige antes da curva."],
+["Você encostou a roda na guia ao estacionar, sem subir.","Paro, afasto um pouco e alinho com calma",[["Acelero para vencer a guia e alinhar",6],["Largo torto, com a traseira a mais de 1 metro",4]],"Subir na calçada custa 6. A mais de 1 metro da guia custa 4."],
+["Um cortejo de pessoas a pé cruza a rua à sua frente.","Paro e espero todos passarem",[["Passo devagar em um espaço entre elas",6],["Vou encostando o carro para abrirem caminho",6]],"Não parar para um grupo de pessoas é falta gravíssima."]
 ];
 let p;
-function pIni(){$('#pratico').innerHTML=`<h1>Simulado da prova prática</h1><p><strong>Na prova de verdade não há perguntas:</strong> você dirige e o examinador anota os erros. Estas situações servem para treinar a decisão certa antes de ir para a rua.</p><p>São 15 situações do percurso, sorteadas entre ${P.length}. Cada escolha errada soma os pontos que ela custaria na rua. Passa quem termina com até 10.</p><button class="go" onclick="pGo()">Começar o percurso</button>`}
-function pGo(){p={q:mix(P).slice(0,15),i:0,t:0,e:[]};pQ()}
+/* guarda o que ja apareceu neste aparelho; sorteia primeiro o que ainda nao foi visto */
+const mem={};
+function ja(k){if(!mem[k]){let a=[];try{a=JSON.parse(localStorage.getItem('detran_'+k))||[]}catch(e){}mem[k]=new Set(a)}return mem[k]}
+function viu(k,id){const s=ja(k);if(!s.has(id)){s.add(id);try{localStorage.setItem('detran_'+k,JSON.stringify([...s]))}catch(e){}}}
+function novo(k,lista,id,n){const s=ja(k),f=mix(lista.filter(x=>!s.has(id(x))));if(f.length>=n)return f.slice(0,n);
+ lista.forEach(x=>s.delete(id(x)));const resto=mix(lista.filter(x=>!f.includes(x))).slice(0,n-f.length);return mix([...f,...resto])}
+function pIni(){$('#pratico').innerHTML=`<h1>Simulado da prova prática</h1><p><strong>Na prova de verdade não há perguntas:</strong> você dirige e o examinador anota os erros. Estas situações servem para treinar a decisão certa antes de ir para a rua.</p><p>São 15 situações do percurso, sorteadas entre ${P.length}. Ao refazer, vêm primeiro as que você ainda não viu. Cada escolha errada soma os pontos que ela custaria na rua. Passa quem termina com até 10.</p><button class="go" onclick="pGo()">Começar o percurso</button>`}
+function pGo(){p={q:novo('p',P,x=>x[0],15),i:0,t:0,e:[]};pQ()}
 const pts=n=>n+(n===1?' ponto':' pontos');
-function pQ(){const q=p.q[p.i];p.o=mix([[q[1],0],...q[2]]);
+function pQ(){const q=p.q[p.i];viu('p',q[0]);p.o=mix([[q[1],0],...q[2]]);
  $('#pratico').innerHTML=`<div class="bar"><span>Situação ${p.i+1} de 15</span><span class="${p.t>10?'r':''}">${pts(p.t)}</span></div><div class="prog"><i style="width:${p.i/15*100}%"></i></div><p class="q">${q[0]}</p>${p.o.map((o,i)=>`<button class="op" onclick="pR(${i})">${o[0]}</button>`).join('')}<div id="pf" aria-live="polite"></div>`;scrollTo(0,0)}
 function pR(i){const q=p.q[p.i],o=p.o[i];document.querySelectorAll('#pratico .op').forEach((b,j)=>{b.disabled=true;if(!p.o[j][1])b.classList.add('ok');else if(j===i)b.classList.add('no')});
  if(o[1]){p.t+=o[1];p.e.push([q,o])}
@@ -281,7 +313,7 @@ pIni();
 
 /* simulado teorico */
 const M={1:'Placas e circulação',2:'Infrações e consequências',3:'Direção defensiva',4:'Socorro, veículo e cidadania'};let t,tk;
-function tIni(){clearInterval(tk);const B=window.BNQ||[];$('#teorico').innerHTML=`<h1>Simulado da prova teórica</h1><p>Serve se a sua prova de hoje for a de múltipla escolha, ou para firmar as regras. As questões e as explicações são do Banco Nacional da Senatran, de onde saem as provas. Na prova real elas têm este mesmo formato: uma pergunta, quatro alternativas e só uma certa.</p>${B.length?`<p><strong>30 questões, 60 minutos, 20 acertos para passar.</strong></p><button class="go" onclick="tGo(0)">Treinar com explicação</button><button class="alt" onclick="tGo(0,1)">Fazer como na prova</button><p class="mute">No treino, a explicação aparece logo depois de cada resposta. Em “como na prova”, só no final.</p><h2>Treinar por assunto</h2><p>20 questões com a resposta na hora, sem tempo.</p>${[1,2,3,4].map(m=>`<button class="alt" onclick="tGo(${m})">${M[m]}</button>`).join('')}
+function tIni(){clearInterval(tk);const B=window.BNQ||[];$('#teorico').innerHTML=`<h1>Simulado da prova teórica</h1><p>Serve se a sua prova de hoje for a de múltipla escolha, ou para firmar as regras. As questões e as explicações são do Banco Nacional da Senatran, de onde saem as provas. Na prova real elas têm este mesmo formato: uma pergunta, quatro alternativas e só uma certa.</p>${B.length?`<p><strong>30 questões, 60 minutos, 20 acertos para passar.</strong></p><button class="go" onclick="tGo(0)">Treinar com explicação</button><button class="alt" onclick="tGo(0,1)">Fazer como na prova</button><p class="mute">No treino, a explicação aparece logo depois de cada resposta. Em “como na prova”, só no final.</p><div class="note"><p><strong>${B.length.toLocaleString('pt-BR')} questões no banco. Você já viu ${B.filter(x=>ja('t').has(x.i)).length.toLocaleString('pt-BR')}.</strong></p><p>Cada prova sorteia questões que você ainda não viu. Elas só voltam a repetir quando acabarem, o que dá umas 45 provas diferentes. A contagem fica neste aparelho.</p></div><h2>Treinar por assunto</h2><p>20 questões com a resposta na hora, sem tempo.</p>${[1,2,3,4].map(m=>`<button class="alt" onclick="tGo(${m})">${M[m]}</button>`).join('')}
 <h2>Para decorar antes</h2><div class="tb"><table><tbody>
 <tr><td>Pontos na CNH</td><td>Leve 3, média 4, grave 5, gravíssima 7</td></tr>
 <tr><td>Suspensão em 12 meses</td><td>40 pontos sem gravíssima, 30 com uma, 20 com duas ou mais</td></tr>
@@ -291,10 +323,10 @@ function tIni(){clearInterval(tk);const B=window.BNQ||[];$('#teorico').innerHTML
 <tr><td>CNH provisória</td><td>Vale 1 ano. Não pode ter infração grave nem gravíssima, nem repetir média</td></tr>
 <tr><td>Vítima de acidente</td><td>Sinalize o local, ligue 192 ou 193, não mova a vítima e não dê água</td></tr>
 </tbody></table></div>`:'<p>As questões não carregaram. Verifique a internet e recarregue a página.</p>'}`}
-function tGo(m,real=0){const B=window.BNQ;let q;if(m)q=mix(B.filter(x=>x.m===m)).slice(0,20);else{const n={1:8,2:4,3:13,4:5};q=mix([1,2,3,4].flatMap(k=>mix(B.filter(x=>x.m===k)).slice(0,n[k])))}
+function tGo(m,real=0){const B=window.BNQ;let q;if(m)q=novo('t',B.filter(x=>x.m===m),x=>x.i,20);else{const n={1:8,2:4,3:13,4:5};q=mix([1,2,3,4].flatMap(k=>novo('t',B.filter(x=>x.m===k),x=>x.i,n[k])))}
  t={m,real,i:0,fim:Date.now()+36e5,q:q.map(x=>({x,o:mix([x.c,...x.x]),r:null}))};clearInterval(tk);if(!m)tk=setInterval(()=>{const s=t.fim-Date.now();if(s<=0)return tF();const e=$('#rel');if(e)e.textContent=rel(s)},1000);tQ()}
 const rel=s=>{s=Math.max(0,s/1000|0);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
-function tQ(top=true){const a=t.q[t.i],x=a.x,v=!t.real&&a.r!==null,n=t.q.length;
+function tQ(top=true){const a=t.q[t.i],x=a.x;viu('t',x.i);const v=!t.real&&a.r!==null,n=t.q.length;
  $('#teorico').innerHTML=`<div class="bar"><span>Questão ${t.i+1} de ${n}</span><span id="rel">${t.m?M[t.m]:rel(t.fim-Date.now())}</span></div><div class="prog"><i style="width:${t.q.filter(z=>z.r!==null).length/n*100}%"></i></div>${x.p?`<img class="pl" src="placas/${x.p}.svg" alt="Placa da questão">`:''}<p class="q">${esc(x.e)}</p>${a.o.map((o,i)=>`<button class="op ${v?(o===x.c?'ok':a.r===i?'no':''):''}" ${v?'disabled':''} aria-pressed="${a.r===i}" onclick="tR(${i})">${esc(o)}</button>`).join('')}${v?`<div class="note"><p><strong>${a.o[a.r]===x.c?'Certo.':'Errado. A resposta é: '+esc(x.c)}</strong></p><p>${esc(x.k)}</p></div>`:''}<button class="alt" ${t.i?'':'disabled'} onclick="t.i--;tQ()">Anterior</button>${t.i<n-1?`<button class="go" onclick="t.i++;tQ()">Próxima</button>`:`<button class="go" onclick="tE()">Terminar</button>`}`;if(top)scrollTo(0,0)}
 function tR(i){t.q[t.i].r=i;tQ(false);const n=$('#teorico .note');if(n)n.scrollIntoView({block:'nearest'})}
 function tE(){const f=t.q.filter(a=>a.r===null).length;if(f&&!t.av){t.av=1;const d=document.createElement('div');d.className='note';d.innerHTML=`<p><strong>${f===1?'Falta 1 questão':`Faltam ${f} questões`} sem resposta.</strong> Toque em Terminar de novo para encerrar assim mesmo.</p>`;$('#teorico').append(d);d.scrollIntoView({block:'nearest'});return}tF()}
