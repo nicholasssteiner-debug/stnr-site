@@ -5,7 +5,15 @@ service cloud.firestore {
 
     // Tudo o que já existia continua como estava (Estoque, Extratos e o que mais houver).
     match /{colecao}/{document=**} {
-      allow read, write: if colecao != 'caraminguas';
+      allow read, write: if !(colecao in ['caraminguas', 'controle-faltas']);
+    }
+
+    // ---------- Controle de faltas (stnr.com.br/faltas) ----------
+    // Cada aluno só lê e grava os próprios dados e anexos, com conta Google.
+    match /controle-faltas/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
 
     // ---------- Lúmen ----------
