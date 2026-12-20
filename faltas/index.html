@@ -156,6 +156,7 @@ legend{font-size:14px;font-weight:600;padding:0 4px}
 <header class="band top">
  <div class="in">
   <h1>Controle de faltas</h1>
+  <div class="nav" id="conta" hidden style="margin-top:10px"><span id="contaTxt" style="font-size:14px"></span><button id="entrar" class="sm" style="border-color:var(--sunInk)">Entrar com Google</button><button id="sair" class="sm" style="border-color:var(--sunInk)" hidden>Sair</button></div>
   <p id="resumo">Toque numa aula da grade para marcar a falta, anotar o motivo e anexar documentos.</p>
   <nav class="tabs" aria-label="Seções">
    <a href="#semana" data-t="semana">Semana</a><a href="#mes" data-t="mes">Mês</a><a href="#materias" data-t="materias">Matérias</a><a href="#historico" data-t="historico">Histórico</a>
@@ -374,7 +375,7 @@ const localAssets={
 };
 async function carregarLocais(){const db=await idb();await new Promise(res=>{const c=db.transaction('anexos').objectStore('anexos').openCursor();
  c.onsuccess=()=>{const k=c.result;if(!k)return res();LOC[k.key]=URL.createObjectURL(k.value.blob);k.continue()};c.onerror=()=>res()})}
-const urlA=a=>String(a.id).startsWith('loc_')?(LOC[a.id]||'#'):a.url;
+const urlA=a=>{const s=String(a.id);return s.startsWith('loc_')?(LOC[s]||'#'):s.startsWith('nv_')?(NUV[s]||'#'):a.url};
 
 /* ---------- feriados nacionais ---------- */
 const ferCache={};
@@ -538,7 +539,7 @@ function listaHist(){const fm=$('filtro').value;
 function renderHist(){
  const l=listaHist();$('histVazio').hidden=l.length>0;$('hist').hidden=!l.length;
  $('hist').tBodies[0].innerHTML=l.map(f=>{const m=S.materias[f.materiaId];
-  const anx=(f.anexos||[]).map(a=>`<a href="${esc(urlA(a))}" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join(', ');
+  const anx=(f.anexos||[]).map(a=>`<a href="${esc(urlA(a))}" data-anx="${esc(a.id)}" target="_blank" rel="noopener">${esc(a.nome)}</a>`).join(', ');
   return `<tr data-d="${esc(f.data)}" data-s="${f.slot??''}" data-m="${esc(f.materiaId)}" tabindex="0"><td>${fmt(f.data)}</td><td>${f.slot!=null?'Aula '+(Number(f.slot)+1):(Number(f.aulas)||1)+' aula(s)'}</td><td><span class="dot" style="--c:${okCor(m.cor)};margin-right:6px"></span>${esc(m.nome)}</td><td>${ST[f.status]||'Falta'}</td><td>${esc(f.nota)}${f.nota&&anx?'<br>':''}${anx}</td></tr>`}).join('');
 }
 function renderResumo(){
@@ -569,7 +570,7 @@ function abrirFalta(ds,slot,midHist){
  $('fArqMsg').textContent=assets?'':'Anexos indisponíveis neste navegador.';
  renderAnx();$('dF').showModal();
 }
-function renderAnx(){$('fAnx').innerHTML=draft.anexos.map((a,i)=>`<li><a href="${esc(urlA(a))}" target="_blank" rel="noopener">${esc(a.nome)}</a><button type="button" class="ghost" data-rm="${i}" aria-label="Remover anexo ${esc(a.nome)}">Remover</button></li>`).join('')}
+function renderAnx(){$('fAnx').innerHTML=draft.anexos.map((a,i)=>`<li><a href="${esc(urlA(a))}" data-anx="${esc(a.id)}" target="_blank" rel="noopener">${esc(a.nome)}</a><button type="button" class="ghost" data-rm="${i}" aria-label="Remover anexo ${esc(a.nome)}">Remover</button></li>`).join('')}
 $('fArq').addEventListener('change',async e=>{
  const fs=[...e.target.files];if(!fs.length||!assets)return;
  for(const file of fs){$('fArqMsg').textContent=`Enviando ${file.name}…`;
@@ -723,10 +724,24 @@ async function storeDb(db,u){
 /* ---------- backup (versão do site) ---------- */
 const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
 const deB64=u=>{const[h,d]=String(u).split(',');const bin=atob(d||''),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||''})};
+async function blobDe(a){const s=String(a.id);
+ if(s.startsWith('loc_')){const v=await idbReq('readonly',x=>x.get(s));return v?.blob||null}
+ const u=s.startsWith('nv_')?await abrirNuvem(s):a.url;if(!u||u==='#')return null;return (await fetch(u)).blob()}
+async function apagarTudo(){
+ const ids=new Set();for(const f of Object.values(S.faltas))for(const a of f.anexos||[])ids.add(a.id);
+ const lst=['materias','faltas','eventos'].map(k=>[k,Object.keys(S[k])]);
+ S={perfil:normP(),materias:{},faltas:{},eventos:{}};
+ for(const[k,l]of lst)for(const id of l)store.del(k,id);
+ store.save('perfil','perfil',S.perfil);
+ for(const id of ids)await assets?.delete(id).catch(()=>{});
+ if(!store.nuvem)for(const id of Object.keys(LOC))await localAssets.delete(id).catch(()=>{});
+}
 let bkDados=null;
 $('bkExp').onclick=async()=>{
  $('bkMsg').textContent='Preparando o backup…';
- try{const anexos=[];for(const id of Object.keys(LOC)){const v=await idbReq('readonly',s=>s.get(id));if(v)anexos.push({id,nome:v.nome,tipo:v.tipo,dados:await b64(v.blob)})}
+ try{const vistos=new Set(),anexos=[];
+  for(const f of Object.values(S.faltas))for(const a of f.anexos||[]){if(vistos.has(a.id))continue;vistos.add(a.id);
+   const blob=await blobDe(a).catch(()=>null);if(blob)anexos.push({id:a.id,nome:a.nome,tipo:blob.type||a.tipo,dados:await b64(blob)})}
   const blob=new Blob([JSON.stringify({app:'controle-faltas',v:1,em:Date.now(),dados:S,anexos})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='controle-faltas-'+iso(new Date())+'.json';document.body.append(a);a.click();a.remove();
   $('bkMsg').textContent='Backup salvo nos downloads do aparelho.'}
@@ -738,16 +753,99 @@ $('bkImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   $('bkMsg').textContent=`Backup de ${new Date(j.em).toLocaleDateString('pt-BR')}: ${Object.keys(j.dados.materias||{}).length} matérias e ${Object.keys(j.dados.faltas||{}).length} faltas. Isso substitui os dados atuais.`;$('bkOk').hidden=false}
  catch{bkDados=null;$('bkOk').hidden=true;$('bkMsg').textContent='Esse arquivo não é um backup do Controle de faltas.'}
 };
-$('bkOk').onclick=async()=>{if(!bkDados)return;const j=bkDados;bkDados=null;$('bkOk').hidden=true;
- S={perfil:normP(j.dados.perfil),materias:j.dados.materias||{},faltas:j.dados.faltas||{},eventos:j.dados.eventos||{}};store.save();
- for(const a of j.anexos||[]){try{const blob=deB64(a.dados);await idbReq('readwrite',s=>s.put({blob,nome:a.nome,tipo:a.tipo},a.id));LOC[a.id]=URL.createObjectURL(blob)}catch{}}
+$('bkOk').onclick=async()=>{if(!bkDados)return;const j=bkDados;bkDados=null;$('bkOk').hidden=true;$('bkMsg').textContent='Importando…';
+ const novo={perfil:normP(j.dados.perfil),materias:j.dados.materias||{},faltas:j.dados.faltas||{},eventos:j.dados.eventos||{}};
+ await apagarTudo();
+ const mapa={};
+ if(assets)for(const a of j.anexos||[]){try{const r=await assets.upload(new File([deB64(a.dados)],a.nome,{type:a.tipo}));mapa[a.id]={id:r.id,url:r.url||'#'}}catch{}}
+ for(const f of Object.values(novo.faltas))f.anexos=(f.anexos||[]).filter(a=>mapa[a.id]).map(a=>({...a,...mapa[a.id]}));
+ S=novo;
+ store.save('perfil','perfil',S.perfil);for(const k of['materias','faltas','eventos'])for(const[id,o]of Object.entries(S[k]))store.save(k,id,o);
  pulou=false;pular();render();$('bkMsg').textContent='Backup importado.'};
-
 $('bkDel').onclick=async()=>{const b=$('bkDel');
  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar: apagar matérias, faltas, eventos e anexos';return}
  b.dataset.c='';b.textContent='Apagar todos os dados';
- for(const id of Object.keys(LOC))await localAssets.delete(id).catch(()=>{});
- S={perfil:normP(),materias:{},faltas:{},eventos:{}};store.save();pulou=false;pular();render();$('bkMsg').textContent='Dados apagados.'};
+ await apagarTudo();pulou=false;pular();render();$('bkMsg').textContent='Dados apagados.'};
+
+/* ---------- conta Google e sincronização (versão do site) ----------
+   Firebase faturas-e-extratos (o mesmo do Lúmen), coleção controle-faltas/{uid}: só o dono lê e escreve.
+   Anexos ficam no Firestore, em partes de 700 mil caracteres (o plano gratuito não tem Storage). */
+const FB={apiKey:'AIzaSyD1X4SsLtWWKTX_O7OzWEpIzA0E8Bm1CBw',authDomain:'faturas-e-extratos.firebaseapp.com',projectId:'faturas-e-extratos',storageBucket:'faturas-e-extratos.firebasestorage.app',messagingSenderId:'461188792473',appId:'1:461188792473:web:f09bae1f7ddc5698dab808'};
+const NUV={},PARTE=700000;
+let nv=null,abrirNuvem=async()=>null;
+async function reduzir(file){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size<400e3)return file;
+ try{const bmp=await createImageBitmap(file),k=Math.min(1,1800/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return b&&b.size<file.size?b:file}catch{return file}}
+const contaTxt=t=>{$('contaTxt').textContent=t};
+async function iniciarNuvem(){
+ const b='https://www.gstatic.com/firebasejs/10.12.5/';
+ const[A,U,F]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+ nv={U,F,off:[]};const app=A.initializeApp(FB,'controle-faltas');nv.auth=U.getAuth(app);nv.fs=F.getFirestore(app);
+ $('conta').hidden=false;contaTxt('Entre com sua conta Google para usar no celular e no computador.');
+ U.onAuthStateChanged(nv.auth,u=>{
+  if(u&&u.providerData.some(p=>p.providerId==='google.com'))conectar(u).catch(err=>contaTxt('Não foi possível sincronizar: '+(err?.code||err?.message||'erro')));
+  else desconectar()});
+}
+$('entrar').onclick=async()=>{if(!nv)return;const p=new nv.U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ try{await nv.U.signInWithPopup(nv.auth,p)}
+ catch(err){if(err.code==='auth/popup-blocked')return nv.U.signInWithRedirect(nv.auth,p);
+  if(!/popup-closed|cancelled-popup/.test(err.code||''))contaTxt('Não foi possível entrar: '+(err.code||err.message))}};
+$('sair').onclick=()=>nv&&nv.U.signOut(nv.auth);
+function desconectar(){
+ $('entrar').hidden=false;$('sair').hidden=true;
+ if(!store?.nuvem){contaTxt('Entre com sua conta Google para usar no celular e no computador.');return}
+ nv.off.forEach(f=>f());nv.off=[];store=storeLocal();assets=window.indexedDB?localAssets:null;abrirNuvem=async()=>null;
+ contaTxt('Você saiu. Mostrando os dados guardados neste aparelho.');pulou=false;pular();render();
+}
+async function conectar(u){
+ const{F,fs}=nv,base=F.doc(fs,'controle-faltas',u.uid),ref=(k,i)=>k==='perfil'?base:F.doc(base,k,i);
+ contaTxt('Conectando…');
+ const[p,m,fa]=await Promise.all([F.getDoc(base),F.getDocs(F.query(F.collection(base,'materias'),F.limit(1))),F.getDocs(F.query(F.collection(base,'faltas'),F.limit(1)))]);
+ const vazio=!p.exists()&&m.empty&&fa.empty;
+ const fila={},lp=o=>JSON.parse(JSON.stringify(o));
+ const q=(key,fn)=>{fila[key]=(fila[key]||Promise.resolve()).then(fn).catch(e=>aviso('Não foi possível salvar na nuvem: '+(e?.code||e?.message)))};
+ const st={nuvem:true,
+  save:(k,i,o)=>q(k+'/'+i,()=>k==='perfil'?F.setDoc(base,{perfil:lp(o),atualizado:Date.now()}):F.setDoc(ref(k,i),lp(o))),
+  del:(k,i)=>q(k+'/'+i,()=>F.deleteDoc(ref(k,i))),
+  pronto:()=>Promise.all(Object.values(fila))};
+ const at={
+  async upload(file){const blob=await reduzir(file),url=await b64(blob),n=Math.ceil(url.length/PARTE);
+   if(n>10)throw new Error('Arquivo grande demais para sincronizar (máximo de uns 5 MB).');
+   const id='nv_'+uid();for(let i=0;i<n;i++)await F.setDoc(F.doc(base,'anexos',id,'partes',String(i)),{d:url.slice(i*PARTE,(i+1)*PARTE)});
+   await F.setDoc(F.doc(base,'anexos',id),{nome:String(file.name||'anexo').slice(0,120),tipo:blob.type||'',partes:n,tam:blob.size,em:Date.now()});
+   NUV[id]=URL.createObjectURL(blob);return{id,url:'#',contentType:blob.type}},
+  async delete(id){if(!String(id).startsWith('nv_'))return;const mm=await F.getDoc(F.doc(base,'anexos',id)),n=mm.data()?.partes||0;
+   for(let i=0;i<n;i++)await F.deleteDoc(F.doc(base,'anexos',id,'partes',String(i)));
+   await F.deleteDoc(F.doc(base,'anexos',id));if(NUV[id]){URL.revokeObjectURL(NUV[id]);delete NUV[id]}}
+ };
+ abrirNuvem=async id=>{if(NUV[id])return NUV[id];const mm=await F.getDoc(F.doc(base,'anexos',id));if(!mm.exists())return null;
+  const ps=await Promise.all(Array.from({length:mm.data().partes},(_,i)=>F.getDoc(F.doc(base,'anexos',id,'partes',String(i)))));
+  return NUV[id]=URL.createObjectURL(deB64(ps.map(x=>x.data()?.d||'').join('')))};
+ /* Primeira entrada: leva para a conta o que já estava neste aparelho. */
+ if(vazio&&(Object.keys(S.materias).length||Object.keys(S.faltas).length||Object.keys(S.eventos).length)){
+  contaTxt('Enviando os dados deste aparelho para a sua conta…');
+  const mapa={};
+  for(const f of Object.values(S.faltas))for(const a of f.anexos||[]){
+   if(!String(a.id).startsWith('loc_')||a.id in mapa)continue;mapa[a.id]=null;
+   const v=await idbReq('readonly',x=>x.get(a.id)).catch(()=>null);
+   if(v)try{mapa[a.id]=(await at.upload(new File([v.blob],v.nome||a.nome,{type:v.tipo||v.blob.type}))).id}catch{}}
+  st.save('perfil','perfil',S.perfil);
+  for(const k of['materias','eventos'])for(const[id,o]of Object.entries(S[k]))st.save(k,id,o);
+  for(const[id,f]of Object.entries(S.faltas))st.save('faltas',id,{...f,anexos:(f.anexos||[]).filter(a=>!String(a.id).startsWith('loc_')||mapa[a.id]).map(a=>mapa[a.id]?{...a,id:mapa[a.id],url:'#'}:a)});
+  await st.pronto();
+ }
+ store=st;assets=at;S={perfil:normP(),materias:{},faltas:{},eventos:{}};
+ let primeiro=true;const erro=e=>aviso('Erro ao carregar da nuvem: '+(e?.code||e?.message));
+ nv.off.push(F.onSnapshot(base,s=>{S.perfil=normP(s.data()?.perfil);if(primeiro){primeiro=false;pulou=false;pular()}render()},erro));
+ for(const k of['materias','faltas','eventos'])nv.off.push(F.onSnapshot(F.collection(base,k),qs=>{const mp={};qs.forEach(d=>{const v=d.data();if(v?.id)mp[v.id]=v});S[k]=mp;render()},erro));
+ $('entrar').hidden=true;$('sair').hidden=false;contaTxt('Sincronizado com '+(u.email||'sua conta Google')+'.');
+ $('modo').textContent='Seus dados e anexos ficam na sua conta Google e só você os vê. Entre com a mesma conta no celular e no computador.';
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-anx^="nv_"]');if(!a||a.getAttribute('href')!=='#')return;
+ e.preventDefault();e.stopPropagation();const w=window.open('','_blank');
+ abrirNuvem(a.dataset.anx).then(u=>{if(!u){w?.close();aviso('Anexo não encontrado.');return}a.href=u;if(w)w.location.href=u;else location.href=u}).catch(()=>{w?.close();aviso('Não foi possível abrir o anexo.')})},true);
 
 let pulou=false,dbPulou=false;
 function pular(forca){if(pulou&&!forca)return;pulou=true;const h=iso(new Date()),i=S.perfil.inicio;
@@ -767,7 +865,8 @@ function start(d){
   claude.use('assets').then(a=>{assets=a||null}).catch(()=>{});
  }else{
   $('backup').hidden=false;navigator.storage?.persist?.().catch(()=>{});
-  if(window.indexedDB)carregarLocais().then(()=>{assets=localAssets;render()}).catch(()=>{});
+  if(window.indexedDB)carregarLocais().then(()=>{if(!store.nuvem)assets=localAssets;render()}).catch(()=>{});
+  if(/^https?:$/.test(location.protocol))iniciarNuvem().catch(()=>{});
  }
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
