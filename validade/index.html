@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data de validade</title>
+<meta name="claude:search" content="Calculadora de brincadeira que estima a data da sua morte a partir de dezenas de perguntas sobre corpo, hábitos, saúde, família, trânsito e manias. Você preenche o que quiser e uma lápide num cemitério à noite mostra a data, a causa provável e um epitáfio, com contagem regressiva, curva de sobrevivência e quanto cada hábito te dá ou tira. Parecido com uma calculadora de expectativa de vida ou um oráculo da morte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0d12;--deep:#1c070b;--panel:#37121a;--field:#200a0e;--ink:#f1e7d8;--muted:#cbb8a6;--line:rgba(241,231,216,.16);--acc:#ff9e1b;--acc2:#ffc46b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pirata One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,7vw,64px)}
+h2{font-size:clamp(30px,4vw,42px);margin-bottom:6px}
+a{color:var(--acc2)}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--deep);padding-block:clamp(22px,3vw,36px)}
+header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
+header b{color:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"form stone";gap:clamp(20px,3vw,44px);align-items:start}
+#stone{grid-area:stone;position:sticky;top:16px}
+#form{grid-area:form}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stone" "form"}#stone{position:static}}
+fieldset{border:0;border-top:1px solid var(--line);margin:0 0 26px;padding:16px 0 0}
+legend{font-family:"Pirata One",Georgia,serif;font-size:28px;padding-right:12px}
+fieldset>p{margin:-4px 0 12px;color:var(--muted);font-size:15px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;color:var(--muted)}
+label.req{color:var(--ink)}
+label.req em{font-style:normal;font-weight:400;font-size:13px;color:var(--acc);margin-left:6px}
+input,select{font:16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 11px;min-height:44px;width:100%}
+input::placeholder{color:#8f7d70}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px}
+.chk label{flex-direction:row;align-items:center;gap:10px;font-weight:400;color:var(--ink);min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
+.hint{font-size:13px;color:var(--muted);font-weight:400}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#2a0d12;border-color:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* lápide */
+#stone svg{width:100%;height:auto;display:block;border-radius:14px}
+.tomb-name{font-family:"Pirata One",Georgia,serif}
+.readout{margin-top:14px}
+#quando{font-size:clamp(20px,2.4vw,26px);font-weight:700;line-height:1.25}
+#idade{color:var(--acc);font-weight:700}
+#cd{font:700 clamp(22px,3vw,30px)/1.2 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+#causa{margin:10px 0 0;font-size:17px}
+#causa b{color:var(--acc2)}
+.prec{margin-top:14px;font-size:14px;color:var(--muted)}
+.meter{height:8px;background:var(--field);border-radius:99px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+/* resultados */
+#res{background:var(--deep)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.sub{color:var(--muted);margin:0 0 16px;max-width:60ch}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.bar{height:12px;border-radius:3px;background:var(--ink)}
+.bar.neg{background:var(--acc)}
+.val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.val.neg{color:var(--acc)}
+#curva{width:100%;height:240px;display:block}
+.pct{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-size:15px}
+.pct b{color:var(--acc2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;margin-top:8px;background:var(--line);border-radius:12px;overflow:hidden}
+.tile{background:var(--panel);padding:18px 16px}
+.tile strong{display:block;font:700 clamp(26px,3.4vw,38px)/1.1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--acc2)}
+.tile span{font-size:14px;color:var(--muted)}
+.vazio{color:var(--muted);font-style:italic}
+footer.band{font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+footer p{max-width:80ch;margin:0 0 8px}
+#barra{display:none}
+@media(max-width:900px){#barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--acc);color:#2a0d12;font-weight:700;padding:10px max(16px,env(safe-area-inset-left));gap:10px;align-items:center;justify-content:space-between;font-size:15px}
+#barra button{background:#2a0d12;color:var(--ink);border:0;min-height:40px;padding:6px 14px;font-size:14px}
+body{padding-bottom:64px}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.6s ease-in-out infinite alternate}
+.flame.b{animation-duration:1.15s}
+@keyframes fl{from{transform:scale(1,1)}to{transform:scale(.88,1.12)}}
+@media(prefers-reduced-motion:reduce){.flame{animation:none}.meter i{transition:none}}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#2a0d12;padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Data de validade</h1>
+<p>Responda o que quiser sobre a sua vida e o oráculo calcula o dia, a hora e o motivo da sua partida. O que ficar em branco vira <b>média brasileira</b>. Só nascimento e sexo são obrigatórios.</p>
+</div></header>
+
+<main class="band"><div class="wrap main">
+
+<aside id="stone" aria-live="polite">
+<svg viewBox="0 0 400 440" role="img" aria-label="Lápide com o resultado">
+<defs>
+<linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14050a"/><stop offset="1" stop-color="#521a24"/></linearGradient>
+<linearGradient id="pedra" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a39ba4"/><stop offset="1" stop-color="#6d6670"/></linearGradient>
+<clipPath id="corte"><path d="M110 398V196Q110 112 200 112Q290 112 290 196V398Z"/></clipPath>
+</defs>
+<rect width="400" height="440" fill="url(#ceu)"/>
+<g fill="#f1e7d8"><circle cx="40" cy="40" r="1.4"/><circle cx="96" cy="78" r="1"/><circle cx="150" cy="30" r="1.6"/><circle cx="220" cy="58" r="1"/><circle cx="262" cy="22" r="1.3"/><circle cx="372" cy="140" r="1.2"/><circle cx="24" cy="120" r="1"/><circle cx="190" cy="92" r=".9"/></g>
+<circle cx="318" cy="76" r="54" fill="#f1e7d8" opacity=".07"/>
+<circle cx="318" cy="76" r="34" fill="#f1e7d8"/>
+<circle cx="330" cy="68" r="34" fill="#d9ccb8" opacity=".35" clip-path="circle(34px at 318px 76px)"/>
+<circle cx="306" cy="66" r="6" fill="#ddd0bd"/><circle cx="326" cy="90" r="4" fill="#ddd0bd"/>
+<path d="M0 300Q70 248 150 276T300 262T400 270V440H0Z" fill="#6a2430"/>
+<path d="M0 330Q90 296 200 318T400 306V440H0Z" fill="#4a1720"/>
+<g fill="#2e0d13"><rect x="14" y="300" width="5" height="70"/><rect x="40" y="304" width="5" height="66"/><rect x="66" y="308" width="5" height="62"/><rect x="334" y="302" width="5" height="68"/><rect x="360" y="298" width="5" height="72"/><rect x="386" y="296" width="5" height="74"/><rect x="0" y="322" width="80" height="4"/><rect x="326" y="318" width="74" height="4"/></g>
+<rect y="362" width="400" height="78" fill="#2a0b10"/>
+<ellipse cx="238" cy="414" rx="120" ry="12" fill="#14050a" opacity=".7"/>
+<rect x="92" y="394" width="216" height="24" rx="3" fill="#5c5660"/>
+<rect x="92" y="394" width="216" height="5" fill="#8a838c"/>
+<path d="M110 398V196Q110 112 200 112Q290 112 290 196V398Z" fill="url(#pedra)"/>
+<g clip-path="url(#corte)"><path d="M258 100Q300 160 290 400H300V100Z" fill="#4e4852" opacity=".7"/><rect x="110" y="100" width="7" height="300" fill="#c9c1c9" opacity=".7"/></g>
+<g fill="#2b2630" text-anchor="middle">
+<text x="200" y="158" font-size="15" font-family="Figtree,sans-serif" font-weight="700">AQUI JAZ</text>
+<text id="tNome" class="tomb-name" x="200" y="196" font-size="30">Você</text>
+<text id="tDatas" x="200" y="226" font-size="16" font-family="Figtree,sans-serif" font-weight="700">? — ?</text>
+<rect x="160" y="240" width="80" height="2" fill="#4e4852"/>
+<text id="tE1" x="200" y="268" font-size="14" font-family="Figtree,sans-serif" font-style="italic">Preencha nascimento</text>
+<text id="tE2" x="200" y="288" font-size="14" font-family="Figtree,sans-serif" font-style="italic">e sexo para o oráculo</text>
+<text id="tE3" x="200" y="308" font-size="14" font-family="Figtree,sans-serif" font-style="italic">começar a trabalhar.</text>
+<text id="tIdade" x="200" y="356" font-size="15" font-family="Figtree,sans-serif" font-weight="700"></text>
+</g>
+<g><rect x="56" y="378" width="12" height="34" rx="2" fill="#efe3cf"/><rect x="56" y="378" width="4" height="34" fill="#fff8ea"/><path class="flame" d="M62 360Q70 372 62 377Q54 372 62 360Z" fill="#ff9e1b"/><ellipse cx="62" cy="372" rx="2" ry="3.5" fill="#ffe3a0"/>
+<rect x="76" y="388" width="10" height="24" rx="2" fill="#efe3cf"/><path class="flame b" d="M81 372Q88 382 81 387Q74 382 81 372Z" fill="#ff9e1b"/></g>
+<g><path d="M318 410Q322 380 326 368M340 410Q338 384 346 374M330 410Q330 390 334 382" stroke="#3f5a2a" stroke-width="3" fill="none"/>
+<circle cx="326" cy="366" r="10" fill="#ff9e1b"/><circle cx="326" cy="366" r="5" fill="#e0700b"/>
+<circle cx="347" cy="372" r="9" fill="#ffb347"/><circle cx="347" cy="372" r="4" fill="#e0700b"/>
+<circle cx="335" cy="381" r="8" fill="#ff8c00"/><circle cx="335" cy="381" r="3.5" fill="#c85f06"/></g>
+<path d="M0 440V424Q6 412 10 426Q16 410 20 426Q26 414 30 428L40 420L48 430Q56 414 62 428L76 418L88 432L100 420L112 432L124 418L136 434V440ZM260 440V430L272 418L282 432L296 416L306 430Q318 412 322 428L340 418L352 432L366 416L376 430L390 418L400 428V440Z" fill="#1c070b"/>
+</svg>
+<div class="readout">
+<div id="quando">Sua data aparece aqui.</div>
+<div id="idade"></div>
+<div id="cd" aria-live="off"></div>
+<p id="causa"></p>
+<div class="prec"><span id="precTxt">Precisão do oráculo: 0%</span><div class="meter"><i id="precBar"></i></div></div>
+</div>
+</aside>
+
+<form id="form" autocomplete="off">
+<fieldset><legend>O básico</legend>
+<div class="g">
+<label>Nome ou apelido<input id="nome" maxlength="24" placeholder="Pra lápide"></label>
+<label class="req"><span>Data de nascimento<em>obrigatório</em></span><input id="nasc" type="date" required></label>
+<label class="req"><span>Sexo<em>obrigatório</em></span><select id="sexo" required><option value="">—</option><option value="m">Masculino</option><option value="f">Feminino</option><option value="o">Outro / prefiro não dizer</option></select></label>
+<label>Estado onde nasceu<select id="ufNasc" class="uf"></select></label>
+<label>Estado onde mora<select id="ufMora" class="uf"></select></label>
+</div></fieldset>
+
+<fieldset><legend>Corpo</legend>
+<div class="g">
+<label>Altura (cm)<input id="altura" type="number" inputmode="numeric" min="100" max="230" placeholder="ex.: 172"></label>
+<label>Peso (kg)<input id="peso" type="number" inputmode="decimal" min="30" max="300" placeholder="ex.: 70"></label>
+<label>Pressão arterial<select id="pressao"><option value="">—</option><option value="normal">Normal</option><option value="ctrl">Alta, mas controlada</option><option value="alta">Alta e sem controle</option><option value="ns">Nunca medi</option></select></label>
+<label>Horas de sono por noite<input id="sono" type="number" inputmode="decimal" min="2" max="14" step=".5" placeholder="ex.: 7"></label>
+</div></fieldset>
+
+<fieldset><legend>Vícios e hábitos</legend>
+<div class="g">
+<label>Cigarro<select id="fumo"><option value="">—</option><option value="nunca">Nunca fumei</option><option value="ex10">Parei há mais de 10 anos</option><option value="ex">Parei há menos de 10 anos</option><option value="vape">Só vape / pod</option><option value="fuma">Fumo</option></select></label>
+<label>Cigarros por dia<input id="cig" type="number" inputmode="numeric" min="0" max="80" placeholder="se fuma"></label>
+<label>Doses de álcool por semana<input id="alcool" type="number" inputmode="numeric" min="0" max="150" placeholder="1 lata = 1 dose"></label>
+<label>Exercício (minutos por semana)<input id="exerc" type="number" inputmode="numeric" min="0" max="3000" placeholder="ex.: 150"></label>
+<label>Horas sentado por dia<input id="sentado" type="number" inputmode="numeric" min="0" max="20" placeholder="ex.: 8"></label>
+<label>Horas de tela por dia (fora do trabalho)<input id="tela" type="number" inputmode="numeric" min="0" max="20" placeholder="ex.: 4"></label>
+</div></fieldset>
+
+<fieldset><legend>Prato</legend>
+<div class="g">
+<label>Porções de fruta e verdura por dia<input id="frutas" type="number" inputmode="numeric" min="0" max="15" placeholder="ex.: 3"></label>
+<label>Dieta<select id="dieta"><option value="">—</option><option value="oni">Como de tudo</option><option value="churras">Carne todo dia, churrasco no domingo</option><option value="flex">Pouca carne</option><option value="veg">Vegetariana</option><option value="vegano">Vegana</option></select></label>
+<label>Ultraprocessados (salgadinho, miojo, nugget)<select id="ultra"><option value="">—</option><option value="raro">Quase nunca</option><option value="sem">Algumas vezes por semana</option><option value="dia">Todo dia</option></select></label>
+<label>Refrigerante<select id="refri"><option value="">—</option><option value="nunca">Não tomo</option><option value="as">De vez em quando</option><option value="dia">Todo dia</option></select></label>
+<label>Xícaras de café por dia<input id="cafe" type="number" inputmode="numeric" min="0" max="20" placeholder="ex.: 2"></label>
+<label>Fritura de rua (pastel, coxinha)<select id="fritura"><option value="">—</option><option value="raro">Raramente</option><option value="sem">Toda semana</option><option value="dia">Sou cliente fiel</option></select></label>
+</div></fieldset>
+
+<fieldset><legend>Saúde</legend>
+<p>Marque o que você tem ou já teve diagnóstico.</p>
+<div class="chk">
+<label><input type="checkbox" id="dDiab">Diabetes</label>
+<label><input type="checkbox" id="dCol">Colesterol alto</label>
+<label><input type="checkbox" id="dCor">Doença do coração</label>
+<label><input type="checkbox" id="dCanT">Câncer em tratamento</label>
+<label><input type="checkbox" id="dCanR">Câncer curado ou em remissão</label>
+<label><input type="checkbox" id="dRim">Doença nos rins</label>
+<label><input type="checkbox" id="dPulm">Asma grave, bronquite ou DPOC</label>
+<label><input type="checkbox" id="dMente">Depressão ou ansiedade</label>
+</div>
+<div class="g" style="margin-top:12px">
+<label>Check-up<select id="checkup"><option value="">—</option><option value="anual">Todo ano</option><option value="as">Só quando dói</option><option value="nunca">Médico? Nunca nem vi</option></select></label>
+<label>Plano de saúde<select id="plano"><option value="">—</option><option value="sim">Tenho</option><option value="nao">Só SUS</option></select></label>
+<label>Fio dental<select id="fio"><option value="">—</option><option value="sim">Todo dia</option><option value="as">Às vezes</option><option value="nao">Só na véspera do dentista</option></select></label>
+<label>Protetor solar<select id="sol"><option value="">—</option><option value="sim">Sempre</option><option value="praia">Só na praia</option><option value="nao">Nunca, bronze é saúde</option></select></label>
+</div></fieldset>
+
+<fieldset><legend>Família</legend>
+<div class="g">
+<label>Pais ou avós passaram dos 90?<select id="longevos"><option value="">—</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+<label>Alguém próximo morreu do coração antes dos 60?<select id="famCor"><option value="">—</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+<label>Estado civil<select id="civil"><option value="">—</option><option value="casado">Casado(a)</option><option value="uniao">Mora junto</option><option value="namoro">Namorando</option><option value="solteiro">Solteiro(a)</option><option value="divorciado">Divorciado(a)</option><option value="viuvo">Viúvo(a)</option></select></label>
+<label>Filhos<input id="filhos" type="number" inputmode="numeric" min="0" max="20" placeholder="ex.: 0"></label>
+</div></fieldset>
+
+<fieldset><legend>Vida</legend>
+<div class="g">
+<label>Amigos de verdade (pra ligar às 3h)<input id="amigos" type="number" inputmode="numeric" min="0" max="50" placeholder="ex.: 3"></label>
+<label>Escolaridade<select id="escola"><option value="">—</option><option value="fund">Fundamental</option><option value="medio">Ensino médio</option><option value="sup">Superior</option><option value="pos">Pós, mestrado ou doutorado</option></select></label>
+<label>Renda da casa<select id="renda"><option value="">—</option><option value="1">Até 1 salário mínimo</option><option value="3">1 a 3 salários</option><option value="10">3 a 10 salários</option><option value="20">10 a 20 salários</option><option value="mais">Mais de 20 salários</option></select></label>
+<label>Trabalho<select id="trab"><option value="">—</option><option value="escr">Escritório ou home office</option><option value="brac">Trabalho braçal</option><option value="risco">Profissão de risco (altura, segurança, estrada)</option><option value="saude">Saúde, plantão</option><option value="auto">Autônomo, correndo atrás</option><option value="est">Estudante</option><option value="desemp">Procurando emprego</option><option value="apos">Aposentado</option></select></label>
+<label>Estresse<select id="estresse"><option value="">—</option><option value="1">Zen</option><option value="2">Tranquilo</option><option value="3">Normal</option><option value="4">Tenso</option><option value="5">Prestes a explodir</option></select></label>
+<label>Jeito de ver a vida<select id="otimismo"><option value="">—</option><option value="mo">Muito otimista</option><option value="o">Otimista</option><option value="r">Realista</option><option value="p">Pessimista</option></select></label>
+<label>Vai a culto, missa ou reunião religiosa<select id="culto"><option value="">—</option><option value="sem">Toda semana</option><option value="as">De vez em quando</option><option value="nao">Não vou</option></select></label>
+<label>Tem bicho de estimação<select id="pet"><option value="">—</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+<label>Faz trabalho voluntário<select id="volunt"><option value="">—</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+</div></fieldset>
+
+<fieldset><legend>Rua e trânsito</legend>
+<div class="g">
+<label>Como você mais se locomove<select id="transp"><option value="">—</option><option value="carro">Carro</option><option value="moto">Moto</option><option value="onibus">Ônibus ou metrô</option><option value="bike">Bicicleta</option><option value="pe">A pé</option><option value="app">Carro de aplicativo</option></select></label>
+<label>Cinto de segurança<select id="cinto"><option value="">—</option><option value="sempre">Sempre, até no banco de trás</option><option value="as">Só na frente</option><option value="nunca">Cinto aperta</option></select></label>
+<label>Celular ao volante<select id="celVol"><option value="">—</option><option value="nunca">Nunca</option><option value="as">Só no semáforo</option><option value="sempre">Respondo áudio dirigindo</option></select></label>
+<label>Velocidade<select id="veloc"><option value="">—</option><option value="ok">Respeito o limite</option><option value="as">Uns 10 a mais</option><option value="pe">Pé no fundo</option></select></label>
+<label>Seu bairro à noite<select id="bairro"><option value="">—</option><option value="tranq">Tranquilo</option><option value="medio">Normal</option><option value="perigo">Melhor não sair</option></select></label>
+<label>Esporte radical<select id="radical"><option value="">—</option><option value="sim">Sim (paraquedas, trilha de moto, surfe grande)</option><option value="nao">Não</option></select></label>
+</div></fieldset>
+
+<fieldset><legend>Manias duvidosas</legend>
+<p>Peso científico baixíssimo, mas o oráculo julga.</p>
+<div class="chk" id="manias">
+<label><input type="checkbox" id="mTomada">Já testou tomada com o dedo</label>
+<label><input type="checkbox" id="mFaixa">Atravessa fora da faixa olhando o celular</label>
+<label><input type="checkbox" id="mDogao">Come cachorro-quente de rua às 3h</label>
+<label><input type="checkbox" id="mPolitica">Discute política no grupo da família</label>
+<label><input type="checkbox" id="mEpisodio">Fala “só mais um episódio” à 1h da manhã</label>
+<label><input type="checkbox" id="mTelhado">Sobe no telhado pra arrumar a antena</label>
+<label><input type="checkbox" id="mTime">Torce pra um time que te faz sofrer</label>
+<label><input type="checkbox" id="mVentilador">Dorme com o ventilador na cara</label>
+<label><input type="checkbox" id="mTermos">Lê os termos de uso</label>
+<label><input type="checkbox" id="mRi">Ri de verdade todo dia</label>
+<label><input type="checkbox" id="mCochilo">Tira cochilo depois do almoço</label>
+<label><input type="checkbox" id="mPlanta">Mantém uma planta viva há mais de um ano</label>
+</div></fieldset>
+
+<div class="acts"><button type="button" class="pri" id="verRes">Ver o veredito completo</button><button type="button" id="copiar">Copiar resultado</button><button type="button" id="limpar">Limpar tudo</button></div>
+</form>
+</div></main>
+
+<section id="res" class="band"><div class="wrap">
+<h2>Por que essa data</h2>
+<p class="sub" id="resSub">Preencha nascimento e sexo lá em cima.</p>
+<div class="cols">
+<div><h3 style="font-size:28px;margin-bottom:8px">O que te dá e o que te tira</h3><div id="fatores"><p class="vazio">Nenhum fator preenchido ainda. Por enquanto você é a média.</p></div></div>
+<div><h3 style="font-size:28px;margin-bottom:8px">Chance de estar vivo em cada idade</h3><svg id="curva" role="img" aria-label="Curva de sobrevivência"></svg><div class="pct" id="pct"></div></div>
+</div>
+<h3 style="font-size:28px;margin:34px 0 4px">O que ainda te resta</h3>
+<div class="tiles" id="tiles"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p><b>É brincadeira.</b> Isto não é previsão médica nem tem como saber quando alguém vai morrer. Se algum item te preocupou de verdade, o oráculo certo é um médico.</p>
+<p>Como funciona: parte da expectativa de vida ao nascer do IBGE (Tábua de Mortalidade 2023: homens 73,1, mulheres 79,7, ambos 76,4 anos), ajustada pelo estado (valores aproximados), e usa uma curva de mortalidade de Gompertz-Makeham. Cada resposta multiplica o risco por um fator inspirado, de longe, em estudos de coorte; as manias são pura zoeira. Campos em branco contam como a média. Os fatores interagem, então a soma das barras não fecha exatamente com o total.</p>
+</div></footer>
+
+<div id="barra"><span id="barraTxt">Preencha nascimento e sexo</span><button type="button" id="barraBtn">Ver lápide</button></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const YR=365.2425*864e5;
+const UFS=[["AC","Acre",73.9],["AL","Alagoas",73.6],["AP","Amapá",73.6],["AM","Amazonas",72.9],["BA","Bahia",74.9],["CE","Ceará",75.9],["DF","Distrito Federal",79.0],["ES","Espírito Santo",79.2],["GO","Goiás",76.1],["MA","Maranhão",72.0],["MT","Mato Grosso",75.5],["MS","Mato Grosso do Sul",76.3],["MG","Minas Gerais",77.8],["PA","Pará",73.2],["PB","Paraíba",75.3],["PR","Paraná",77.6],["PE","Pernambuco",75.2],["PI","Piauí",72.7],["RJ","Rio de Janeiro",76.6],["RN","Rio Grande do Norte",76.1],["RS","Rio Grande do Sul",77.9],["RO","Rondônia",72.8],["RR","Roraima",72.3],["SC","Santa Catarina",79.8],["SP","São Paulo",78.5],["SE","Sergipe",74.6],["TO","Tocantins",74.3]];
+const UF=Object.fromEntries(UFS.map(u=>[u[0],u]));
+const NAC=76.4,BASE={m:73.1,f:79.7,o:76.4},SEXO={m:"homem",f:"mulher",o:"pessoa"};
+document.querySelectorAll('select.uf').forEach(s=>s.innerHTML='<option value="">—</option>'+UFS.map(u=>`<option value="${u[0]}">${u[1]}</option>`).join(''));
+
+const IDS=[...document.querySelectorAll('#form input,#form select')].map(e=>e.id);
+const OPC=IDS.filter(i=>!['nome','nasc','sexo'].includes(i));
+const KEY='data-de-validade-v1';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in s){const e=$(k);if(!e)continue;if(e.type==='checkbox')e.checked=!!s[k];else e.value=s[k]}}catch(e){}
+const salvar=()=>{try{const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+
+/* modelo */
+const A=0.0005,C=0.088;
+const cum=(a,s,B,H)=>H*(A*s+(B/C)*Math.exp(C*a)*(Math.exp(C*s)-1));
+function rest(a,B,H){let e=0;const dt=.1;for(let s=0;a+s<125;s+=dt)e+=Math.exp(-cum(a,s+dt/2,B,H))*dt;return e}
+const bCache={};
+function calB(e0){const k=e0.toFixed(3);if(bCache[k])return bCache[k];let lo=-20,hi=-3;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(rest(0,Math.exp(m),1)>e0)lo=m;else hi=m}return bCache[k]=Math.exp((lo+hi)/2)}
+
+const num=i=>{const v=$(i).value.trim();if(v==='')return null;const n=+v.replace(',','.');return isFinite(n)?n:null};
+const sel=i=>$(i).value;
+const chk=i=>$(i).checked;
+const fx=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:1});
+
+function fatores(sexo,idade){
+  const L=[];const p=(t,hr,c)=>L.push({t,hr,c});
+  const f=sel('fumo');
+  if(f==='nunca')p('Nunca fumou',.88);
+  if(f==='ex10')p('Parou de fumar há mais de 10 anos',1.05,'fumo');
+  if(f==='ex')p('Parou de fumar há pouco tempo',1.35,'fumo');
+  if(f==='vape')p('Vape / pod',1.3,'fumo');
+  if(f==='fuma'){const c=num('cig')??10;p(`Fuma ~${c} cigarro${c==1?'':'s'} por dia`,Math.min(3.6,1.6+.06*c),'fumo')}
+  const h=num('altura'),w=num('peso');
+  if(h&&w&&h>90){const imc=w/((h/100)**2);const t=`IMC ${fx(imc)}`;
+    if(imc<17)p(t+' (bem abaixo do peso)',1.5,'peso2');else if(imc<18.5)p(t+' (abaixo do peso)',1.22,'peso2');else if(imc<25)p(t+' (peso saudável)',.95);else if(imc<30)p(t+' (sobrepeso)',1.04,'peso');else if(imc<35)p(t+' (obesidade grau 1)',1.25,'peso');else if(imc<40)p(t+' (obesidade grau 2)',1.55,'peso');else p(t+' (obesidade grau 3)',1.95,'peso')}
+  const pr=sel('pressao');
+  if(pr==='normal')p('Pressão normal',.95);if(pr==='ctrl')p('Pressão alta controlada',1.15,'saude');if(pr==='alta')p('Pressão alta sem controle',1.6,'saude');if(pr==='ns')p('Nunca mediu a pressão',1.05,'saude');
+  const so=num('sono');
+  if(so!=null){if(so<5)p(`Dorme ${fx(so)} h`,1.3,'sono');else if(so<6)p(`Dorme ${fx(so)} h`,1.12,'sono');else if(so<=8)p(`Dorme ${fx(so)} h`,.97);else if(so<=9)p(`Dorme ${fx(so)} h`,1.05,'sono');else p(`Dorme ${fx(so)} h`,1.25,'sono')}
+  const al=num('alcool');
+  if(al!=null){if(al===0)p('Não bebe',1);else if(al<=7)p(`${al} doses por semana`,.98);else if(al<=14)p(`${al} doses por semana`,1.08,'alcool');else if(al<=28)p(`${al} doses por semana`,1.3,'alcool');else p(`${al} doses por semana`,Math.min(2.4,1.3+(al-28)*.015),'alcool')}
+  const ex=num('exerc');
+  if(ex!=null){if(ex===0)p('Zero exercício',1.3,'sedent');else if(ex<60)p(`${ex} min de exercício por semana`,1.15,'sedent');else if(ex<150)p(`${ex} min de exercício por semana`,1);else if(ex<300)p(`${ex} min de exercício por semana`,.82);else p(`${ex} min de exercício por semana`,.75)}
+  const se=num('sentado');
+  if(se!=null){if(se>=10)p(`${se} h sentado por dia`,1.15,'sedent');else if(se>=8)p(`${se} h sentado por dia`,1.07,'sedent');else if(se<4)p(`Só ${se} h sentado por dia`,.96)}
+  const te=num('tela');
+  if(te!=null){if(te>=6)p(`${te} h de tela no lazer`,1.08,'sono');else if(te<=1)p('Quase nada de tela no lazer',.97)}
+  const fr=num('frutas');
+  if(fr!=null){if(fr===0)p('Nenhuma fruta ou verdura',1.18,'comida');else if(fr<=2)p(`${fr} porç${fr==1?'ão':'ões'} de fruta e verdura`,1.06,'comida');else if(fr<=4)p(`${fr} porções de fruta e verdura`,.97);else p(`${fr} porções de fruta e verdura`,.9)}
+  const di=sel('dieta');
+  if(di==='churras')p('Carne todo dia',1.1,'comida');if(di==='flex')p('Pouca carne',.95);if(di==='veg')p('Vegetariano(a)',.9);if(di==='vegano')p('Vegano(a)',.9);
+  const ul=sel('ultra');if(ul==='raro')p('Quase nada de ultraprocessado',.95);if(ul==='sem')p('Ultraprocessado na semana',1.03,'comida');if(ul==='dia')p('Ultraprocessado todo dia',1.15,'comida');
+  const rf=sel('refri');if(rf==='nunca')p('Não toma refrigerante',.97);if(rf==='dia')p('Refrigerante todo dia',1.1,'comida');
+  const cf=num('cafe');if(cf!=null){if(cf>=1&&cf<=4)p(`${cf} café${cf==1?'':'s'} por dia`,.93);else if(cf>6)p(`${cf} cafés por dia`,1.05,'estresse')}
+  const fri=sel('fritura');if(fri==='sem')p('Fritura de rua toda semana',1.04,'fritura');if(fri==='dia')p('Cliente fiel da pastelaria',1.12,'fritura');
+  [['dDiab','Diabetes',1.7],['dCol','Colesterol alto',1.2],['dCor','Doença do coração',2],['dCanT','Câncer em tratamento',2.5],['dCanR','Câncer em remissão',1.3],['dRim','Doença nos rins',1.8],['dPulm','Doença pulmonar',1.6],['dMente','Depressão ou ansiedade',1.4]].forEach(([i,t,r])=>chk(i)&&p(t,r,'saude'));
+  const ck=sel('checkup');if(ck==='anual')p('Check-up todo ano',.9);if(ck==='nunca')p('Nunca vai ao médico',1.2,'saude');
+  const pl=sel('plano');if(pl==='sim')p('Tem plano de saúde',.97);if(pl==='nao')p('Só SUS (ótimo, mas a fila…)',1.03,'saude');
+  const fi=sel('fio');if(fi==='sim')p('Fio dental todo dia',.97);if(fi==='nao')p('Fio dental só na véspera do dentista',1.03,'saude');
+  const sl=sel('sol');if(sl==='sim')p('Protetor solar sempre',.98);if(sl==='nao')p('Nunca usa protetor',1.04,'saude');
+  const lo=sel('longevos');if(lo==='sim')p('Família longeva',.8);if(lo==='nao')p('Família não chegou aos 90',1.05);
+  if(sel('famCor')==='sim')p('Histórico de coração na família',1.3,'saude');
+  const cv=sel('civil');const homem=sexo==='m';
+  if(cv==='casado')p('Casado(a)',homem?.85:.92);if(cv==='uniao')p('Mora junto',homem?.88:.94);if(cv==='namoro')p('Namorando',.97);if(cv==='solteiro')p('Solteiro(a)',homem?1.15:1.05,'solidao');if(cv==='divorciado')p('Divorciado(a)',homem?1.18:1.08,'solidao');if(cv==='viuvo')p('Viúvo(a)',1.15,'solidao');
+  const fl=num('filhos');if(fl!=null&&fl>0)p(`${fl} filho${fl==1?'':'s'}`,fl>4?.98:.95);
+  const am=num('amigos');if(am!=null){if(am===0)p('Nenhum amigo próximo',1.45,'solidao');else if(am<=2)p(`${am} amigo${am==1?'':'s'} de verdade`,1.12,'solidao');else if(am>=6)p(`${am} amigos de verdade`,.9)}
+  const es=sel('escola');if(es==='fund')p('Estudou até o fundamental',1.15,'dinheiro');if(es==='medio')p('Ensino médio',1.03);if(es==='sup')p('Ensino superior',.93);if(es==='pos')p('Pós-graduação',.88);
+  const re=sel('renda');if(re==='1')p('Renda até 1 salário',1.25,'dinheiro');if(re==='3')p('Renda de 1 a 3 salários',1.08,'dinheiro');if(re==='10')p('Renda de 3 a 10 salários',.95);if(re==='20')p('Renda de 10 a 20 salários',.88);if(re==='mais')p('Renda acima de 20 salários',.82);
+  const tr=sel('trab');if(tr==='brac')p('Trabalho braçal',1.08,'risco');if(tr==='risco')p('Profissão de risco',1.25,'risco');if(tr==='saude')p('Plantão na saúde',1.08,'estresse');if(tr==='auto')p('Autônomo correndo atrás',1.04,'estresse');if(tr==='desemp')p('Procurando emprego',1.2,'dinheiro');if(tr==='est')p('Estudante',.98);
+  const st=sel('estresse');const SR={1:[.92,'Zen'],2:[.97,'Pouco estresse'],4:[1.12,'Estresse alto'],5:[1.3,'Prestes a explodir']};if(SR[st])p(SR[st][1],SR[st][0],+st>3?'estresse':null);
+  const ot=sel('otimismo');if(ot==='mo')p('Muito otimista',.85);if(ot==='o')p('Otimista',.93);if(ot==='p')p('Pessimista',1.15,'estresse');
+  const cu=sel('culto');if(cu==='sem')p('Culto, missa ou reunião toda semana',.85);if(cu==='as')p('Vai à igreja de vez em quando',.95);
+  if(sel('pet')==='sim')p('Tem bicho de estimação',.95);
+  if(sel('volunt')==='sim')p('Faz voluntariado',.93);
+  const tp=sel('transp');if(tp==='moto')p('Anda de moto',1.3,'transito');if(tp==='carro')p('Anda de carro',1.03,'transito');if(tp==='onibus')p('Transporte público',.98);if(tp==='bike')p('Pedala',.94);if(tp==='pe')p('Anda a pé',.95);
+  const ci=sel('cinto');if(ci==='sempre')p('Cinto sempre',.98);if(ci==='as')p('Cinto só na frente',1.06,'transito');if(ci==='nunca')p('Sem cinto',1.2,'transito');
+  const cl=sel('celVol');if(cl==='nunca')p('Nunca usa celular dirigindo',.98);if(cl==='as')p('Celular no semáforo',1.06,'transito');if(cl==='sempre')p('Responde áudio dirigindo',1.15,'transito');
+  const ve=sel('veloc');if(ve==='ok')p('Respeita o limite',.98);if(ve==='as')p('10 km/h acima',1.03,'transito');if(ve==='pe')p('Pé no fundo',1.15,'transito');
+  const ba=sel('bairro');const jovem=idade<35;if(ba==='tranq')p('Bairro tranquilo',.97);if(ba==='perigo')p('Bairro perigoso',homem&&jovem?1.25:1.1,'rua');
+  if(sel('radical')==='sim')p('Esporte radical',1.06,'risco');
+  [['mTomada','Testa tomada com o dedo',1.04,'tomada'],['mFaixa','Atravessa fora da faixa no celular',1.04,'faixa'],['mDogao','Dogão das 3h',1.02,'fritura'],['mPolitica','Política no grupo da família',1.03,'politica'],['mEpisodio','Só mais um episódio',1.03,'sono'],['mTelhado','Sobe no telhado',1.04,'telhado'],['mTime','Time que faz sofrer',1.02,'time'],['mVentilador','Ventilador na cara (mito, +0)',1,null],['mTermos','Lê os termos de uso',.99],['mRi','Ri todo dia',.95],['mCochilo','Cochilo pós-almoço',.98],['mPlanta','Planta viva há um ano',.98]].forEach(([i,t,r,c])=>chk(i)&&p(t,r,c));
+  return L;
+}
+
+const CAUSAS={
+ fumo:['Um cigarro que era “só pra acompanhar o café”','O último cigarro. Desta vez foi mesmo o último.'],
+ alcool:['Uma saideira que virou temporada','Um “só mais uma” que não era só mais uma'],
+ peso:['A quarta volta no rodízio de pizza','Um buffet livre levado a sério demais'],
+ peso2:['Esqueceu de almoçar pela 400ª vez'],
+ sedent:['Levantou do sofá rápido demais pra pegar o controle','Subiu dois lances de escada sem aviso prévio'],
+ sono:['“Só mais um episódio”, às 4h da manhã','Dormiu no meio da call e nunca mais voltou'],
+ comida:['Um miojo com o tempero todo, às 2h da manhã','O terceiro pacote de salgadinho do dia'],
+ fritura:['Um pastel de feira frito no óleo da semana passada','Uma coxinha de rodoviária'],
+ saude:['Faltou na consulta de retorno pela sétima vez','“Isso não é nada, passa sozinho”'],
+ estresse:['Uma reunião que podia ter sido um e-mail','O 47º áudio de 3 minutos no grupo do trabalho'],
+ solidao:['Ficou tanto tempo sem ver os amigos que esqueceu como se ri','Um domingo à tarde sem ninguém pra conversar'],
+ dinheiro:['A fatura do cartão chegou junto com o IPVA','Viu o preço do mercado sem estar sentado'],
+ transito:['Uma ultrapassagem “tranquila” no corredor','Respondendo “kkkk” no semáforo que já tinha aberto','Um quebra-molas sem pintura às 23h'],
+ risco:['Um “segura minha bebida” no lugar errado','Dispensou o equipamento de segurança “só dessa vez”'],
+ rua:['Foi buscar o celular que esqueceu no carro às 2h','Ficou mexendo no celular no ponto de ônibus vazio'],
+ tomada:['Testou com o dedo se a tomada tinha energia. Tinha.'],
+ faixa:['Atravessou fora da faixa lendo um meme'],
+ politica:['Discussão de política no grupo da família às 23h47'],
+ telhado:['Subiu no telhado pra arrumar a antena. Sozinho.'],
+ time:['Pênalti perdido aos 48 do segundo tempo'],
+ velhice:['De velhice, dormindo, depois de reclamar do preço do pão','De velhice, cercado de netos brigando pela senha do Wi-Fi','Rindo de um meme dos anos 2020 que ninguém mais entendia','De velhice, no meio de uma história que todo mundo já tinha ouvido']
+};
+const EPIT=['Foi dormir cedo. Para sempre.','Finalmente sem notificações.','Eu avisei que não tava bem.','Volto já.','Saiu sem dizer tchau, como sempre.','Pelo menos o boleto não vem mais.','Não deu tempo de terminar a lista de séries.','Desceu na próxima.','Visualizou e não respondeu.','Sem sinal nesta área.'];
+
+const hash=s=>{let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const pick=(arr,s)=>arr[hash(s)%arr.length];
+
+const quebra=(t,n)=>{const w=t.split(' ');const L=[''];for(const x of w){if((L[L.length-1]+' '+x).trim().length>n&&L[L.length-1])L.push(x);else L[L.length-1]=(L[L.length-1]+' '+x).trim()}return L};
+const DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const fData=d=>`${d.getDate()} de ${d.toLocaleString('pt-BR',{month:'long'})} de ${d.getFullYear()}`;
+const big=n=>n>=1e9?fx(n/1e9)+' bi':n>=1e6?fx(n/1e6)+' mi':Math.round(n).toLocaleString('pt-BR');
+
+let R=null;
+function calc(){
+  salvar();
+  const nv=sel('nasc'),sx=sel('sexo');
+  const preench=OPC.filter(i=>{const e=$(i);return e.type==='checkbox'?e.checked:e.value!==''}).length;
+  const totalOpc=OPC.filter(i=>$(i).type!=='checkbox').length+1;
+  const prec=Math.min(100,Math.round(preench/totalOpc*100));
+  $('precTxt').textContent=`Precisão do oráculo: ${prec}% — ${preench} resposta${preench==1?'':'s'} além do básico. O resto é média brasileira.`;
+  $('precBar').style.width=prec+'%';
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(nv);
+  const nasc=m?new Date(+m[1],m[2]-1,+m[3]):null;
+  const agora=new Date();
+  const idade=nasc?(agora-nasc)/YR:NaN;
+  if(!nasc||!sx||!(idade>=0)||idade>119){R=null;vazio(nasc&&idade<0?'Nasceu no futuro? O oráculo não atende viajante do tempo.':nasc&&idade>119?'Mais de 119 anos? Você já venceu. Confere a data.':null);return}
+  // base com estado
+  let e0=BASE[sx];const uM=sel('ufMora'),uN=sel('ufNasc');
+  let off=0,ufTxt='';
+  if(uM&&uN){off=.7*(UF[uM][2]-NAC)+.3*(UF[uN][2]-NAC);ufTxt=uM===uN?`Estado: ${UF[uM][1]}`:`Mora: ${UF[uM][1]} · nasceu: ${UF[uN][1]}`}
+  else if(uM||uN){const u=UF[uM||uN];off=u[2]-NAC;ufTxt=uM?`Mora: ${u[1]}`:`Nasceu: ${u[1]}`}
+  const B0=calB(e0),B=calB(e0+off);
+  const L=fatores(sx,idade);
+  const H=L.reduce((a,f)=>a*f.hr,1);
+  const eTot=rest(idade,B,H);
+  const eMed=rest(idade,B0,1);
+  L.forEach(f=>{f.anos=eTot-rest(idade,B,H/f.hr)});
+  if(off)L.push({t:ufTxt,anos:eTot-rest(idade,B0,H),c:null,uf:1});
+  const morte=new Date(agora.getTime()+eTot*YR);
+  const seed=(sel('nome')||'')+nv+sx;
+  morte.setHours(hash(seed+'h')%24,hash(seed+'m')%60,hash(seed+'s')%60,0);
+  if(morte<agora)morte.setTime(agora.getTime()+36e5);
+  const idadeMorte=(morte-nasc)/YR;
+  // causa
+  const ruins=L.filter(f=>f.c&&f.anos<-.15).sort((a,b)=>a.anos-b.anos);
+  let ck='velhice';
+  if(ruins.length&&!(idadeMorte>=88&&ruins[0].anos>-1.5))ck=ruins[0].c;
+  const causa=pick(CAUSAS[ck],seed+ck);
+  let ep=pick(EPIT,seed+'ep');
+  if(chk('mTermos'))ep='Leu todos os termos de uso.';
+  else if(num('exerc')===0&&hash(seed)%2)ep='Morreu fazendo o que amava: nada.';
+  R={nasc,morte,idade,idadeMorte,eTot,eMed,L,causa,ep,sx,H,_B:B};
+  desenha();
+}
+
+function vazio(msg){
+  $('tNome').textContent=sel('nome')||'Você';$('tDatas').textContent='? — ?';
+  const t=quebra(msg||'Preencha nascimento e sexo para o oráculo começar a trabalhar.',24);
+  ['tE1','tE2','tE3'].forEach((id,i)=>$(id).textContent=t[i]||'');$('tIdade').textContent='';
+  $('quando').textContent='Sua data aparece aqui.';$('idade').textContent='';$('cd').textContent='';$('causa').textContent='';
+  $('resSub').textContent='Preencha nascimento e sexo lá em cima.';
+  $('fatores').innerHTML='<p class="vazio">Nenhum fator preenchido ainda. Por enquanto você é a média.</p>';
+  $('curva').innerHTML='';$('pct').innerHTML='';$('tiles').innerHTML='';
+  $('barraTxt').textContent='Preencha nascimento e sexo';
+}
+
+function desenha(){
+  const r=R;const nome=sel('nome').trim()||'Você';
+  const tn=$('tNome');tn.textContent=nome;tn.setAttribute('font-size',nome.length>14?22:nome.length>9?26:30);
+  $('tDatas').textContent=`${r.nasc.getFullYear()} — ${r.morte.getFullYear()}`;
+  const t=quebra(r.ep,24);['tE1','tE2','tE3'].forEach((id,i)=>$(id).textContent=t[i]||'');
+  $('tIdade').textContent=`aos ${Math.floor(r.idadeMorte)} anos`;
+  $('quando').textContent=`${DIAS[r.morte.getDay()].replace(/^./,c=>c.toUpperCase())}, ${fData(r.morte)}, às ${String(r.morte.getHours()).padStart(2,'0')}h${String(r.morte.getMinutes()).padStart(2,'0')}`;
+  const dif=r.eTot-r.eMed;
+  $('idade').textContent=`Aos ${Math.floor(r.idadeMorte)} anos. ${Math.abs(dif)<.1?'Exatamente a média de quem tem seu sexo e idade.':`${fx(Math.abs(dif))} anos ${dif>0?'a mais':'a menos'} que a média de quem tem seu sexo e idade.`}`;
+  $('causa').innerHTML='';const b=document.createElement('b');b.textContent='Causa provável: ';$('causa').append(b,r.causa);
+  $('barraTxt').textContent=`${r.morte.toLocaleDateString('pt-BR')} · aos ${Math.floor(r.idadeMorte)}`;
+  $('resSub').textContent=`Ponto de partida: ${SEXO[r.sx]} brasileira com ${Math.floor(r.idade)} anos vive em média mais ${fx(r.eMed)} anos. Com as suas respostas, o oráculo te dá mais ${fx(r.eTot)}.`.replace('homem brasileira','homem brasileiro');
+  // fatores
+  const L=r.L.filter(f=>Math.abs(f.anos)>=.05).sort((a,b)=>a.anos-b.anos);
+  const mx=Math.max(...L.map(f=>Math.abs(f.anos)),.5);
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('fatores').innerHTML=L.length?L.map(f=>`<div class="row"><span>${esc(f.t)}</span><div><div class="bar ${f.anos<0?'neg':''}" style="width:${Math.max(2,Math.abs(f.anos)/mx*100)}%"></div></div><span class="val ${f.anos<0?'neg':''}">${f.anos>0?'+':'−'}${fx(Math.abs(f.anos))}</span></div>`).join(''):'<p class="vazio">Nenhum fator que mexa no resultado ainda. Por enquanto você é a média.</p>';
+  curva();
+  tiles();
+}
+
+function curva(){
+  const svg=$('curva');const r=R;if(!r)return;
+  const W=svg.clientWidth||600,Hh=240,pl=34,pr=12,pt=14,pb=28;
+  const a0=r.idade,a1=Math.max(a0+10,Math.min(112,r.idadeMorte+25));
+  const pts=[];
+  for(let x=a0;x<=a1;x+=(a1-a0)/120)pts.push([x,sobre(x)]);
+  const X=x=>pl+(x-a0)/(a1-a0)*(W-pl-pr),Y=y=>pt+(1-y)*(Hh-pt-pb);
+  let g='';
+  for(let y=0;y<=1;y+=.25)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(y)}" y2="${Y(y)}" stroke="rgba(241,231,216,.14)"/><text x="${pl-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="#cbb8a6">${y*100}%</text>`;
+  const passo=(a1-a0)>50?20:10;
+  for(let x=Math.ceil(a0/passo)*passo;x<=a1;x+=passo)g+=`<text x="${X(x)}" y="${Hh-8}" text-anchor="middle" font-size="12" fill="#cbb8a6">${x} anos</text>`;
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  g+=`<path d="${d}L${X(a1)} ${Y(0)}L${X(a0)} ${Y(0)}Z" fill="rgba(255,158,27,.16)"/><path d="${d}" fill="none" stroke="#ff9e1b" stroke-width="3"/>`;
+  const xm=X(r.idadeMorte);g+=`<line x1="${xm}" x2="${xm}" y1="${pt}" y2="${Y(0)}" stroke="#f1e7d8" stroke-dasharray="4 4"/>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=g;
+  const q=p=>{let lo=a0,hi=125;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(sobre(m)>p)lo=m;else hi=m}return Math.floor(lo)};
+  $('pct').innerHTML=`<span>Linha tracejada: sua data, aos <b>${Math.floor(r.idadeMorte)}</b></span><span>50% de chance de passar dos <b>${q(.5)}</b></span><span>10% de chance de passar dos <b>${q(.1)}</b></span><span>1% de chegar aos <b>${q(.01)}</b></span>`;
+}
+function sobre(x){const r=R;return Math.exp(-cum(r.idade,x-r.idade,r._B,r.H))}
+
+function tiles(){
+  const r=R;const ag=new Date();const ms=r.morte-ag;const dias=ms/864e5;
+  let nat=0;for(let y=ag.getFullYear();y<=r.morte.getFullYear();y++){const d=new Date(y,11,25);if(d>ag&&d<r.morte)nat++}
+  let cop=0;for(let y=2030;y<=r.morte.getFullYear();y+=4){if(new Date(y,6,15)<r.morte&&new Date(y,6,15)>ag)cop++}
+  const T=[[Math.floor(dias/7),'fins de semana'],[nat,'Natais'],[cop,'Copas do Mundo (e o mesmo tanto de eleições)'],[big(ms/6e4*70),'batimentos do coração'],[big(ms/6e4*14),'respirações'],[Math.floor(dias/7),'segundas-feiras, infelizmente'],[Math.floor(dias),'noites de sono'],[big(dias*3),'refeições']];
+  $('tiles').innerHTML=T.map(t=>`<div class="tile"><strong>${typeof t[0]==='number'?t[0].toLocaleString('pt-BR'):t[0]}</strong><span>${t[1]}</span></div>`).join('');
+}
+
+function tick(){
+  if(!R){$('cd').textContent='';return}
+  let s=Math.max(0,Math.floor((R.morte-new Date())/1000));
+  const anos=Math.floor(s/(YR/1000));s-=Math.floor(anos*YR/1000);
+  const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),mi=Math.floor(s%3600/60),se=s%60;
+  const p=n=>String(n).padStart(2,'0');
+  $('cd').textContent=`${anos}a ${d}d ${p(h)}:${p(mi)}:${p(se)}`;
+}
+
+let tmr;const agenda=()=>{clearTimeout(tmr);tmr=setTimeout(run,120)};
+function run(){calc();tick()}
+
+$('form').addEventListener('input',agenda);$('form').addEventListener('change',agenda);
+$('form').addEventListener('submit',e=>e.preventDefault());
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
+$('verRes').onclick=()=>$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('barraBtn').onclick=()=>$('stone').scrollIntoView({behavior:'smooth'});
+$('limpar').onclick=()=>{$('form').reset();try{localStorage.removeItem(KEY)}catch(e){}run();toast('Tudo limpo. Você renasceu.')};
+$('copiar').onclick=async()=>{
+  if(!R){toast('Preencha nascimento e sexo primeiro');return}
+  const t=`Segundo o Data de validade, eu parto ${DIAS[R.morte.getDay()]}, ${fData(R.morte)}, às ${String(R.morte.getHours()).padStart(2,'0')}h${String(R.morte.getMinutes()).padStart(2,'0')}, aos ${Math.floor(R.idadeMorte)} anos.\nCausa provável: ${R.causa}\nEpitáfio: “${R.ep}”\n${location.href.startsWith('http')?location.href.split('#')[0]:''}`;
+  try{await navigator.clipboard.writeText(t);toast('Copiado. Manda no grupo.')}catch(e){toast('Não deu pra copiar aqui')}
+};
+const roC=new ResizeObserver(()=>R&&curva());roC.observe($('curva'));
+setInterval(tick,1000);
+addEventListener('pageshow',run);
+run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
