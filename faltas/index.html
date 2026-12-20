@@ -55,6 +55,8 @@ table.gr{border-collapse:separate;border-spacing:6px;width:100%;min-width:620px;
 .cel.f{background:var(--c);color:#fff}.cel.f small{color:#fff;opacity:.92}
 .cel.ab{background:repeating-linear-gradient(135deg,var(--soft) 0 8px,transparent 8px 16px)}
 .cel.ct{outline:2px dashed var(--red);outline-offset:-2px}
+.cel.vg{background:transparent;border:1px dashed var(--line);border-left:6px solid var(--line);color:var(--mut)}
+.cel.vg b{text-decoration:line-through}
 .cel:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 .livre{display:flex;align-items:center;justify-content:center;height:100%;border-radius:10px;border:1px dashed var(--line);color:var(--mut);font-size:13px}
 .off{border-radius:12px;background:repeating-linear-gradient(135deg,var(--soft) 0 10px,transparent 10px 20px);border:1px solid var(--line);text-align:center;vertical-align:middle;padding:10px!important;font-size:14px;font-weight:600}
@@ -227,7 +229,10 @@ legend{font-size:14px;font-weight:600;padding:0 4px}
     <label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" id="sab">Tem aula no sábado</label>
    </div>
    <div class="nav" style="margin-top:12px"><span class="msg">Datas do calendário FAP:</span><button class="sm" data-sem="0">1º semestre 2027 (01/02 a 18/06)</button><button class="sm" data-sem="1">2º semestre 2027 (02/08 a 17/12)</button></div>
-   <div class="scroll" style="margin-top:14px"><table class="ed" id="ed"></table></div>
+   <div class="nav" id="vers" style="margin-top:16px"></div>
+   <div class="nav" id="novaVerF" hidden style="margin-top:10px"><label>A grade muda a partir de<input type="date" id="novaVerD"></label><button class="pri" id="novaVerOk" style="align-self:end">Criar nova grade</button><button id="novaVerCan" style="align-self:end">Cancelar</button></div>
+   <p class="msg" id="verInfo" style="margin-top:8px"></p>
+   <div class="scroll" style="margin-top:10px"><table class="ed" id="ed"></table></div>
   </div>
 
   <div class="how">
@@ -263,6 +268,7 @@ legend{font-size:14px;font-weight:600;padding:0 4px}
    <label class="chk"><input type="radio" name="st" id="stF" value="falta" checked>Falta (conta no limite)</label>
    <label class="chk"><input type="radio" name="st" id="stA" value="abonada">Abonada: atestado ou justificativa aceita</label>
    <label class="chk"><input type="radio" name="st" id="stC" value="contestar">Registro errado: estava presente, vou contestar</label>
+   <label class="chk"><input type="radio" name="st" id="stV" value="vaga">Aula vaga: não houve aula (não conta como falta)</label>
   </fieldset>
   <label>Anotação<textarea id="fNota" placeholder="Motivo, com quem falei, prazo para entregar o atestado…"></textarea></label>
   <div>
@@ -324,7 +330,7 @@ const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const DIASL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const CORES=['#d62f22','#1f6feb','#0a8f62','#7b3fe4','#e07000','#c2257e','#00838f','#6d4c41','#3d5afe','#8d6e00'];
-const ST={falta:'Falta',abonada:'Abonada',contestar:'Em contestação'};
+const ST={falta:'Falta',abonada:'Abonada',contestar:'Em contestação',vaga:'Aula vaga'};
 const TIPOS={municipal:'Feriado municipal/estadual',recesso:'Recesso',semaula:'Sem aula',reposicao:'Reposição',letivo:'Dia letivo',info:'Aviso'};
 /* Calendário Acadêmico FAP 2027: dias sem aula e datas que importam para as faltas.
    Feriados nacionais (Carnaval 09/02, Paixão 26/03, Tiradentes, Corpus Christi, 07/09, 12/10, 02/11, 15/11, 20/11) vêm do cálculo automático. */
@@ -344,7 +350,7 @@ const INST=[
  ['info','Encerramento do semestre','2027-12-17']
 ].map(([tipo,nome,data,ate],i)=>({id:'fap'+i,tipo,nome,data,ate:ate||'',inst:true,atualizado:0}));
 const semAtual=()=>{const h=iso(new Date());return SEMESTRES.find(s=>h<=s.fim)||null};
-const PDEF={inicio:'',fim:'',nAulas:5,duracao:50,sabado:false,base:'ch',horas:[],grade:{}};
+const PDEF={inicio:'',fim:'',nAulas:5,duracao:50,sabado:false,base:'ch',horas:[],grade:{},versoes:[]};
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -357,11 +363,11 @@ const curto=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
 const longo=s=>{const d=parse(s);return DIASL[d.getDay()]+', '+d.getDate()+' de '+MESES[d.getMonth()]};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const okCor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:CORES[0];
-const normP=p=>{const x={...PDEF,...(p||{})};if(!x.inicio&&!x.fim){const s=semAtual();if(s){x.inicio=s.inicio;x.fim=s.fim}}x.nAulas=Math.min(10,Math.max(1,Number(x.nAulas)||5));x.duracao=Math.min(120,Math.max(20,Number(x.duracao)||50));x.grade=typeof x.grade==='object'&&x.grade?x.grade:{};x.horas=Array.isArray(x.horas)?x.horas:[];return x};
+const normP=p=>{const x={...PDEF,...(p||{})};if(!x.inicio&&!x.fim){const s=semAtual();if(s){x.inicio=s.inicio;x.fim=s.fim}}x.nAulas=Math.min(10,Math.max(1,Number(x.nAulas)||5));x.duracao=Math.min(120,Math.max(20,Number(x.duracao)||50));x.grade=typeof x.grade==='object'&&x.grade?x.grade:{};x.horas=Array.isArray(x.horas)?x.horas:[];x.versoes=(Array.isArray(x.versoes)?x.versoes:[]).filter(v=>v&&v.id&&/^\d{4}-\d\d-\d\d$/.test(v.desde)).sort((a,b)=>a.desde.localeCompare(b.desde));return x};
 
 let S={perfil:normP(),materias:{},faltas:{},eventos:{}};
 let semana=monday(new Date()),mesRef=new Date(new Date().getFullYear(),new Date().getMonth(),1),sel=iso(new Date());
-let store=null,assets=null,draft=null,removidos=[],mEd=null,eEd=null;
+let store=null,assets=null,draft=null,removidos=[],mEd=null,eEd=null,edVer='';
 const hot=window.claude?.hot;
 
 /* ---------- anexos guardados no aparelho (fora do claude.ai) ---------- */
@@ -395,20 +401,21 @@ const noSemestre=ds=>(!S.perfil.inicio||ds>=S.perfil.inicio)&&(!S.perfil.fim||ds
 const cobre=(e,ds)=>ds>=e.data&&ds<=(e.ate&&e.ate>=e.data?e.ate:e.data);
 const evDo=ds=>{let r=null;for(const e of Object.values(S.eventos))if(cobre(e,ds)&&(!r||(e.atualizado||0)>(r.atualizado||0)))r=e;
  if(!r)for(const e of INST)if(cobre(e,ds)&&(!r||r.tipo==='info'))r=e;return r};
-function gradeDe(dow){const n=S.perfil.nAulas,g=S.perfil.grade[dow]||[];return Array.from({length:n},(_,i)=>S.materias[g[i]]?g[i]:null)}
+function gradeEm(ds){let g=S.perfil.grade;for(const v of S.perfil.versoes)if(v.desde<=ds)g=v.grade||{};return g}
+function gradeDe(dow,ds){const n=S.perfil.nAulas,g=(ds?gradeEm(ds):S.perfil.grade)[dow]||[];return Array.from({length:n},(_,i)=>S.materias[g[i]]?g[i]:null)}
 function diaInfo(ds){
  const dow=parse(ds).getDay(),vazio=[];
  if(!noSemestre(ds))return{tipo:'fora',nome:'',slots:vazio};
  const e=evDo(ds),fer=feriado(ds);
  if(e){
-  if(e.tipo==='reposicao')return{tipo:'reposicao',nome:e.nome||('Horário de '+DIASL[e.segue]),slots:gradeDe(Number(e.segue)),ev:e};
+  if(e.tipo==='reposicao')return{tipo:'reposicao',nome:e.nome||('Horário de '+DIASL[e.segue]),slots:gradeDe(Number(e.segue),ds),ev:e};
   if(e.tipo==='info'&&fer)return{tipo:'feriado',nome:fer,slots:vazio};
-  if(e.tipo==='letivo'||e.tipo==='info')return{tipo:'normal',nome:e.nome||'Dia letivo',slots:(dow===0||(dow===6&&!S.perfil.sabado))?vazio:gradeDe(dow),ev:e};
+  if(e.tipo==='letivo'||e.tipo==='info')return{tipo:'normal',nome:e.nome||'Dia letivo',slots:(dow===0||(dow===6&&!S.perfil.sabado))?vazio:gradeDe(dow,ds),ev:e};
   return{tipo:e.tipo,nome:e.nome||TIPOS[e.tipo],slots:vazio,ev:e};
  }
  if(fer)return{tipo:'feriado',nome:fer,slots:vazio};
  if(dow===0||(dow===6&&!S.perfil.sabado))return{tipo:'fds',nome:'',slots:vazio};
- return{tipo:'normal',nome:'',slots:gradeDe(dow)};
+ return{tipo:'normal',nome:'',slots:gradeDe(dow,ds)};
 }
 function programadas(){
  const r={},{inicio,fim}=S.perfil;if(!inicio||!fim||fim<inicio)return r;
@@ -419,14 +426,14 @@ let PROG={};
 function conta(m){
  const min=Math.min(100,Math.max(0,Number(m.min??75)));
  const ch=Number(m.ch)||0,aulasCH=ch?Math.round(ch*60/S.perfil.duracao):0,prog=PROG[m.id]||0;
- const usaCH=S.perfil.base!=='cal'&&aulasCH>0,total=usaCH?aulasCH:prog;
- const perm=Math.floor(total*(100-min)/100);
- let usadas=0,contest=0,abon=0;
+ let usadas=0,contest=0,abon=0,vagas=0;
  for(const f of Object.values(S.faltas)){if(f.materiaId!==m.id)continue;const a=Number(f.aulas)||1;
-  if(f.status==='abonada')abon+=a;else{usadas+=a;if(f.status==='contestar')contest+=a}}
+  if(f.status==='vaga')vagas+=a;else if(f.status==='abonada')abon+=a;else{usadas+=a;if(f.status==='contestar')contest+=a}}
+ const usaCH=S.perfil.base!=='cal'&&aulasCH>0,total=usaCH?aulasCH:Math.max(0,prog-vagas);
+ const perm=Math.floor(total*(100-min)/100);
  const rest=perm-usadas;
  const nivel=!total?'ok':rest<0?'estourou':(rest<=Math.max(2,Math.ceil(perm*.25))?'alerta':'ok');
- return{min,ch,aulasCH,prog,usaCH,total,perm,usadas,contest,abon,rest,nivel};
+ return{min,ch,aulasCH,prog,usaCH,total,perm,usadas,contest,abon,vagas,rest,nivel};
 }
 const mats=()=>Object.values(S.materias).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt'));
 const fid=(ds,slot)=>ds+'_'+slot;
@@ -445,7 +452,7 @@ function render(){PROG=programadas();renderSemana();renderMes();renderDia();rend
 function celula(ds,i,mid){
  const m=S.materias[mid],f=S.faltas[fid(ds,i)];
  let c='cel',info='';
- if(f){c+=f.status==='abonada'?' ab':' f';if(f.status==='contestar')c+=' ct';info=ST[f.status]||'Falta';if(f.nota||f.anexos?.length)info+=' · '+[f.nota?'nota':'',f.anexos?.length?f.anexos.length+' anexo'+(f.anexos.length>1?'s':''):''].filter(Boolean).join(', ')}
+ if(f){c+=f.status==='vaga'?' vg':f.status==='abonada'?' ab':' f';if(f.status==='contestar')c+=' ct';info=ST[f.status]||'Falta';if(f.nota||f.anexos?.length)info+=' · '+[f.nota?'nota':'',f.anexos?.length?f.anexos.length+' anexo'+(f.anexos.length>1?'s':''):''].filter(Boolean).join(', ')}
  return `<button class="${c}" style="--c:${okCor(m.cor)}" data-d="${ds}" data-s="${i}" aria-label="${esc(m.nome)}, aula ${i+1}, ${curto(parse(ds))}${f?', '+(ST[f.status]||'falta'):''}"><b>${esc(m.nome)}</b><small>${esc(info)}</small></button>`;
 }
 function renderSemana(){
@@ -460,12 +467,12 @@ function renderSemana(){
    if(!x.info.slots.length){if(i===0){const t=x.info.tipo==='fora'?'Fora do período letivo':x.info.tipo==='fds'?'Sem aula':esc(x.info.nome);
     h+=`<td class="off" rowspan="${N}">${t}${x.info.tipo!=='fora'&&x.info.tipo!=='fds'?`<small>${esc(TIPOS[x.info.tipo]||'Feriado nacional')}</small>`:''}</td>`}continue}
    const mid=x.info.slots[i];
-   h+='<td>'+(mid?celula(x.ds,i,mid):'<div class="livre">Vago</div>')+'</td>';
+   h+='<td>'+(mid?celula(x.ds,i,mid):'<div class="livre">Aula vaga</div>')+'</td>';
   }
   h+='</tr>';
  }
  $('grade').innerHTML=h+'</tbody>';
- const vazia=!Object.keys(S.materias).length||!Object.values(S.perfil.grade).some(g=>g?.some(id=>S.materias[id]));
+ const vazia=!Object.keys(S.materias).length||![S.perfil.grade,...S.perfil.versoes.map(v=>v.grade||{})].some(gr=>Object.values(gr).some(g=>g?.some?.(id=>S.materias[id])));
  $('wVazio').hidden=!vazia;
 }
 function renderMes(){
@@ -477,7 +484,7 @@ function renderMes(){
   const d=addD(ini,k),ds=iso(d);
   if(k>=35&&d.getMonth()!==mo)break;
   const info=diaInfo(ds),n=info.slots.filter(Boolean).length;
-  const fx=Object.values(S.faltas).filter(f=>f.data===ds&&f.status!=='abonada').length;
+  const fx=Object.values(S.faltas).filter(f=>f.data===ds&&f.status!=='abonada'&&f.status!=='vaga').length;
   const cls=['dia','t-'+info.tipo];if(d.getMonth()!==mo)cls.push('fora');if(ds===hoje)cls.push('hoje');if(ds===sel)cls.push('sel');
   h+=`<button class="${cls.join(' ')}" data-dia="${ds}" aria-label="${longo(ds)}${info.nome?', '+esc(info.nome):''}${fx?', '+fx+' faltas':''}"><span class="n">${d.getDate()}</span>${info.nome?`<span class="ev">${esc(info.nome)}</span>`:n?`<span class="q">${n} aula${n>1?'s':''}</span>`:''}${fx?`<span class="fx">${fx} falta${fx>1?'s':''}</span>`:''}</button>`;
  }
@@ -513,17 +520,29 @@ function renderMats(){
    <div class="t"><h3><span class="dot"></span>${esc(m.nome)}</h3><span class="pill">${pill}</span></div>
    <div class="big">${big}</div>
    <div class="bar" role="img" aria-label="${c.usadas} de ${c.perm} faltas usadas"><div style="width:${wU}%"></div><div class="ct" style="width:${wC}%"></div></div>
-   <p><b>${c.usadas} de ${c.perm}</b> faltas usadas${c.abon?` · ${c.abon} abonada${c.abon>1?'s':''}`:''}${c.contest?` · ${c.contest} em contestação`:''}</p>
+   <p><b>${c.usadas} de ${c.perm}</b> faltas usadas${c.abon?` · ${c.abon} abonada${c.abon>1?'s':''}`:''}${c.contest?` · ${c.contest} em contestação`:''}${c.vagas?` · ${c.vagas} aula${c.vagas>1?'s':''} vaga${c.vagas>1?'s':''}`:''}</p>
    <p>${esc(base)} · mínimo ${c.min}%${c.usaCH&&c.prog?` · ${c.prog} aulas na grade`:''}</p>
    <div><button data-ed="${esc(m.id)}">Editar</button></div></article>`}).join('');
  const sel2=$('filtro'),v=sel2.value;
  sel2.innerHTML='<option value="">Todas</option>'+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.nome)}</option>`).join('');
  sel2.value=S.materias[v]?v:'';
 }
+const gradeSel=()=>edVer?(S.perfil.versoes.find(v=>v.id===edVer)?.grade||{}):S.perfil.grade;
+function setGradeSel(g){if(edVer)S.perfil.versoes=S.perfil.versoes.map(v=>v.id===edVer?{...v,grade:g}:v);else S.perfil.grade=g}
+function renderVers(){
+ const P=S.perfil,vs=P.versoes;if(edVer&&!vs.some(v=>v.id===edVer))edVer='';
+ const itens=[{id:'',rot:'Desde o início'},...vs.map(v=>({id:v.id,rot:'A partir de '+fmt(v.desde)}))];
+ $('vers').innerHTML='<span class="msg">Grade:</span>'+itens.map(x=>`<button class="sm${x.id===edVer?' pri':''}" data-ver="${esc(x.id)}" aria-pressed="${x.id===edVer}">${esc(x.rot)}</button>`).join('')
+  +'<button class="sm" id="novaVer">Nova mudança de grade</button>'+(edVer?'<button class="sm dng" id="delVer">Excluir esta mudança</button>':'');
+ const i=itens.findIndex(x=>x.id===edVer),ini=edVer?vs[i-1].desde:P.inicio,prox=itens[i+1]?vs[i].desde:null;
+ const ate=prox?iso(addD(parse(prox),-1)):P.fim;
+ $('verInfo').textContent=(ini?'Editando a grade usada de '+fmt(ini):'Editando a grade usada desde o início')+(ate?' até '+fmt(ate):'')+'. As outras semanas não mudam.';
+}
 function renderEd(){
+ renderVers();
  if(document.activeElement?.closest?.('#ed'))return;
- const P=S.perfil,dias=P.sabado?[1,2,3,4,5,6]:[1,2,3,4,5],ms=mats();
- const opts=sel=>'<option value="">—</option>'+ms.map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.nome)}</option>`).join('');
+ const P={...S.perfil,grade:gradeSel()},dias=P.sabado?[1,2,3,4,5,6]:[1,2,3,4,5],ms=mats();
+ const opts=sel=>'<option value="">Aula vaga</option>'+ms.map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.nome)}</option>`).join('');
  let h='<thead><tr><th>Aula</th>'+dias.map(d=>`<th>${DIASL[d]}</th>`).join('')+'</tr></thead><tbody>';
  for(let i=0;i<P.nAulas;i++){
   h+=`<tr><th><input type="time" id="hr${i}" value="${esc(hora(i))}" aria-label="Horário da aula ${i+1}"></th>`;
@@ -566,7 +585,7 @@ function abrirFalta(ds,slot,midHist){
  $('fSub').textContent=`${m.nome} · ${longo(ds)} · Aula ${slot+1}${hora(slot)?' ('+hora(slot)+')':''}`;
  const k=draft.mesmos.length;$('fTodasL').hidden=k<2;$('fTodas').checked=k>1&&(!f||draft.mesmos.every(i=>S.faltas[fid(ds,i)]));
  $('fTodasT').textContent=`Aplicar às ${k} aulas de ${m.nome} neste dia`;
- ({falta:$('stF'),abonada:$('stA'),contestar:$('stC')}[f?.status]||$('stF')).checked=true;
+ ({falta:$('stF'),abonada:$('stA'),contestar:$('stC'),vaga:$('stV')}[f?.status]||$('stF')).checked=true;
  $('fNota').value=f?.nota||'';$('fDel').hidden=!f;$('fArq').value='';$('fArq').disabled=!assets;
  $('fArqMsg').textContent=assets?'':'Anexos indisponíveis neste navegador.';
  renderAnx();$('dF').showModal();
@@ -673,10 +692,24 @@ $('dur').onchange=()=>{S.perfil.duracao=Math.min(120,Math.max(20,Number($('dur')
 $('base').onchange=()=>{S.perfil.base=$('base').value;salvarP()};
 $('sab').onchange=()=>{S.perfil.sabado=$('sab').checked;salvarP()};
 $('ed').addEventListener('change',e=>{const t=e.target;
- if(t.dataset.gd){const d=t.dataset.gd,i=Number(t.dataset.gi),g=[...(S.perfil.grade[d]||[])];while(g.length<=i)g.push('');g[i]=t.value;S.perfil.grade={...S.perfil.grade,[d]:g};
+ if(t.dataset.gd){const d=t.dataset.gd,i=Number(t.dataset.gi),gs=gradeSel(),g=[...(gs[d]||[])];while(g.length<=i)g.push('');g[i]=t.value;setGradeSel({...gs,[d]:g});
   const m=S.materias[t.value];t.style.setProperty('--c',m?okCor(m.cor):'var(--line)')}
  else if(t.type==='time'){const h=[...S.perfil.horas];h[Number(t.id.slice(2))]=t.value;S.perfil.horas=h}
  store.save('perfil','perfil',S.perfil);PROG=programadas();renderSemana();renderMes();renderDia();renderMats();renderResumo()});
+
+$('vers').addEventListener('click',e=>{
+ const b=e.target.closest('[data-ver]');if(b){edVer=b.dataset.ver;$('novaVerF').hidden=true;renderEd();return}
+ if(e.target.id==='novaVer'){$('novaVerF').hidden=false;$('novaVerD').value=iso(new Date())>S.perfil.inicio&&iso(new Date())<=S.perfil.fim?iso(new Date()):'';$('novaVerD').focus();return}
+ if(e.target.id==='delVer'){const d=e.target;if(d.dataset.c!=='1'){d.dataset.c='1';d.textContent='Confirmar: voltar à grade anterior';return}
+  S.perfil.versoes=S.perfil.versoes.filter(v=>v.id!==edVer);edVer='';salvarP()}
+});
+$('novaVerCan').onclick=()=>{$('novaVerF').hidden=true};
+$('novaVerOk').onclick=()=>{const ds=$('novaVerD').value;if(!ds)return;
+ const ja=S.perfil.versoes.find(v=>v.desde===ds);
+ if(ja)edVer=ja.id;
+ else{if(S.perfil.inicio&&ds<=S.perfil.inicio){$('verInfo').textContent='Para mudar desde o primeiro dia, edite a grade "Desde o início".';return}
+  const v={id:uid(),desde:ds,grade:JSON.parse(JSON.stringify(gradeEm(ds)))};S.perfil.versoes=[...S.perfil.versoes,v].sort((a,b)=>a.desde.localeCompare(b.desde));edVer=v.id}
+ $('novaVerF').hidden=true;salvarP()};
 
 $('exemplo').onclick=()=>{
  const seg=monday(new Date());
