@@ -108,7 +108,7 @@ addEventListener('touchmove', e => {
 addEventListener('touchend', e => { for (const t of e.changedTouches) { if (t.identifier === TJ.id) { TJ.id = null; TJ.dx = TJ.dy = 0; $('joy').style.display = 'none'; $('knob').style.transform = ''; } if (t.identifier === TC.id) TC.id = null; } });
 let RUNT = false;
 $('bAct').onclick = () => onPress('e'); $('bRun').onclick = () => { RUNT = !RUNT; $('bRun').classList.toggle('on', RUNT); };
-$('bJ').onclick = () => onPress('j'); $('bM').onclick = () => onPress('m'); $('bT').onpointerdown = () => K.t = true; $('bT').onpointerup = $('bT').onpointerleave = () => K.t = false;
+$('bGo').onclick = () => onPress('f'); $('bJ').onclick = () => onPress('j'); $('bM').onclick = () => onPress('m'); $('bT').onpointerdown = () => K.t = true; $('bT').onpointerup = $('bT').onpointerleave = () => K.t = false;
 
 /* ---------------- jogador e câmera ---------------- */
 const P = { x: 0, z: 0, y: 0, vy: 0, yaw: 0, ch: null, v: 0, carry: null, boat: null, frozen: false };
@@ -136,9 +136,12 @@ function updatePlayer(dt) {
   }
   if (P.boat) { updateBoat(dt, f, r); return; }
   const fx = -Math.sin(CAM.yaw), fz = -Math.cos(CAM.yaw), rx = Math.cos(CAM.yaw), rz = -Math.sin(CAM.yaw);
-  let mx = fx * f + rx * r, mz = fz * f + rz * r; const ml = Math.hypot(mx, mz);
+  const manual = Math.abs(f) + Math.abs(r) > .05; if (manual && AUTO) { AUTO = null; toast("Você retomou o controle."); }
+  let mx = fx * f + rx * r, mz = fz * f + rz * r;
+  if (!manual && AUTO && !P.frozen && !DLG.open && MODE === "play" && PANEL !== "mapa") { const a = autoStep(dt); if (a) { mx = a[0]; mz = a[1]; } }
+  const ml = Math.hypot(mx, mz);
   const t = tileAt(P.x, P.z), wade = t === SHAL;
-  let spd = (K.shift || RUNT ? 6.2 : 2.9) * (wade ? .55 : 1) * (P.carry ? .85 : 1);
+  let spd = (K.shift || RUNT || (AUTO && AUTO.fast) ? 6.2 : 2.9) * (wade ? .55 : 1) * (P.carry ? .85 : 1);
   if (ml > .05) {
     mx /= Math.max(1, ml); mz /= Math.max(1, ml);
     const [nx, nz] = tryMove(P.x, P.z, P.x + mx * spd * dt, P.z + mz * spd * dt);
@@ -390,6 +393,7 @@ $('dnext').onclick = () => nextLine();
 let PROMPT = null;
 function findPrompt() {
   PROMPT = null; if (DLG.open || MODE !== 'play') return;
+  if (MIS.bar && MIS.onPress) { const L = MIS.bar.label; PROMPT = { label: L === 'Sono' ? 'Resistir ao sono: aperte várias vezes' : L === 'Água no barco' ? 'Tirar água do barco: aperte várias vezes' : L + ': aperte várias vezes, rápido!', fn: () => { } }; return; }
   if (P.boat) return;
   const mp = missionPrompt(); if (mp) { PROMPT = mp; return; }
   let best = null, bd = 3.2;
@@ -398,7 +402,7 @@ function findPrompt() {
 }
 async function talkTo(n) {
   n.faceTo = [P.x, P.z];
-  if (MIS.giverKey === n.key) { startMission(MIS.offer); return; }
+  if (!MIS.id && MIS.offer && (MIS.giverKey === n.key || (n.base === MIS.offer.M.giver && n.kind !== "vil"))) { startMission(MIS.offer); return; }
   if (MIS.talkn && n.kind === 'vil') { MIS.talkn(n); return; }
   if (n.base === 'jesus' && n.kind === 'com') { await talkJesus(n); return; }
   const ev = activeNear(n.x, n.z, 40);
@@ -423,7 +427,9 @@ async function talkJesus(n) {
   if (r2 === 1) { await dialog([['jesus', 'Ninguém que lança mão do arado e olha para trás é apto para o Reino de Deus.', 'Lc 9:62'], ['', 'Ele segue caminho. A porta continua aberta: quando quiser, volte a ele.']]); return; }
   await dialog(INVITE2);
   ST.follower = true; ST.joinT = t; ST.log.unshift({ k: 'seguiu', d: day(t), t: 'Você deixou tudo para segui-lo', r: 'Lc 9:57-62; 10:1', p: hereName() });
-  toast('Agora você segue Jesus. Aperte G para alcançar o grupo quando estiver longe.', 'ok', 9000); save();
+  const um = upcomingMission();
+  await dialog([['', 'O que fazer agora: fique perto do grupo. No minimapa (canto da tela), o círculo dourado é Jesus, e a caixa abaixo dele diz sempre o próximo passo.'], ['', um ? `Quando houver algo para você fazer, alguém marcado com ! vai chamar você. A primeira tarefa: «${um.M.title}», em ${placeName(um.ev.pos)}, ${whenStr(um.at)}. Até lá, ande com ele e ouça.` : 'Quando houver algo para você fazer, alguém marcado com ! vai chamar você.'], ['', 'Se ficar para trás, aperte F para caminhar até ele, ou G para alcançá-lo de uma vez. No mapa (M) você pode marcar qualquer destino.']]);
+  toast('Agora você segue Jesus.', 'ok', 6000); save();
 }
 function onPress(k) {
   if (MODE !== 'play') return;
@@ -436,6 +442,7 @@ function onPress(k) {
   if (k === ' ' && P.y <= groundY(P.x, P.z) + .02 && !P.boat) { P.vy = 5; return; }
   if (k === 'z') sleep();
   if (k === 'g') joinGroup();
+  if (k === 'f') goGuide();
   if (k === 'r') { RETRO = !RETRO; localStorage.setItem('oc3d-retro', RETRO ? '1' : '0'); resize(); toast(RETRO ? 'Gráficos retrô (estilo PS2)' : 'Gráficos nítidos'); }
 }
 async function sleep() {
@@ -465,14 +472,14 @@ function updateMissionOffers() {
   for (const M of MISSIONS) {
     if (ST.miss[M.id]) continue;
     const ev = missionEvent(M); if (!ev) continue;
-    if (t > ev.t1 + 60) { ST.miss[M.id] = 'perdida'; continue; }
+    if (t > ev.t1 + 60) { ST.miss[M.id] = 'perdida'; if (t - ev.t1 < 400 && (ST.follower || M.need === 'aberta')) toast(`Você perdeu a chance: «${M.title}». A história seguiu sem você.`, 'news', 7000); continue; }
     if (t < ev.t0 - M.lead) continue;
     if (M.need === 'seguidor' && !ST.follower) continue;
     offer = { M, ev }; break;
   }
   const old = MIS.offer;
   if (!offer) { if (old) { const g = NP.get(MIS.giverKey); if (g && g.mark) { scene.remove(g.mark); g.mark = null; } if (MIS.giverKey && MIS.giverKey.startsWith('m:')) despawn(MIS.giverKey); MIS.offer = null; MIS.giverKey = null; } return; }
-  if (old && old.M === offer.M) { const g = NP.get(MIS.giverKey); if (g) { if (!g.mark) { g.mark = MESH.bang(); scene.add(g.mark); } return; } }
+  if (old && old.M === offer.M) { let g = NP.get(MIS.giverKey); const cast = offer.M.giver === 'jesus' || offer.M.stages.some(s => s.t === 'escort' && s.npc === offer.M.giver) ? null : NP.get('e:' + offer.ev.id + ':' + offer.M.giver); if (g && cast && g !== cast && MIS.giverKey.startsWith('m:')) { despawn(MIS.giverKey); MIS.giverKey = cast.key; g = cast; } if (g) { if (!g.mark) { g.mark = MESH.bang(); scene.add(g.mark); } return; } }
   MIS.offer = offer; MIS.giverKey = null;
   const { M, ev } = offer, gid = M.giver;
   let g = gid === 'jesus' ? NP.get('c:jesus') || NP.get('e:' + ev.id + ':jesus') : NP.get('e:' + ev.id + ':' + gid) || NP.get('c:' + gid);
@@ -493,7 +500,7 @@ function startMission(offer) {
 function cleanStage() {
   clearMarkers(); for (const o of MIS.objs || []) scene.remove(o); MIS.objs = [];
   for (const k of MIS.tmpNpcs || []) despawn(k); MIS.tmpNpcs = [];
-  MIS.prompt = MIS.onPress = MIS.update = MIS.talkn = null; MIS.pose = ''; MIS.bar = null; MIS.obj = '';
+  MIS.prompt = MIS.onPress = MIS.update = MIS.talkn = MIS.tgt = MIS.how2 = MIS.tgtXZ = null; MIS.warn = ''; MIS.pose = ''; MIS.bar = null; MIS.obj = '';
   if (P.carry) { scene.remove(P.carry); P.carry = null; }
   $('veil').style.opacity = 0;
 }
@@ -516,11 +523,13 @@ function resolveT(spec) {
 }
 async function runStage(st) {
   const ev = MIS.ev;
-  MIS.obj = st.o || '';
+  MIS.obj = st.o || ''; MIS.how = st.how || HOW[st.t] || ''; MIS.tgt = null;
+  if (st.t !== 'say') { const real = MIS.stages.filter(s => s.t !== 'say' && s.t !== 'seventy'); MIS.stepN = real.indexOf(st) + 1; MIS.stepOf = real.length; if (st.o) toast('Agora: ' + st.o, 'ok', 5000); }
   if (st.t === 'say') { P.frozen = true; await dialog(st.lines.map(l => [l[0], l[1], l[2]])); P.frozen = false; nextStage(); return; }
   if (st.t === 'go') {
     const tp = resolveT(st.at), [x, z] = tW(tp[0], tp[1]); marker(x, groundY(x, z) + 2.4, z);
     if (st.spawn === 'colt') { const p = nearestFree(tp[0] + 1, tp[1]); const [cx, cz] = tW(p[0], p[1]); persistNPC('m:colt', 'colt', 'donkey', cx, cz, { name: 'Jumentinho' }); const q = nearestFree(tp[0] - 1.2, tp[1] + .6); const [dx, dz] = tW(q[0], q[1]); tmpNPC('m:dono', 'dono', randLook(4242, { f: false, kid: false }), dx, dz, { name: 'Dono do jumentinho' }); }
+    MIS.tgt = () => [x, z];
     MIS.update = () => { if (Math.hypot(P.x - x, P.z - z) < (st.r || 3) * S) nextStage(); }; return;
   }
   if (st.t === 'fetch') {
@@ -528,26 +537,28 @@ async function runStage(st) {
     let wp = well && bd < 30 ? [well.x + .5, well.y + 1.6] : nearestFree(ev.pos[0] - 4, ev.pos[1] + 3);
     const [wx, wz] = tW(wp[0], wp[1]); marker(wx, groundY(wx, wz) + 2.6, wz);
     const base = nearestFree(ev.pos[0], ev.pos[1] + 2.5), jars = [];
-    for (let i = 0; i < st.n; i++) { const m = MESH.jar(); const x = (base[0] - 1.6 + i * .65) * S, z = base[1] * S; m.position.set(x, groundY(x, z), z); scene.add(m); MIS.objs.push(m); jars.push({ m, x, z, full: false }); }
+    for (let i = 0; i < st.n; i++) { const m = MESH.jar(); let jp = [base[0] - 1.6 + i * .65, base[1]]; if (blockedAt(jp[0] - .2, jp[1]) || blockedAt(jp[0] + .2, jp[1]) || isWater(at(jp[0] | 0, jp[1] | 0))) jp = nearestFree(jp[0], jp[1] + .6); const x = jp[0] * S, z = jp[1] * S; m.position.set(x, groundY(x, z), z); scene.add(m); MIS.objs.push(m); jars.push({ m, x, z, full: false }); }
     MIS.count = 0;
     MIS.prompt = () => {
-      if (!P.carry && Math.hypot(P.x - wx, P.z - wz) < 3) return { label: 'Tirar água do poço', fn: () => { P.carry = MESH.pitcher(); scene.add(P.carry); } };
-      if (P.carry) { const j = jars.find(j => !j.full && Math.hypot(P.x - j.x, P.z - j.z) < 1.8); if (j) return { label: 'Encher a talha', fn: () => { j.full = true; const w = MESH.water(); w.position.copy(j.m.position); scene.add(w); MIS.objs.push(w); scene.remove(P.carry); P.carry = null; MIS.count++; if (MIS.count >= st.n) { MIS.objs.filter(o => o !== w).length; setTimeout(nextStage, 400); } } }; }
+      if (!P.carry && Math.hypot(P.x - wx, P.z - wz) < 3.4) return { label: 'Tirar água do poço', fn: () => { P.carry = MESH.pitcher(); scene.add(P.carry); } };
+      if (P.carry) { const j = jars.find(j => !j.full && Math.hypot(P.x - j.x, P.z - j.z) < 2.4); if (j) return { label: 'Encher a talha', fn: () => { j.full = true; const w = MESH.water(); w.position.copy(j.m.position); scene.add(w); MIS.objs.push(w); scene.remove(P.carry); P.carry = null; MIS.count++; if (MIS.count >= st.n) { MIS.objs.filter(o => o !== w).length; setTimeout(nextStage, 400); } } }; }
       return null;
     };
+    MIS.tgt = () => { if (!P.carry) return [wx, wz]; const j = jars.find(j => !j.full); return j ? [j.x, j.z] : null; };
+    MIS.how2 = () => P.carry ? 'Leve o jarro até uma talha vazia e aperte E.' : 'Vá ao poço (marcador) e aperte E para tirar água.';
     MIS.status = () => `${MIS.count}/${st.n} talhas`; return;
   }
   if (st.t === 'collect') {
     const c = st.palms ? (leaderAt(ST.t) || {}).p || anchorT() : anchorT(); const pts = freePts(c, st.n, st.r || 12, ST.t | 0); MIS.count = 0; const items = [];
     for (const p of pts) { const m = st.item === 'ramo' ? MESH.branch() : MESH.basket(); const [x, z] = tW(p[0], p[1]); m.position.set(x, groundY(x, z), z); scene.add(m); MIS.objs.push(m); items.push({ m, x, z, got: false, mk: marker(x, groundY(x, z) + 1.4, z) }); }
     MIS.update = () => { for (const it of items) if (!it.got && Math.hypot(P.x - it.x, P.z - it.z) < 1.5) { it.got = true; it.m.visible = false; it.mk.visible = false; MIS.count++; beep(); if (MIS.count >= st.n) nextStage(); } };
-    MIS.status = () => `${MIS.count}/${st.n}`; return;
+    MIS.tgt = () => nearestOf(items.filter(i => !i.got)); MIS.status = () => `${MIS.count}/${st.n} ${st.item === 'ramo' ? 'ramos' : 'cestos'}`; return;
   }
   if (st.t === 'visit') {
     const pts = freePts(anchorT(), st.n, st.r || 14, 77); MIS.count = 0; const gs = [];
     pts.forEach((p, i) => { const keys = []; for (let j = 0; j < 3; j++) { const a = j * 2.1, [x, z] = tW(p[0] + Math.cos(a) * .7, p[1] + Math.sin(a) * .7); const k = 'm:g' + i + ':' + j; tmpNPC(k, 'povo', randLook(i * 9 + j * 3 + 5), x, z, { kind: 'crowd', pose: 'sit', name: 'Família' }).faceTo = tW(p[0], p[1]); keys.push(k); } const [x, z] = tW(p[0], p[1]); gs.push({ x, z, done: false, mk: marker(x, groundY(x, z) + 1.8, z) }); });
     MIS.prompt = () => { const g = gs.find(g => !g.done && Math.hypot(P.x - g.x, P.z - g.z) < 2.6); return g ? { label: st.label, fn: () => { g.done = true; g.mk.visible = false; MIS.count++; beep(); if (MIS.count >= st.n) nextStage(); } } : null; };
-    MIS.status = () => `${MIS.count}/${st.n} grupos`; return;
+    MIS.tgt = () => nearestOf(gs.filter(g => !g.done)); MIS.status = () => `${MIS.count}/${st.n} grupos`; return;
   }
   if (st.t === 'mash') {
     MIS.bar = { v: 0, label: st.label }; MIS.pose = 'carry';
@@ -566,10 +577,11 @@ async function runStage(st) {
       const d = Math.hypot(n.x - P.x, n.z - P.z);
       if (d > 2) { n.tx = P.x - Math.sin(P.yaw) * 1.6; n.tz = P.z - Math.cos(P.yaw) * 1.6; } else { n.tx = n.x; n.tz = n.z; }
       if (stretcher) { n.yoff = .65; stretcher.position.set(n.x, groundY(n.x, n.z) + .62, n.z); stretcher.rotation.y = n.yaw; for (let j = 0; j < 2; j++) { const a = NP.get('m:amigo' + j); if (a) { a.tx = n.x + Math.sin(n.yaw) * (j ? -1.2 : 1.2); a.tz = n.z + Math.cos(n.yaw) * (j ? -1.2 : 1.2); a.pose = 'carry'; } } }
-      const t2 = tp(), [x, z] = tW(t2[0], t2[1]);
+      const t2 = tp(), [x, z] = tW(t2[0], t2[1]); MIS.tgtXZ = Math.hypot(n.x - P.x, n.z - P.z) > 8 ? [n.x, n.z] : [x, z];
       if (!MIS.mk) MIS.mk = marker(x, 0, z); MIS.mk.position.set(x, groundY(x, z) + 2.8, z);
       if (Math.hypot(P.x - x, P.z - z) < st.r * S && Math.hypot(n.x - x, n.z - z) < st.r * S + 3) { MIS.mk = null; n.tx = n.x; n.tz = n.z; if (!stretcher) n.yoff = 0; nextStage(); }
     };
+    MIS.tgt = () => MIS.tgtXZ || null;
     MIS.status = () => { const n2 = NP.get('m:' + st.npc) || n; return Math.hypot(n2.x - P.x, n2.z - P.z) > 8 ? 'Espere: ele ficou para trás' : ''; }; return;
   }
   if (st.t === 'follow') {
@@ -577,7 +589,7 @@ async function runStage(st) {
     const path = [a, ...(astar(a[0], a[1], b[0], b[1]) || []), b];
     const [x, z] = tW(a[0], a[1]); const m = tmpNPC('m:cantaro', 'cantaro', randLook(333, { f: false, kid: false }), x, z, { vmax: 1.55, name: 'Homem do cântaro' });
     const pit = MESH.pitcher(); scene.add(pit); MIS.objs.push(pit);
-    let i = 0, started = false, lost = 0;
+    let i = 0, started = false, lost = 0; MIS.tgt = () => [m.x, m.z];
     MIS.update = dt => {
       pit.position.set(m.x, m.y + 2.12, m.z); m.pose = 'carry';
       const d = Math.hypot(m.x - P.x, m.z - P.z);
@@ -601,7 +613,7 @@ async function runStage(st) {
     const g = resolveT(st.to), [gx, gz] = tW(g[0], g[1]); marker(gx, groundY(gx, gz) + 2.6, gz);
     const path = [[P.x / S, P.z / S], ...(astar(P.x / S, P.z / S, g[0], g[1]) || []), g]; const R = [];
     st.rivals.forEach(([id, sp], j) => { const n = tmpNPC('m:r' + id, id, LOOKS[id], P.x + (j ? 1.4 : -1.4), P.z + .8, { vmax: sp * .82 }); R.push({ n, i: 0, id }); });
-    MIS.arrived = {};
+    MIS.arrived = {}; MIS.tgt = () => [gx, gz];
     MIS.update = () => {
       for (const r of R) { if (Math.hypot(r.n.tx - r.n.x, r.n.tz - r.n.z) < .2) { r.i++; if (r.i < path.length) { const [x, z] = tW(path[r.i][0], path[r.i][1]); r.n.tx = x + (r.id === 'pedro' ? .5 : -.5); r.n.tz = z; } else if (!MIS.arrived[r.id]) MIS.arrived[r.id] = 1; } }
       if (Math.hypot(P.x - gx, P.z - gz) < 3 * S) { const lost = MIS.arrived.pedro; MIS.stages.splice(MIS.si + 1, 0, { t: 'say', lines: [['', lost ? 'Pedro chega antes de você, ofegante. Ele entra primeiro, como sempre.' : 'Você chega antes de Pedro. João já está ali, parado à entrada, sem coragem de entrar.']] }); nextStage(); }
@@ -616,11 +628,12 @@ async function runStage(st) {
   if (st.t === 'seventy') { buildSeventy(); nextStage(); return; }
   if (st.t === 'talkn') {
     MIS.count = 0; const talked = new Set();
+    MIS.tgt = () => nearestOf([...NP.values()].filter(n => n.kind === 'vil' && !talked.has(n.key)));
     MIS.talkn = async n => { if (talked.has(n.key)) { await dialog([[n.key, 'Já disse: aqui não.']]); return; } talked.add(n.key); NAMES[n.key] = n.name; MIS.count++; const rej = ['Forasteiros? Sigam caminho.', 'Não tenho lugar. Tente mais adiante.', 'Hum. Galileus…', 'Agora não, estou ocupado.']; if (MIS.count >= st.n) { await dialog([[n.key, st.final || 'Vocês… são dele? Entrem na minha casa.']]); nextStage(); } else await dialog([[n.key, rej[MIS.count % rej.length]]]); };
     MIS.status = () => `${MIS.count}/${st.n} conversas`; return;
   }
-  if (st.t === 'press') { const tp = resolveT(st.at), [x, z] = tW(tp[0], tp[1]); marker(x, groundY(x, z) + 2.2, z); MIS.prompt = () => Math.hypot(P.x - x, P.z - z) < 3 ? { label: st.label, fn: () => nextStage() } : null; return; }
-  if (st.t === 'sick') { const tp = resolveT(st.at), p = nearestFree(tp[0] + 1, tp[1] + 1), [x, z] = tW(p[0], p[1]); tmpNPC('m:doente', 'doente', randLook(999 + MIS.si, { f: true, kid: false }), x, z, { pose: 'lie', name: 'Mulher doente' }); marker(x, groundY(x, z) + 1.6, z); MIS.prompt = () => Math.hypot(P.x - x, P.z - z) < 2.5 ? { label: 'Impor as mãos e orar', fn: () => nextStage() } : null; return; }
+  if (st.t === 'press') { const tp = resolveT(st.at), [x, z] = tW(tp[0], tp[1]); marker(x, groundY(x, z) + 2.2, z); MIS.tgt = () => [x, z]; MIS.prompt = () => Math.hypot(P.x - x, P.z - z) < 3 ? { label: st.label, fn: () => nextStage() } : null; return; }
+  if (st.t === 'sick') { const tp = resolveT(st.at), p = nearestFree(tp[0] + 1, tp[1] + 1), [x, z] = tW(p[0], p[1]); tmpNPC('m:doente', 'doente', randLook(999 + MIS.si, { f: true, kid: false }), x, z, { pose: 'lie', name: 'Mulher doente' }); marker(x, groundY(x, z) + 1.6, z); MIS.tgt = () => [x, z]; MIS.prompt = () => Math.hypot(P.x - x, P.z - z) < 2.5 ? { label: 'Impor as mãos e orar', fn: () => nextStage() } : null; return; }
 }
 function buildSeventy() {
   const jp = (leaderAt(ST.t) || {}).p || MIS.ev.pos;
@@ -659,7 +672,7 @@ function startBoat(st) {
   else { const p = PLACES[st.to]; goal = nearestWater(p.x, p.y, 25) || start; }
   const B = P.boat || { x: start[0] * S, z: start[1] * S, yaw: Math.atan2(goal[0] - start[0], goal[1] - start[1]), v: 0, mesh: MESH.boat(), crew: [] };
   if (!P.boat) { scene.add(B.mesh); P.boat = B; MIS.crew = new Set(st.crew || []); (st.crew || []).forEach((id, i) => { const k = 'm:crew:' + id; persistNPC(k, id, LOOKS[id], B.x, B.z, { name: nameOf(id) }); }); }
-  const [gx, gz] = tW(goal[0], goal[1]); marker(gx, 2.2, gz);
+  const [gx, gz] = tW(goal[0], goal[1]); marker(gx, 2.2, gz); MIS.tgt = () => [gx, gz];
   B.storm = !!st.storm; B.water = 0; B.calmed = false; B.startD = Math.hypot(gx - B.x, gz - B.z);
   MIS.bar = st.storm ? { v: 0, label: 'Água no barco' } : null;
   MIS.onPress = k => { if ((k === 'e' || k === ' ') && B.storm) { B.water = Math.max(0, B.water - .07); beep(); return true; } return false; };
@@ -719,10 +732,8 @@ function updateHUD(dt) {
   $('where').textContent = hereName();
   $('status').textContent = ST.follower ? (ST.seventy || ST.t > (EVENTS.find(e => e.qid === 'setenta') || { t1: 1e9 }).t1 ? 'Discípul' + (ST.fem ? 'a' : 'o') + ' · um dos setenta e dois' : 'Segue Jesus') : (ST.t < ARREST_AT ? 'Cidadã' + (ST.fem ? '' : 'o') + ' comum' : 'Testemunha');
   // objetivo
-  const o = $('obj');
-  if (MIS.id) { o.hidden = false; $('objt').textContent = MIS.M.title; $('objo').textContent = MIS.obj || ''; $('objs').textContent = (MIS.warn || (MIS.status ? MIS.status() : '')) || ''; }
-  else if (MIS.offer && MIS.giverKey) { o.hidden = false; $('objt').textContent = 'Há algo a fazer aqui'; $('objo').textContent = `Fale com ${nameOf(MIS.offer.M.giver)} (marcado com !)`; $('objs').textContent = ''; }
-  else o.hidden = true;
+  const o = $('obj'), G = GUIDE;
+  if (G) { o.hidden = false; $('objt').innerHTML = esc(G.t) + (G.step ? `<span class="st">${esc(G.step)}</span>` : ''); $('objo').textContent = G.o; $('objh').textContent = AUTO ? `Caminhando até ${AUTO.label}… (mexa-se para parar)` : G.h; $('objs').textContent = G.s; } else o.hidden = true;
   // barra
   const b = $('bar'); if (MIS.bar) { b.hidden = false; $('barl').textContent = MIS.bar.label; $('barf').style.width = (MIS.bar.v * 100).toFixed(0) + '%'; } else b.hidden = true;
   // legendas
@@ -730,13 +741,146 @@ function updateHUD(dt) {
   if (SUB.text) { sb.hidden = false; $('subw').textContent = SUB.who; $('subw').className = SUB.who === 'Jesus' ? 'j' : ''; $('subt').textContent = SUB.text; $('subt').className = SUB.who ? '' : 'nar'; $('subr').textContent = SUB.ref || ''; } else sb.hidden = true;
   $('far').textContent = SUB.text ? '' : FAR;
   $('prompt').hidden = !PROMPT || DLG.open; if (PROMPT) $('promptl').textContent = PROMPT.label;
-  // seta até Jesus para quem o segue
-  const jt = $('jtag');
-  const J = NP.get('c:jesus');
-  if (ST.follower && !MIS.id) {
-    const L = leaderAt(ST.t);
-    if (L) { const [jx, jz] = tW(L.p[0], L.p[1]); const d = Math.hypot(jx - P.x, jz - P.z); if (d > 25) { jt.hidden = false; const v = new THREE.Vector3(jx, groundY(jx, jz) + 3, jz).project(cam); const ang = Math.atan2(jx - P.x, jz - P.z) - CAM.yaw; jt.textContent = `Jesus · ${Math.round(d)} m`; if (v.z < 1 && Math.abs(v.x) < .95 && Math.abs(v.y) < .9) { jt.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; jt.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; } else { jt.style.left = (innerWidth / 2 - Math.sin(ang) * innerWidth * .4) + 'px'; jt.style.top = (innerHeight / 2 + Math.cos(ang) * innerHeight * .38) + 'px'; } } else jt.hidden = true; } else jt.hidden = true;
-  } else jt.hidden = true;
+  // etiqueta no mundo: destino marcado, senão o alvo do guia
+  const jt = $('jtag'); let tg = null, tl = '';
+  if (ST.wp) { tg = ST.wp; tl = 'Destino'; } else if (G && G.tgt) { tg = G.tgt; tl = G.kind === 'jesus' ? 'Jesus' : G.kind === 'mis' ? 'Objetivo' : G.kind === 'offer' ? 'Missão' : G.lbl; }
+  if (tg && !DLG.open) { const [jx, jz] = tW(tg[0], tg[1]); const d = Math.hypot(jx - P.x, jz - P.z); if (d > (G && G.kind === 'mis' && !ST.wp ? 10 : 22)) { jt.hidden = false; const v = new THREE.Vector3(jx, groundY(jx, jz) + 3, jz).project(cam); const ang = Math.atan2(jx - P.x, jz - P.z) - CAM.yaw; jt.textContent = `${tl} · ${Math.round(d)} m`; if (v.z < 1 && Math.abs(v.x) < .95 && Math.abs(v.y) < .9) { jt.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; jt.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; } else { jt.style.left = (innerWidth / 2 - Math.sin(ang) * innerWidth * .4) + 'px'; jt.style.top = (innerHeight / 2 + Math.cos(ang) * innerHeight * .38) + 'px'; } } else jt.hidden = true; } else jt.hidden = true;
+}
+/* ---------------- navegação: guia, minimapa, destino, caminhada automática ---------------- */
+const HOW = {
+  go: 'Siga o marcador (◆ no minimapa). Aperte F para caminhar sozinho até lá.',
+  collect: 'Passe por cima de cada item marcado para pegá-lo.',
+  visit: 'Chegue perto de cada grupo marcado e aperte E.',
+  mash: 'Aperte E (ou Agir) várias vezes, rápido! Se parar, a barra desce.',
+  boat: 'W/S remam, A/D viram o barco. Siga o marcador.',
+  escort: 'Caminhe até o marcador: ele vem atrás de você. Não corra demais.',
+  follow: 'Siga o homem do cântaro de perto, sem perdê-lo de vista.',
+  escape: 'Fuja das tochas! Segure Shift e corra para longe do jardim.',
+  race: 'Segure Shift e corra até o marcador.',
+  vigil: 'O sono vem. Aperte E sempre que a barra subir.',
+  talkn: 'Fale (E) com os moradores da cidade.',
+  press: 'Vá até o marcador e aperte E.',
+  sick: 'Vá até a doente (marcador) e aperte E.',
+};
+function nearestOf(list) { let b = null, bd = 1e9; for (const o of list) { const d = Math.hypot(o.x - P.x, o.z - P.z); if (d < bd) { bd = d; b = o; } } return b ? [b.x, b.z] : null; }
+function whenStr(t) { const dd = day(t) - day(ST.t), h = Math.floor(mod(t) / 60), hs = `${String(h).padStart(2, '0')}h`; return t <= ST.t ? 'agora' : dd <= 0 ? 'hoje, ' + hs : dd === 1 ? 'amanhã, ' + hs : `dia ${day(t)}, ${hs}`; }
+function fmtDur(m) { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? `${h}h${r ? String(r).padStart(2, '0') : ''}` : `${r} min`; }
+function upcomingMission() {
+  let best = null;
+  for (const M of MISSIONS) { if (ST.miss[M.id]) continue; if (M.need === 'seguidor' && !ST.follower) continue; const ev = missionEvent(M); if (!ev || ev.t1 + 60 < ST.t) continue; const at = ev.t0 - M.lead; if (!best || at < best.at) best = { M, ev, at }; }
+  return best;
+}
+function nextEventAfter(t) { for (const e of EVENTS) if (e.t1 > t) return e; return null; }
+function jesusPos() { if (!ST || !companyActive(ST.t)) return null; const L = leaderAt(ST.t); return L ? L.p : null; }
+let GUIDE = null;
+function computeGuide() {
+  const t = ST.t, me = [P.x / S, P.z / S], dm = p => Math.round(Math.hypot(p[0] - me[0], p[1] - me[1]) * S);
+  if (MIS.id) {
+    const tg = MIS.tgt ? MIS.tgt() : null;
+    return { t: MIS.M.title, step: MIS.stepOf > 1 ? `etapa ${Math.max(1, MIS.stepN)} de ${MIS.stepOf}` : '', o: MIS.obj || '', h: (MIS.how2 ? MIS.how2() : MIS.how) || '', s: (MIS.warn || (MIS.status ? MIS.status() : '')) || '', tgt: tg ? [tg[0] / S, tg[1] / S] : null, kind: 'mis', lbl: 'Objetivo' };
+  }
+  if (MIS.offer) {
+    const g = MIS.giverKey && NP.get(MIS.giverKey), O = MIS.offer, p = g ? [g.x / S, g.z / S] : (O.M.where ? placePos(O.M.where[0], O.M.where[1], O.M.where[2]) : O.ev.pos);
+    return { t: 'Missão disponível', o: `«${O.M.title}»: fale com ${nameOf(O.M.giver)} (marcado com !) em ${placeName(p)}.`, h: dm(p) > 20 ? `Fica a ${dm(p)} m. Aperte F para caminhar até lá.` : 'Chegue perto e aperte E.', s: '', tgt: p, kind: 'offer', lbl: nameOf(O.M.giver) };
+  }
+  const um = upcomingMission(), ne = nextEventAfter(t), jp = jesusPos();
+  const umS = um && um.at - t < 1440 * 3 ? `Próxima missão: «${um.M.title}», em ${placeName(um.ev.pos)}, ${whenStr(um.at)}.` : '';
+  const neS = ne ? `Próximo acontecimento: «${ne.title}», em ${placeName(ne.pos)}, ${whenStr(ne.t0)}.` : '';
+  if (ST.follower && jp) {
+    const d = dm(jp);
+    return { t: 'Siga Jesus', o: d > 60 ? `O grupo está em ${placeName(jp)}, a ${d} m. Aperte F para caminhar até ele, ou G para alcançá-lo de uma vez.` : 'Fique perto dele. Os acontecimentos se dão ao redor dele, e quem precisar de você aparecerá marcado com !', h: '', s: umS || neS, tgt: jp, kind: 'jesus', lbl: 'Jesus' };
+  }
+  if (!ST.follower && jp && t >= JOIN_FROM && t < ARREST_AT) {
+    const d = dm(jp);
+    return { t: 'Você é ' + (ST.fem ? 'uma moradora comum' : 'um morador comum'), o: `Jesus está em ${placeName(jp)}${d > 40 ? `, a ${d} m` : ''}. Se quiser segui-lo, vá até ele e fale com ele (E). Ou só observe de longe.`, h: '', s: umS || neS, tgt: jp, kind: 'jesus', lbl: 'Jesus' };
+  }
+  if (ne) {
+    const live = t >= ne.t0 - 30, d = dm(ne.pos);
+    return { t: live ? 'Acontecendo agora' : 'Próximo acontecimento', o: `«${ne.title}», em ${placeName(ne.pos)}${live ? '' : ', ' + whenStr(ne.t0)}.`, h: d > 60 ? `Fica a ${d} m. Vá até lá (F) para ver, ou siga sua vida e ouça as notícias.${t < ne.t0 - 120 ? ' Segure T para o tempo passar.' : ''}` : 'Você está perto. Fique e observe.', s: umS && um.ev !== ne ? umS : '', tgt: ne.pos, kind: 'ev', lbl: placeName(ne.pos) };
+  }
+  return { t: 'O Caminho', o: 'A história dos Evangelhos terminou. Você pode continuar andando pela terra.', h: '', s: '', tgt: null, kind: '', lbl: '' };
+}
+/* caminhada automática */
+let AUTO = null;
+function autoTo(tp, label, dyn) {
+  if (P.boat) { toast('No barco, reme você mesmo (W/S e A/D).'); return false; }
+  const path = astar(P.x / S, P.z / S, tp[0], tp[1]);
+  if (!path) { toast('Não há caminho por terra até lá.'); return false; }
+  const esc = MIS.id && MIS.stages[MIS.si] && ['escort', 'follow'].includes(MIS.stages[MIS.si].t);
+  AUTO = { path, i: 0, goal: tp.slice(), label, dyn, near: label === 'Jesus' ? 4 : dyn ? 1.3 : 2.5, re: 0, stuck: 0, lx: P.x, lz: P.z, fast: !esc && Math.hypot(tp[0] * S - P.x, tp[1] * S - P.z) > 12 };
+  toast(`Caminhando até ${label}. Mexa-se para retomar o controle.`, 'ok', 3500); return true;
+}
+function autoStep(dt) {
+  if (!AUTO) return null;
+  AUTO.re += dt;
+  if (AUTO.dyn && AUTO.re > .6) { AUTO.re = 0; const g = AUTO.dyn(); if (!g) { AUTO = null; return null; } if (Math.hypot(g[0] - AUTO.goal[0], g[1] - AUTO.goal[1]) > 3) { const p = astar(P.x / S, P.z / S, g[0], g[1]); if (p) { AUTO.path = p; AUTO.i = 0; AUTO.goal = g.slice(); } } }
+  const [gx, gz] = tW(AUTO.goal[0], AUTO.goal[1]);
+  if (Math.hypot(gx - P.x, gz - P.z) < AUTO.near || (AUTO.i >= AUTO.path.length && Math.hypot(gx - P.x, gz - P.z) < 3.5)) { const l = AUTO.label, dy = AUTO.dyn; AUTO = null; if (dy && MIS.id) return null; if (ST.wp && Math.hypot(ST.wp[0] * S - P.x, ST.wp[1] * S - P.z) < 8) ST.wp = null; toast(`Você chegou${l ? ': ' + l : ''}.`, 'ok'); return null; }
+  let pt = AUTO.path[AUTO.i] || AUTO.goal; let [tx, tz] = tW(pt[0], pt[1]);
+  if (Math.hypot(tx - P.x, tz - P.z) < 1.2 && AUTO.i < AUTO.path.length) { AUTO.i++; pt = AUTO.path[AUTO.i] || AUTO.goal;[tx, tz] = tW(pt[0], pt[1]); }
+  AUTO.stuck += dt; if (AUTO.stuck > 1.5) { if (Math.hypot(P.x - AUTO.lx, P.z - AUTO.lz) < .6) { const p = astar(P.x / S, P.z / S, AUTO.goal[0], AUTO.goal[1]); if (p) { AUTO.path = p; AUTO.i = 0; } } AUTO.stuck = 0; AUTO.lx = P.x; AUTO.lz = P.z; }
+  const dx = tx - P.x, dz = tz - P.z, l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l];
+}
+function goGuide() {
+  if (AUTO) { AUTO = null; toast('Caminhada automática parada.'); return; }
+  if (ST.wp) { autoTo(ST.wp, ST.wpn || 'o destino marcado'); return; }
+  const G = computeGuide();
+  if (!G.tgt) { toast(G.h || G.o || 'Nenhum lugar para ir agora.'); return; }
+  autoTo(G.tgt, G.lbl || 'o objetivo', G.kind === 'jesus' || G.kind === 'mis' ? () => { const g = computeGuide(); return g.tgt; } : null);
+}
+async function travelTo(tp, label) {
+  if (MIS.id) { toast('Termine a missão antes de viajar.'); return; }
+  if (MIS.bar && MIS.onPress) { const L = MIS.bar.label; PROMPT = { label: L === 'Sono' ? 'Resistir ao sono: aperte várias vezes' : L === 'Água no barco' ? 'Tirar água do barco: aperte várias vezes' : L + ': aperte várias vezes, rápido!', fn: () => { } }; return; }
+  if (P.boat) return;
+  const mins = travelMin([P.x / S, P.z / S], tp);
+  if (mins < 25) { togglePanel(null); autoTo(tp, label); return; }
+  togglePanel(null); AUTO = null; await fade(1);
+  const q = nearestFree(tp[0], tp[1]); [P.x, P.z] = tW(q[0], q[1]); P.y = groundY(P.x, P.z); ST.t += mins; ST.wp = null;
+  await fade(0); toast(`A viagem até ${label} levou ${fmtDur(mins)}. O tempo passou.`, 'ok', 6000); save();
+}
+/* marcadores 3D de destino */
+const mkBeam = c => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 70, 8, 1, true).translate(0, 35, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .3, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.visible = false; scene.add(m); return m; };
+const WPBEAM = mkBeam(0xff7a50), GBEAM = mkBeam(0x40e0d0);
+function updateBeams() {
+  if (ST.wp) { const [x, z] = tW(ST.wp[0], ST.wp[1]); WPBEAM.visible = Math.hypot(x - P.x, z - P.z) > 6; WPBEAM.position.set(x, groundY(x, z), z); } else WPBEAM.visible = false;
+  const G = GUIDE; if (G && G.tgt && (G.kind === 'mis' || G.kind === 'offer' || G.kind === 'ev')) { const [x, z] = tW(G.tgt[0], G.tgt[1]); GBEAM.visible = Math.hypot(x - P.x, z - P.z) > 18; GBEAM.position.set(x, groundY(x, z), z); GBEAM.material.opacity = .22 + Math.sin(NOW * 3) * .08; } else GBEAM.visible = false;
+}
+/* imagem do mapa */
+const MK3 = 3; let MAPIMG = null;
+function mapImg() {
+  if (MAPIMG) return MAPIMG;
+  MAPIMG = document.createElement('canvas'); MAPIMG.width = W * MK3; MAPIMG.height = H * MK3; const m = MAPIMG.getContext('2d');
+  const CO = { [DEEP]: '#3d6f7d', [SHAL]: '#6a9a92', [SAND]: '#d9c38e', [GRASS]: '#8ba65a', [STEP]: '#b0aa6a', [DES]: '#d6bb86', [ROCK]: '#a89880', [MNT]: '#7f725f', [ROAD]: '#a8865c', [PAVE]: '#cfc09c', [FIELD]: '#c9ae5a', [VINE]: '#6f8a3c', [MARSH]: '#6a8450', [SNOW]: '#eef', [WALL]: '#8a7a5a', [DIRT]: '#a88a62' };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { m.fillStyle = CO[MAP[y * W + x]] || '#888'; m.fillRect(x * MK3, y * MK3, MK3, MK3); }
+  for (const o of OBJS) if (o.k === 'house' || o.k === 'temple' || o.k === 'fort' || o.k === 'palace') { m.fillStyle = '#6b5236'; m.fillRect(o.x * MK3, o.y * MK3, (o.w || 1) * MK3, (o.h || 1) * MK3); }
+  return MAPIMG;
+}
+/* símbolos comuns ao minimapa e ao mapa grande */
+function symJesus(g, x, y, r = 6) { g.fillStyle = '#ffe08a'; g.strokeStyle = '#7a3b10'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke(); }
+function symDiamond(g, x, y, r = 7, col = '#40e0d0') { g.fillStyle = col; g.strokeStyle = '#0d2b28'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); g.fill(); g.stroke(); }
+function symBang(g, x, y) { symDiamond(g, x, y, 8, '#ffb03a'); g.fillStyle = '#2a1206'; g.font = '700 11px Alegreya, serif'; g.textAlign = 'center'; g.fillText('!', x, y + 4); }
+function symEvent(g, x, y, r = 6) { g.fillStyle = '#fff3c0'; g.strokeStyle = '#a05a10'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - Math.PI / 2, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); g.stroke(); }
+function symFlag(g, x, y) { g.strokeStyle = '#2a1206'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 14); g.stroke(); g.fillStyle = '#ff6a40'; g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 10, y - 10.5); g.lineTo(x, y - 7); g.closePath(); g.fill(); g.stroke(); }
+function symPlayer(g, x, y, ang, s = 1) { g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s); g.fillStyle = '#40c4b6'; g.strokeStyle = '#06201d'; g.lineWidth = 2; g.beginPath(); g.moveTo(9, 0); g.lineTo(-7, 6); g.lineTo(-3, 0); g.lineTo(-7, -6); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+function liveEvents() { return EVENTS.filter(ev => ST.t >= ev.t0 - 30 && ST.t <= ev.t1); }
+const MINI = $('mini'), mg = MINI.getContext('2d');
+MINI.addEventListener('click', () => togglePanel('mapa'));
+function drawMini() {
+  const Wd = MINI.width, c = Wd / 2, k = 1.9, px = P.x / S, pz = P.z / S, a = CAM.yaw, ca = Math.cos(a), sa = Math.sin(a);
+  mg.save(); mg.clearRect(0, 0, Wd, Wd); mg.beginPath(); mg.arc(c, c, c, 0, TAU); mg.clip(); mg.fillStyle = '#3d6f7d'; mg.fillRect(0, 0, Wd, Wd);
+  mg.save(); mg.translate(c, c); mg.rotate(a); mg.scale(k / MK3, k / MK3); mg.translate(-px * MK3, -pz * MK3); mg.imageSmoothingEnabled = false; mg.drawImage(mapImg(), 0, 0); mg.restore();
+  const pr = (tx, ty) => { const dx = (tx - px) * k, dy = (ty - pz) * k; return [c + dx * ca - dy * sa, c + dx * sa + dy * ca]; };
+  const edge = (p, m = 11) => { const dx = p[0] - c, dy = p[1] - c, d = Math.hypot(dx, dy), R = c - m; return d > R ? [c + dx / d * R, c + dy / d * R] : p; };
+  mg.font = '600 11px Alegreya, serif'; mg.textAlign = 'center'; mg.lineWidth = 3;
+  for (const id in PLACES) { const p = PLACES[id]; if (p.hide || !p.tr) continue; const q = pr(p.x, p.y); if (Math.hypot(q[0] - c, q[1] - c) > c - 16) continue; mg.strokeStyle = 'rgba(30,18,8,.85)'; mg.fillStyle = '#fff6e0'; mg.strokeText(p.n, q[0], q[1]); mg.fillText(p.n, q[0], q[1]); }
+  if (AUTO) { mg.strokeStyle = 'rgba(255,255,255,.75)'; mg.lineWidth = 2; mg.setLineDash([3, 3]); mg.beginPath(); mg.moveTo(c, c); for (let i = AUTO.i; i < AUTO.path.length; i++) { const q = pr(AUTO.path[i][0], AUTO.path[i][1]); mg.lineTo(q[0], q[1]); } mg.stroke(); mg.setLineDash([]); }
+  for (const ev of liveEvents()) { const q = edge(pr(ev.pos[0], ev.pos[1])); symEvent(mg, q[0], q[1]); }
+  const jp = jesusPos(); if (jp) { const q = edge(pr(jp[0], jp[1])); symJesus(mg, q[0], q[1]); }
+  const G = GUIDE; if (G && G.tgt && G.kind !== 'jesus' && G.kind !== 'ev') { const q = edge(pr(G.tgt[0], G.tgt[1])), s = 1 + Math.sin(NOW * 5) * .15; if (G.kind === 'offer') symBang(mg, q[0], q[1]); else symDiamond(mg, q[0], q[1], 7 * s); }
+  if (ST.wp) { const q = edge(pr(ST.wp[0], ST.wp[1]), 16); symFlag(mg, q[0], q[1] + 6); }
+  const vx = Math.sin(P.yaw), vz = Math.cos(P.yaw); symPlayer(mg, c, c, Math.atan2(vx * sa + vz * ca, vx * ca - vz * sa));
+  const nx = c + sa * (c - 10), ny = c - ca * (c - 10); mg.fillStyle = 'rgba(26,17,11,.85)'; mg.beginPath(); mg.arc(nx, ny, 8, 0, TAU); mg.fill(); mg.fillStyle = '#f2d38a'; mg.font = '700 11px Cinzel, serif'; mg.fillText('N', nx, ny + 4);
+  mg.restore();
 }
 /* diário e mapa */
 let PANEL = null;
@@ -754,23 +898,53 @@ function renderJournal() {
   let h = `<div class="jhead"><b>${esc(ST.name)}</b> · ${esc(document.getElementById('status').textContent)} · ${clockStr(ST.t)}</div>`;
   h += `<p class="jhint">${ST.follower ? 'Você anda com Jesus. As missões aparecem perto dele (marcadas com !). Aperte G para alcançar o grupo.' : 'Você é ' + (ST.fem ? 'uma moradora comum' : 'um morador comum') + '. A história acontece com ou sem você: procure-o, ouça as notícias, ou simplesmente viva. Quando quiser, vá até Jesus e fale com ele.'}</p>`;
   h += `<p class="jhint">Missões cumpridas: ${done} de ${MISSIONS.length}. Testemunhados: ${Object.keys(ST.wit).length} de ${new Set(EVENTS.map(e => e.qid)).size} episódios.</p>`;
+  const um = upcomingMission(), ne = nextEventAfter(ST.t); if (GUIDE || um || ne) { h += '<div class="jsec">Agora</div>'; if (GUIDE) h += `<div class="jnext"><b>${esc(GUIDE.t)}</b><br>${esc(GUIDE.o)}${GUIDE.h ? '<br><span class="jp">' + esc(GUIDE.h) + '</span>' : ''}</div>`; if (ne) h += `<div class="jnext">Próximo acontecimento: <b>${esc(ne.title)}</b>, em ${esc(placeName(ne.pos))}, ${whenStr(ne.t0)}.</div>`; if (um) h += `<div class="jnext">Próxima missão: <b>${esc(um.M.title)}</b> (${esc(um.M.refs)}), em ${esc(placeName(um.ev.pos))}, ${whenStr(um.at)}.${um.M.need === 'seguidor' ? '' : ' Aberta a qualquer pessoa.'}</div>`; h += '<div class="jsec">Sua história</div>'; }
   h += ST.log.length ? ST.log.map(l => `<div class="jent ${l.k}"><span class="jk">Dia ${l.d} · ${K[l.k] || ''}</span><b>${esc(l.t)}</b> <i>${esc(l.r || '')}</i><br><span class="jp">${esc(l.p || '')}</span>${l.m ? `<br>${esc(l.m)}` : ''}</div>`).join('') : '<p class="jhint">Nada ainda. O primeiro sinal virá do Jordão, ao sul: um homem que batiza no deserto.</p>';
   pc.innerHTML = h;
 }
-let MAPIMG = null;
 function renderMap() {
-  const pc = $('pcont'); pc.innerHTML = '<canvas id="mapc" width="540" height="720"></canvas><p class="jhint" id="mapk"></p>';
-  const c = $('mapc'), g = c.getContext('2d'), k = 3;
-  if (!MAPIMG) { MAPIMG = document.createElement('canvas'); MAPIMG.width = W * k; MAPIMG.height = H * k; const m = MAPIMG.getContext('2d'); const CO = { [DEEP]: '#3d6f7d', [SHAL]: '#6a9a92', [SAND]: '#d9c38e', [GRASS]: '#8ba65a', [STEP]: '#b0aa6a', [DES]: '#d6bb86', [ROCK]: '#a89880', [MNT]: '#7f725f', [ROAD]: '#a8865c', [PAVE]: '#cfc09c', [FIELD]: '#c9ae5a', [VINE]: '#6f8a3c', [MARSH]: '#6a8450', [SNOW]: '#eef', [WALL]: '#8a7a5a', [DIRT]: '#a88a62' }; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { m.fillStyle = CO[MAP[y * W + x]] || '#888'; m.fillRect(x * k, y * k, k, k); } }
-  g.drawImage(MAPIMG, 0, 0);
+  const pc = $('pcont');
+  pc.innerHTML = '<p class="jhint" style="margin-top:0">Clique (ou toque) no mapa para marcar um destino. Clicar perto de uma cidade marca a cidade.</p><div id="mapbar"></div><canvas id="mapc" width="540" height="720"></canvas><p class="jhint" id="mapk"></p>';
+  const c = $('mapc');
+  c.onclick = e => {
+    const r = c.getBoundingClientRect(), tx = (e.clientX - r.left) / r.width * W, ty = (e.clientY - r.top) / r.height * H;
+    let best = null, bd = 5; for (const id in PLACES) { const p = PLACES[id]; if (p.hide) continue; const d = Math.hypot(p.x - tx, p.y - ty); if (d < bd) { bd = d; best = p; } }
+    if (best) { const q = nearestFree(best.x + .5, best.y + 1.5); ST.wp = q; ST.wpn = best.n; }
+    else { if (isWater(at(tx | 0, ty | 0))) { toast('Isso é água. Escolha um ponto em terra.'); return; } ST.wp = nearestFree(tx, ty); ST.wpn = 'perto de ' + placeName([tx, ty]); }
+    drawBigMap();
+  };
+  drawBigMap();
+}
+function drawBigMap() {
+  const c = $('mapc'); if (!c) return; const g = c.getContext('2d'), k = MK3;
+  g.imageSmoothingEnabled = false; g.drawImage(mapImg(), 0, 0);
   g.font = '600 13px Alegreya, serif'; g.textAlign = 'center';
-  for (const id in PLACES) { const p = PLACES[id]; if (p.hide) continue; g.fillStyle = '#2a1d14'; g.beginPath(); g.arc(p.x * k, p.y * k, 3, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,250,235,.9)'; g.strokeStyle = 'rgba(40,25,15,.8)'; g.lineWidth = 3; g.strokeText(p.n, p.x * k, p.y * k - 6); g.fillText(p.n, p.x * k, p.y * k - 6); }
-  let jtxt = '';
-  if (ST.follower && ST.t < ARREST_AT) { const L = leaderAt(ST.t); if (L) { g.fillStyle = '#ffe08a'; g.strokeStyle = '#7a3b10'; g.lineWidth = 2; g.beginPath(); g.arc(L.p[0] * k, L.p[1] * k, 7, 0, TAU); g.fill(); g.stroke(); jtxt = 'Círculo dourado: onde Jesus está agora.'; } }
-  else if (ST.lastJ) { g.fillStyle = 'rgba(255,224,138,.7)'; g.beginPath(); g.arc(ST.lastJ[0] * k, ST.lastJ[1] * k, 7, 0, TAU); g.fill(); jtxt = `Círculo dourado: onde ele foi visto pela última vez (dia ${day(ST.lastJ[2])}).`; }
-  const hp = PLACES[ST.home]; if (hp) { g.fillStyle = '#fff'; g.fillRect(hp.x * k - 3, hp.y * k - 3, 6, 6); }
-  g.save(); g.translate(P.x / S * k, P.z / S * k); g.rotate(-P.yaw + Math.PI); g.fillStyle = '#40c4b6'; g.strokeStyle = '#0d3b36'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(-6, 7); g.closePath(); g.fill(); g.stroke(); g.restore();
-  $('mapk').textContent = 'Seta verde: você. Quadrado branco: sua casa. ' + jtxt;
+  for (const id in PLACES) { const p = PLACES[id]; if (p.hide) continue; g.fillStyle = '#2a1d14'; g.beginPath(); g.arc(p.x * k, p.y * k, 3, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,250,235,.95)'; g.strokeStyle = 'rgba(40,25,15,.85)'; g.lineWidth = 3; g.strokeText(p.n, p.x * k, p.y * k - 6); g.fillText(p.n, p.x * k, p.y * k - 6); }
+  const hp = PLACES[ST.home]; if (hp) { g.fillStyle = '#fff'; g.strokeStyle = '#2a1d14'; g.lineWidth = 2; g.fillRect(hp.x * k - 4, hp.y * k - 4, 8, 8); g.strokeRect(hp.x * k - 4, hp.y * k - 4, 8, 8); }
+  if (AUTO) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(P.x / S * k, P.z / S * k); for (let i = AUTO.i; i < AUTO.path.length; i++) g.lineTo(AUTO.path[i][0] * k, AUTO.path[i][1] * k); g.stroke(); g.setLineDash([]); }
+  for (const ev of liveEvents()) symEvent(g, ev.pos[0] * k, ev.pos[1] * k, 8);
+  const G = GUIDE || computeGuide(), jp = jesusPos();
+  let leg = ['Seta verde: você', 'quadrado branco: sua casa'];
+  if (jp) { symJesus(g, jp[0] * k, jp[1] * k, 7); leg.push('círculo dourado: Jesus agora'); }
+  else if (ST.lastJ) { g.globalAlpha = .6; symJesus(g, ST.lastJ[0] * k, ST.lastJ[1] * k, 7); g.globalAlpha = 1; leg.push(`círculo claro: onde Jesus foi visto (dia ${day(ST.lastJ[2])})`); }
+  if (liveEvents().length) leg.push('estrela: algo acontecendo agora');
+  if (G.tgt && G.kind !== 'jesus') { if (G.kind === 'offer') symBang(g, G.tgt[0] * k, G.tgt[1] * k); else if (G.kind === 'ev') symEvent(g, G.tgt[0] * k, G.tgt[1] * k, 9); else symDiamond(g, G.tgt[0] * k, G.tgt[1] * k, 8); leg.push(G.kind === 'offer' ? '! laranja: missão disponível' : G.kind === 'mis' ? 'losango: objetivo da missão' : 'estrela grande: próximo acontecimento'); }
+  if (ST.wp) { symFlag(g, ST.wp[0] * k, ST.wp[1] * k); leg.push('bandeira: seu destino'); }
+  symPlayer(g, P.x / S * k, P.z / S * k, Math.atan2(Math.cos(P.yaw), Math.sin(P.yaw)), 1.2);
+  $('mapk').textContent = leg.join(' · ') + '.';
+  // botões
+  const bar = $('mapbar'), B = [];
+  if (ST.wp) {
+    const mins = travelMin([P.x / S, P.z / S], ST.wp);
+    B.push(['Caminhar até lá', 'pri', () => { togglePanel(null); autoTo(ST.wp, ST.wpn || 'o destino'); }]);
+    if (mins >= 25) B.push([`Viajar (passam ~${fmtDur(mins)})`, '', () => travelTo(ST.wp, ST.wpn || 'o destino'), !!MIS.id]);
+    B.push(['Apagar destino', '', () => { ST.wp = null; AUTO = null; drawBigMap(); }]);
+  }
+  if (G.tgt) B.push([G.kind === 'jesus' ? 'Marcar Jesus' : G.kind === 'mis' ? 'Marcar objetivo' : G.kind === 'offer' ? 'Marcar missão' : 'Marcar acontecimento', '', () => { ST.wp = nearestFree(G.tgt[0], G.tgt[1]); ST.wpn = G.lbl || placeName(G.tgt); drawBigMap(); }]);
+  else if (jp) B.push(['Marcar Jesus', '', () => { ST.wp = nearestFree(jp[0], jp[1]); ST.wpn = 'Jesus'; drawBigMap(); }]);
+  if (hp) B.push(['Marcar minha casa', '', () => { ST.wp = nearestFree(hp.x + .5, hp.y + 2.5); ST.wpn = hp.n; drawBigMap(); }]);
+  bar.innerHTML = ''; for (const [l, cls, fn, dis] of B) { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; if (cls) b.className = cls; if (dis) { b.disabled = true; b.title = 'Termine a missão antes'; } b.onclick = fn; bar.appendChild(b); }
+  if (ST.wp) { const s = document.createElement('span'); s.className = 'jp'; s.style.alignSelf = 'center'; s.textContent = `Destino: ${ST.wpn || ''} · ${Math.round(Math.hypot(ST.wp[0] * S - P.x, ST.wp[1] * S - P.z))} m`; bar.appendChild(s); }
 }
 
 /* ---------------- título e aparência ---------------- */
@@ -806,7 +980,7 @@ function beginPlay(fresh) {
 if (loadSave()) $('tcont').hidden = false;
 
 /* ---------------- laço principal ---------------- */
-let NOW = 0, last = performance.now(), saveT = 0;
+let NOW = 0, last = performance.now(), saveT = 0, guideT = 0;
 ST = null; P.ch = null;
 (() => { ST = { look: TL.look, fem: false }; rebuildPlayer(); placeAtHome(); refreshTitle(); ST = null; })();
 function frame(now) {
@@ -816,7 +990,8 @@ function frame(now) {
     const fast = K.t && !busy && !DLG.open;
     if (!DLG.open) ST.t += dt * RATE * (fast ? 14 : 1);
     $('ff').hidden = !fast;
-    updatePlayer(dt); updateCompany(); updateEvents(); updateVillagers(dt); updateMissionOffers(); updateMission(dt); updateNPCs(dt); findPrompt(); updateHUD(dt);
+    updatePlayer(dt); updateCompany(); updateEvents(); updateVillagers(dt); updateMissionOffers(); updateMission(dt); updateNPCs(dt); findPrompt();
+    guideT -= dt; if (guideT <= 0) { guideT = .25; GUIDE = computeGuide(); } updateHUD(dt); updateBeams(); drawMini();
     saveT += dt; if (saveT > 15) { saveT = 0; save(); }
   } else if (P.ch) { animChar(P.ch, dt, 0, '', NOW); }
   updateCamera(dt); updateSky(dt);

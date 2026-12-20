@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>O Caminho</title>
-<meta name="claude:search" content="O Caminho é um RPG 3D em terceira pessoa pelos quatro Evangelhos, com gráficos simples ao estilo PS2: o tempo passa sozinho e os eventos bíblicos acontecem com ou sem você; viva como morador comum, observe de longe, ou vá até Jesus e siga-o como um dos setenta e dois, com missões de ação.">
+<meta name="claude:search" content="O Caminho é um RPG 3D em terceira pessoa pelos quatro Evangelhos, com gráficos simples ao estilo PS2: o tempo passa sozinho e os eventos bíblicos acontecem com ou sem você; viva como morador comum, observe de longe, ou vá até Jesus e siga-o como um dos setenta e dois, com missões de ação, minimapa e destinos marcados no mapa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -23,7 +23,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #clock{font:600 15px/1.3 'Alegreya',serif}
 #where{font:700 18px/1.3 'Cinzel',serif;letter-spacing:.02em}
 #status{font-size:14px;color:var(--gold)}
-#obj{right:12px;top:10px;max-width:min(360px,48vw);padding:10px 14px;pointer-events:none}
+#obj{padding:10px 14px;pointer-events:none}
+#col{right:12px;top:216px;width:min(340px,44vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#mini{right:12px;top:10px;width:180px;height:180px;border-radius:50%;border:3px solid rgba(26,17,11,.9);box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.5);cursor:pointer;background:#3d6f7d}
+#minik{right:12px;top:193px;width:180px;text-align:center;font-size:12px;color:var(--dim);text-shadow:0 1px 2px #000;pointer-events:none}
+#objt .st{font:600 12px 'Alegreya',serif;color:var(--dim);margin-left:6px;letter-spacing:0}
+#objh{font-size:14px;line-height:1.35;color:#9fe6dc;margin-top:3px}
+#objh:empty,#objs:empty{display:none}
 #objt{font:700 15px/1.3 'Cinzel',serif;color:var(--acc)}
 #objo{font-size:15px;line-height:1.35}
 #objs{font-size:14px;color:var(--gold)}
@@ -39,7 +45,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #prompt{left:50%;bottom:calc(92px + 9.5em);transform:translateX(-50%);padding:6px 14px;display:flex;gap:10px;align-items:center;pointer-events:none}
 #prompt[hidden]{display:none}
 #prompt kbd{font:700 13px/1 'Alegreya',sans-serif;border:1px solid var(--line);border-radius:5px;padding:4px 7px;background:rgba(255,255,255,.08)}
-#toasts{right:12px;bottom:14px;display:flex;flex-direction:column-reverse;gap:6px;width:min(400px,80vw);pointer-events:none}
+#toasts{display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .toast{background:var(--pan);border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.35;transition:opacity .5s,transform .5s}
 .toast.ok{border-left-color:var(--acc)}.toast.news{border-left-color:var(--gold)}
 .toast.out{opacity:0;transform:translateX(30px)}
@@ -51,10 +57,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #mbtn button{width:64px;height:48px;border-radius:12px;background:var(--pan);border:1px solid var(--line);font-size:13px;font-weight:700}
 #mbtn button.big{height:64px;border-radius:50%;background:rgba(42,143,134,.85)}
 #mbtn button.on{background:rgba(42,143,134,.85)}
+#bM{display:none}
 #joy{position:fixed;width:110px;height:110px;border-radius:50%;border:2px solid var(--line);background:rgba(0,0,0,.2);display:none;z-index:9;pointer-events:none}
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(244,234,213,.35)}
 @media (pointer:coarse){#mbtn{display:flex}#keys{display:none}}
-@media (max-width:700px){#toasts{top:96px;bottom:auto;flex-direction:column;width:auto;left:12px;right:12px}.toast{font-size:14px;padding:6px 10px}#sub{left:10px;right:86px;transform:none;width:auto;bottom:150px;padding:8px 12px}#subt{font-size:16px}#obj{top:96px;max-width:none;left:12px;right:12px}#prompt{bottom:calc(150px + 8em);left:10px;transform:none}#far{bottom:150px;left:10px;transform:none;width:calc(100vw - 100px)}#dlg{width:96vw;bottom:10px}#dtxt{font-size:17px}#tl{padding:6px 10px}#where{font-size:16px}}
+@media (max-width:700px){#mini{width:112px;height:112px;top:8px;right:8px}#minik{display:none}#tl{max-width:calc(100vw - 136px)}#col{top:128px;left:10px;right:10px;width:auto}.toast:nth-child(n+3){display:none}.toast{font-size:14px;padding:6px 10px}#sub{left:10px;right:86px;transform:none;width:auto;bottom:150px;padding:8px 12px}#subt{font-size:16px}#prompt{bottom:calc(150px + 8em);left:10px;transform:none}#far{bottom:150px;left:10px;transform:none;width:calc(100vw - 100px)}#dlg{width:96vw;bottom:10px}#dtxt{font-size:17px}#tl{padding:6px 10px}#where{font-size:16px}}
 #dlg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(760px,94vw);padding:14px 18px 12px;z-index:30}
 #dwho{font:700 15px/1.3 'Cinzel',serif;color:var(--acc)}#dwho.j{color:var(--gold)}
 #dtxt{font-size:19px;line-height:1.45;margin:4px 0}#dtxt.nar{font-style:italic;color:#e8dcc4}
@@ -71,6 +78,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #ptabs button[data-p=fechar]{margin-left:auto}
 #pcont{overflow:auto;padding:12px 16px;-webkit-user-select:text;user-select:text}
 #pcont canvas{width:100%;height:auto;border-radius:8px;image-rendering:pixelated}
+#mapbar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#mapbar button{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:15px;min-height:40px}
+#mapbar button.pri{background:var(--acc);color:#0d2b28;border-color:var(--acc);font-weight:700}
+#mapbar button:disabled{opacity:.4;cursor:default}
+#mapc{cursor:crosshair;display:block;margin:0 auto;max-width:100%;max-height:64vh;width:auto!important;height:auto}
+.jsec{font:700 15px 'Cinzel',serif;color:var(--acc);margin:14px 0 4px}
+.jnext{border-left:3px solid var(--acc);padding:6px 10px;margin:6px 0;font-size:15px;line-height:1.4;background:rgba(64,196,182,.07)}
 .jhead{font-size:16px;margin-bottom:6px}.jhint{color:var(--dim);font-size:15px;margin:6px 0}
 .jent{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0;font-size:15px;line-height:1.4}
 .jent.viu{border-left-color:var(--gold)}.jent.fez{border-left-color:var(--acc)}.jent.seguiu{border-left-color:#e07a6a}
@@ -103,16 +117,18 @@ select option{background:#2a1d14}
 <div id="veil"></div>
 <div id="hud" hidden>
   <div id="tl"><div id="clock"></div><div id="where"></div><div id="status"></div></div>
-  <div id="obj" class="panel" hidden><div id="objt"></div><div id="objo"></div><div id="objs"></div></div>
+  <canvas id="mini" width="180" height="180" title="Abrir o mapa (M)"></canvas>
+  <div id="minik">M abre o mapa · F vai até o objetivo</div>
+  <div id="col"><div id="obj" class="panel" hidden><div id="objt"></div><div id="objo"></div><div id="objh"></div><div id="objs"></div></div><div id="toasts"></div></div>
   <div id="bar" class="panel" hidden><div id="barl"></div><div id="bart"><div id="barf"></div></div></div>
   <div id="ff" class="panel" hidden>O tempo corre ▸▸</div>
   <div id="far"></div>
   <div id="sub" class="panel" hidden><div id="subw"></div><div id="subt"></div><div id="subr"></div></div>
   <div id="prompt" class="panel" hidden><kbd>E</kbd><span id="promptl"></span></div>
   <div id="jtag" hidden></div>
-  <div id="toasts"></div>
-  <div id="keys"><b>WASD</b> andar · <b>Shift</b> correr · <b>arrastar o mouse</b> girar a câmera · <b>E</b> falar / agir · <b>Espaço</b> pular<br><b>T</b> (segurar) deixar o tempo correr · <b>Z</b> dormir à noite · <b>G</b> alcançar o grupo de Jesus · <b>J</b> diário · <b>M</b> mapa · <b>R</b> gráficos retrô/nítidos</div>
-  <div id="mbtn"><button id="bJ" type="button">Diário</button><button id="bM" type="button">Mapa</button><button id="bT" type="button">Tempo ▸▸</button><button id="bRun" type="button">Correr</button><button id="bAct" class="big" type="button">Agir</button></div>
+
+  <div id="keys"><b>WASD</b> andar · <b>Shift</b> correr · <b>arrastar o mouse</b> girar a câmera · <b>E</b> falar / agir · <b>Espaço</b> pular<br><b>F</b> caminhar sozinho até o objetivo · <b>T</b> (segurar) deixar o tempo correr · <b>Z</b> dormir à noite · <b>G</b> alcançar o grupo de Jesus · <b>J</b> diário · <b>M</b> mapa (clique para marcar destino) · <b>R</b> gráficos retrô/nítidos</div>
+  <div id="mbtn"><button id="bJ" type="button">Diário</button><button id="bM" type="button">Mapa</button><button id="bT" type="button">Tempo ▸▸</button><button id="bGo" type="button">Ir ▸</button><button id="bRun" type="button">Correr</button><button id="bAct" class="big" type="button">Agir</button></div>
 </div>
 <div id="joy"><div id="knob"></div></div>
 <div id="dlg" class="panel" hidden><div id="dwho"></div><div id="dtxt"></div><div id="dref"></div><div id="dch"></div><button id="dnext" type="button">Continuar ▸</button></div>
@@ -140,6 +156,6 @@ select option{background:#2a1d14}
 <script src="js/world.js?v=2"></script>
 <script src="js/story-data.js?v=2"></script>
 <script src="js/story-quests.js?v=2"></script>
-<script type="module" src="js3d/main.js?v=1"></script>
+<script type="module" src="js3d/main.js?v=2"></script>
 </body>
 </html>
