@@ -234,7 +234,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBmc7hzT1vfkkq4g9-WxKsgaL-Gg1ANbfE",
@@ -272,6 +272,32 @@
                 syncData();
             }
         });
+
+        // Recibos da taxa de eventos: coleção separada. O id do documento é ano-número, então o número nunca repete.
+        const colTaxa = () => collection(db, 'artifacts', appId, 'public', 'data', 'recibosTaxa');
+        window.taxaNuvem = {
+            ouvir(aoMudar, aoFalhar) {
+                return onSnapshot(colTaxa(), (snap) => aoMudar(snap.docs.map(d => {
+                    const r = d.data();
+                    return { n: Number(r.n), ano: Number(r.ano), data: String(r.data || ''), o: r.o || {} };
+                })), (err) => { console.error(err); aoFalhar(err); });
+            },
+            async salvar(atual, novo, o) {
+                const quem = { o: { ...o }, salvoPor: window.usuarioLogado?.email || '', salvoEm: new Date().toISOString() };
+                const id = (ano, n) => doc(colTaxa(), `${ano}-${String(n).padStart(3, '0')}`);
+                if (atual) {
+                    await setDoc(id(atual.ano, atual.n), { n: atual.n, ano: atual.ano, data: atual.data, ...quem });
+                    return atual;
+                }
+                return runTransaction(db, async (t) => {
+                    let n = novo.inicio;
+                    while ((await t.get(id(novo.ano, n))).exists()) n++;
+                    const r = { n, ano: novo.ano, data: novo.data };
+                    t.set(id(novo.ano, n), { ...r, ...quem });
+                    return r;
+                });
+            }
+        };
 
         // Sincronização em tempo real (Rule 1 & 2)
         function syncData() {

@@ -61,13 +61,16 @@ body{font-size:13px}header{padding:10px 20px}header h1{font-size:16px}.cx{paddin
 <label>Preenchido por (financeiro)<input id="quem"></label>
 <label>Observação<textarea id="obs" rows="2"></textarea></label>
 <p id="aviso" role="alert"></p><button class="p" id="bImp">Salvar e imprimir</button></div>
-<div class="cx"><h2>Recibos salvos neste computador</h2><div id="lista"></div></div>
+<div class="cx"><h2 id="tLista">Recibos salvos neste computador</h2><div id="lista"></div></div>
 </div><div><div id="rec"></div></div></div>
 <script>
 const E={CAL:"3311001",CAM:"3312001",EAM:"3313001",EAC:"3314001",EAA:"3315001",CALGP:"3316001",CAME:"3317001"};
 const C=["aluno","ra","resp","de","para","dtTransf","taxa","pago","meses","quem","obs"];
 const CH="recibos_taxa_eventos_anp",$=i=>document.getElementById(i);let atual=null;
-const ler=()=>JSON.parse(localStorage.getItem(CH)||"[]");
+// Dentro do site stnr.com.br (aba Taxa de Eventos) grava na nuvem; aberto direto do arquivo, grava no navegador.
+const N=(()=>{try{return parent!==self?parent.taxaNuvem||null:null}catch(e){return null}})();let nuvem=[],pronto=!N;
+const locais=()=>JSON.parse(localStorage.getItem(CH)||"[]"),ler=()=>N?nuvem:locais();
+const gravaLocais=L=>L.length?localStorage.setItem(CH,JSON.stringify(L)):localStorage.removeItem(CH);let localAberto=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cent=s=>{s=String(s).replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Math.round((parseFloat(s)||0)*100)};
 const br=c=>(c/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -85,7 +88,7 @@ function desenha(){const o=dados(),v=conta(o),n=atual||{n:proximo(),ano:new Date
 const T=["2161016","211","Taxa de Eventos Antecipados"];
 const hist="Taxa eventos proporcional "+(o.aluno||"____")+(o.ra?" ("+o.ra+")":"")+" "+(o.de||"__")+">"+(o.para||"__");
 const lin=(t,c,d)=>`<tr><td>${t}</td><td>${c[0]}</td><td>${c[1]}</td><td>${E[d]||"–"}</td><td>${c[2]}<br><small>${esc(hist)}</small></td><td class="v">${br(val)}</td></tr>`;
-$("rec").innerHTML=`<div class="topo"><div><h2>Recibo de repasse da taxa de eventos</h2><p>Associação Norte Paranaense - Educação</p><p>CNPJ 76.726.884/0119-10</p></div><div class="num"><b>Nº ${String(n.n).padStart(3,"0")}/${n.ano}</b><p>${dt(n.data)}</p></div></div>
+$("rec").innerHTML=`<div class="topo"><div><h2>Recibo de repasse da taxa de eventos</h2><p>Associação Norte Paranaense - Educação</p><p>CNPJ 76.726.884/0119-10</p></div><div class="num"><b>Nº ${String(n.n).padStart(3,"0")}/${n.ano}</b><p>${esc(dt(n.data))}</p></div></div>
 <div class="rota"><div class="pt">${ICO}<div><small>Sai de</small><b>${o.de?esc(o.de):"—"}</b></div></div><div class="cam"><i></i><span>R$ ${br(val)}</span><i class="fim"></i></div><div class="pt chega">${ICO}<div><small>Vai para</small><b>${o.para?esc(o.para):"—"}</b></div></div></div>
 <h3>O que aconteceu</h3><p>O aluno <b>${f(o.aluno)}</b>${o.ra?" (RA "+esc(o.ra)+")":""}, responsável <b>${f(o.resp)}</b>, foi transferido de <b>${f(o.de)}</b> para <b>${f(o.para)}</b> em <b>${f(dt(o.dtTransf))}</b>. A taxa de eventos do ano foi paga em ${f(o.de)}, e a parte dos meses restantes passa para ${f(o.para)}.</p>
 <h3>Como o valor foi calculado</h3><table><tr><td>Taxa de eventos do ano (12 meses)</td><td class="v">${br(v.taxa)}</td></tr><tr><td>Valor pago na escola de origem</td><td class="v">${br(v.pago)}</td></tr><tr><td>Parte da escola de origem: ${mes(v.m)} de 12</td><td class="v">− ${br(v.fica)}</td></tr></table>
@@ -99,12 +102,21 @@ if(o.de&&o.de==o.para)p.push("As duas escolas são iguais.");
 if(v.taxa&&v.pago>v.taxa)p.push("O valor pago é maior que a taxa do ano.");if(v.taxa&&v.passa<=0)p.push("Não há valor a repassar: o que foi pago só cobre os meses da origem.");return p}
 function preenche(o){C.forEach(i=>$(i).value=o[i]??"");$("aviso").textContent="";desenha()}
 function limpo(){return{meses:"0"}}
-function lista(){const L=ler();$("lista").innerHTML=L.length?"":"Nenhum recibo salvo ainda.";[...L].reverse().forEach(r=>{const d=document.createElement("div");d.innerHTML=`<span>${String(r.n).padStart(3,"0")}/${r.ano} · ${esc(r.o.aluno)}<br>${r.o.de} → ${r.o.para} · R$ ${br(conta(r.o).passa)}</span>`;const b=document.createElement("button");b.textContent="Abrir";b.onclick=()=>{atual={n:r.n,ano:r.ano,data:r.data};preenche(r.o);scrollTo(0,0)};d.append(b);$("lista").append(d)})}
+function lista(){const L=ler();$("lista").innerHTML=L.length?"":"Nenhum recibo salvo ainda.";const soAqui=N?locais().map(r=>({...r,soAqui:1})):[];if(soAqui.length&&!L.length)$("lista").innerHTML="";[...L.slice().reverse(),...soAqui].forEach(r=>{const d=document.createElement("div");d.innerHTML=`<span>${String(r.n).padStart(3,"0")}/${r.ano} · ${esc(r.o.aluno)}<br>${esc(r.o.de)} → ${esc(r.o.para)} · R$ ${br(conta(r.o).passa)}${r.soAqui?"<br><i>só neste computador: abra e salve para enviar</i>":""}</span>`;const b=document.createElement("button");b.textContent="Abrir";b.onclick=()=>{localAberto=r.soAqui?r:null;atual=r.soAqui?null:{n:r.n,ano:r.ano,data:r.data};preenche(r.o);scrollTo(0,0)};d.append(b);$("lista").append(d)})}
 ["de","para"].forEach(i=>$(i).innerHTML='<option value="">Escolha</option>'+Object.keys(E).map(k=>`<option>${k}</option>`).join(""));
 $("meses").innerHTML=[...Array(12).keys()].map(m=>`<option value="${m}">${m==0?"Nenhum (repassa tudo)":m+(m==1?" mês":" meses")}</option>`).join("");
 C.forEach(i=>$(i).addEventListener("input",()=>{if(i=="dtTransf"&&$(i).value)$("meses").value=String(+$(i).value.split("-")[1]-1);desenha()}));
-$("bNovo").onclick=()=>{atual=null;preenche(limpo())};
-$("bEx").onclick=()=>{atual=null;preenche({aluno:"ALUNO DE EXEMPLO",ra:"000000",resp:"Responsável de Exemplo",de:"CAL",para:"EAM",dtTransf:new Date().getFullYear()+"-04-06",taxa:"350,00",pago:"",meses:"3",quem:"Nome do financeiro",obs:""})};
-$("bImp").onclick=()=>{const o=dados(),p=falta(o);$("aviso").textContent=p.join("\n");if(p.length)return;const L=ler();if(!atual)atual={n:proximo(),ano:new Date().getFullYear(),data:hoje()};const k=L.findIndex(r=>r.n==atual.n&&r.ano==atual.ano),r={...atual,o};k<0?L.push(r):L[k]=r;localStorage.setItem(CH,JSON.stringify(L));lista();desenha();print()};
+$("bNovo").onclick=()=>{atual=localAberto=null;preenche(limpo())};
+$("bEx").onclick=()=>{atual=localAberto=null;preenche({aluno:"ALUNO DE EXEMPLO",ra:"000000",resp:"Responsável de Exemplo",de:"CAL",para:"EAM",dtTransf:new Date().getFullYear()+"-04-06",taxa:"350,00",pago:"",meses:"3",quem:"Nome do financeiro",obs:""})};
+$("bImp").onclick=async()=>{const o=dados(),p=falta(o);$("aviso").textContent=p.join("\n");if(p.length)return;
+if(N){if(!pronto){$("aviso").textContent="Ainda carregando os recibos da nuvem. Tente de novo em instantes.";return}
+const b=$("bImp");b.disabled=true;b.textContent="Salvando na nuvem...";
+try{atual=await N.salvar(atual,{ano:new Date().getFullYear(),data:hoje(),inicio:proximo()},o);
+if(localAberto){const a=localAberto;gravaLocais(locais().filter(r=>!(r.n==a.n&&r.ano==a.ano)));localAberto=null}
+lista();desenha();print()}catch(e){console.error(e);$("aviso").textContent="Não foi possível salvar na nuvem. Nada foi impresso. Confira a internet e tente de novo."}
+finally{b.disabled=false;b.textContent="Salvar e imprimir"}return}
+const L=ler();if(!atual)atual={n:proximo(),ano:new Date().getFullYear(),data:hoje()};const k=L.findIndex(r=>r.n==atual.n&&r.ano==atual.ano),r={...atual,o};k<0?L.push(r):L[k]=r;localStorage.setItem(CH,JSON.stringify(L));lista();desenha();print()};
 preenche(limpo());lista();
+if(N){$("tLista").textContent="Recibos emitidos";$("lista").textContent="Carregando...";
+N.ouvir(L=>{nuvem=L.sort((a,b)=>a.ano-b.ano||a.n-b.n);pronto=true;lista();if(!atual)desenha()},()=>{pronto=false;$("lista").textContent="Não foi possível carregar os recibos da nuvem."})}
 </script></body></html>
