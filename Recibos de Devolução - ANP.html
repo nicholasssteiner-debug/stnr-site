@@ -68,6 +68,7 @@
                 <div class="flex gap-2 lg:gap-4 flex-wrap justify-center">
                     <button onclick="mudarAba('gerar')" id="btn-aba-gerar" class="px-4 py-2 rounded-lg bg-blue-800 font-medium hover:bg-blue-700 transition">Gerar Recibo</button>
                     <button onclick="mudarAba('historico')" id="btn-aba-historico" class="px-4 py-2 rounded-lg hover:bg-blue-700 transition">Histórico</button>
+                    <button onclick="mudarAba('taxa')" id="btn-aba-taxa" class="px-4 py-2 rounded-lg hover:bg-blue-700 transition">Taxa de Eventos</button>
                     <button onclick="mudarAba('usuarios')" id="btn-aba-usuarios" class="px-4 py-2 rounded-lg hover:bg-blue-700 transition hidden">Gerenciar Acessos</button>
                     <button onclick="fazerLogout()" class="px-4 py-2 border border-blue-400 rounded-lg hover:bg-red-600 hover:border-red-600 transition ml-4">Sair</button>
                 </div>
@@ -184,6 +185,11 @@
                         </table>
                     </div>
                 </div>
+            </div>
+
+            <!-- TAXA DE EVENTOS ENTRE ESCOLAS (formulário carregado só depois do login) -->
+            <div id="aba-taxa" class="hidden">
+                <iframe id="frame-taxa" title="Recibo de taxa de eventos entre escolas" class="w-full bg-white rounded-xl shadow-md" style="height:calc(100vh - 140px);min-height:600px;border:0"></iframe>
             </div>
 
             <!-- USUÁRIOS -->
@@ -322,6 +328,14 @@
 
         window.abaAtiva = 'gerar';
 
+        // Cada recibo tem o seu endereço: as pastas abaixo redirecionam para cá com #taxa ou #devolucao
+        const ENDERECOS = { gerar: '/recibodevolucao/', taxa: '/recibotaxadeeventos/' };
+        const abaInicial = location.hash === '#taxa' ? 'taxa' : 'gerar';
+        function mostrarEndereco(abaId) {
+            if (location.protocol.startsWith('http') && ENDERECOS[abaId]) history.replaceState(null, '', ENDERECOS[abaId]);
+        }
+        if (location.hash === '#taxa' || location.hash === '#devolucao') mostrarEndereco(abaInicial);
+
         function fazerLogin() {
             const email = document.getElementById('login-email').value;
             const senha = document.getElementById('login-senha').value;
@@ -339,6 +353,7 @@
                     document.getElementById('user-role-badge').innerText = user.nivel === 'gerente' ? 'Gerenciador' : 'Usuário';
                     if(user.nivel === 'gerente') document.getElementById('btn-aba-usuarios').classList.remove('hidden');
                     updatePreview();
+                    if (abaInicial !== 'gerar') mudarAba(abaInicial);
                 } else {
                     document.getElementById('login-error').classList.remove('hidden');
                     btn.disabled = false;
@@ -354,12 +369,18 @@
 
         function mudarAba(abaId) {
             window.abaAtiva = abaId;
-            ['gerar', 'historico', 'usuarios'].forEach(id => {
+            ['gerar', 'historico', 'taxa', 'usuarios'].forEach(id => {
                 document.getElementById(`aba-${id}`).classList.add('hidden');
                 document.getElementById(`btn-aba-${id}`).classList.remove('bg-blue-800');
             });
             document.getElementById(`aba-${abaId}`).classList.remove('hidden');
             document.getElementById(`btn-aba-${abaId}`).classList.add('bg-blue-800');
+
+            if(abaId === 'taxa') {
+                const frame = document.getElementById('frame-taxa');
+                if (!frame.getAttribute('src')) frame.src = ENDERECOS.taxa + 'formulario.html';
+            }
+            mostrarEndereco(abaId);
 
             if(abaId === 'historico') renderHistorico();
             if(abaId === 'usuarios') renderUsuarios();

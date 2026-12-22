@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recibo Taxa de Eventos entre Escolas</title>
+<meta name="robots" content="noindex"><script>if(top===self)location.replace("/recibotaxadeeventos/")</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",Arial,sans-serif;background:#eef1f5;color:#1d2733}
+header{background:#12355b;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:600}
+.pag{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;padding:20px;max-width:1280px;margin:auto}
+.cx{background:#fff;border:1px solid #d5dce5;border-radius:8px;padding:16px;margin-bottom:14px}
+.cx h2{font-size:14px;margin:0 0 10px;color:#12355b}
+label{display:block;margin-bottom:10px;font-weight:600;font-size:13px}
+input,select,textarea{width:100%;margin-top:4px;padding:8px;border:1px solid #b6c1ce;border-radius:5px;font:inherit;font-weight:400;background:#fff}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dica{display:block;font-weight:400;font-size:12px;color:#5b6877;margin-top:3px}
+button{font:inherit;padding:8px 14px;border-radius:5px;border:1px solid #b6c1ce;background:#fff;cursor:pointer}
+button.p{background:#12355b;border-color:#12355b;color:#fff;width:100%;padding:12px;font-weight:600}
+#aviso{color:#a32020;margin:0 0 10px;white-space:pre-line}#aviso:empty{display:none}
+#lista div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #e4e9ef;font-size:13px}
+#rec{background:#fff;padding:32px 36px;border:1px solid #d5dce5;max-width:800px;font-size:13px}
+.topo{display:flex;justify-content:space-between;border-bottom:3px solid #12355b;padding-bottom:10px;margin-bottom:14px}
+.topo h2{margin:0 0 4px;font-size:19px;color:#12355b}.topo p{margin:0;color:#4c5968;font-size:12px}.num{text-align:right;white-space:nowrap}.num b{font-size:16px}
+.esc{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:14px}
+.esc>div{border:1px solid #cbd4df;border-radius:6px;padding:10px 12px}.esc small,.tot small{display:block;color:#5b6877}.esc b{font-size:15px}.esc>span{font-size:22px;color:#12355b}
+#rec h3{font-size:13px;color:#12355b;margin:16px 0 6px}#rec p{margin:0 0 6px;line-height:1.5}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #dde3ea;text-align:left;vertical-align:top}
+th{background:#12355b;color:#fff;font-weight:600;font-size:12px}.v{text-align:right;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#e9eff6;border:1px solid #12355b;padding:12px 14px;margin-top:12px}.tot strong{font-size:20px;white-space:nowrap}
+.ass{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px;text-align:center;font-size:12px}.ass div{border-top:1px solid #333;padding-top:5px}
+.rod{margin-top:18px!important;font-size:11px;color:#5b6877}
+@media(max-width:850px){.pag{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}header,.form{display:none}.pag{display:block;padding:0}#rec{border:0;padding:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* recibo compacto: cabe em meia folha A4 */
+body{font-size:13px}header{padding:10px 20px}header h1{font-size:16px}.cx{padding:13px}label{margin-bottom:8px;font-size:12px}input,select,textarea{padding:6px 7px}button{padding:6px 12px}button.p{padding:9px}
+#rec{font-size:10.5px;padding:22px 26px;max-width:660px;border-radius:8px}
+.topo{border-bottom:1px solid #12355b;padding-bottom:7px;margin-bottom:9px}.topo h2{font-size:14px;font-weight:600;margin-bottom:2px}#rec .topo p{font-size:9.5px;margin:0;line-height:1.4}.num b{font-size:11.5px;color:#12355b}
+.esc{gap:8px;margin-bottom:9px}.esc>div{padding:5px 10px;border-color:#dde3ea;display:flex;justify-content:space-between;align-items:baseline}.esc b{font-size:11.5px;color:#12355b}.esc>span{font-size:14px}.esc small,.tot small{font-size:9.5px}
+#rec h3{font-size:10.5px;font-weight:600;margin:9px 0 3px}#rec p{margin-bottom:3px;line-height:1.45}
+#rec td,#rec th{padding:3px 6px;border-bottom-color:#e6ebf0}#rec th{background:#e9eff6;color:#12355b;font-size:9.5px}#rec td small{font-size:9px;color:#5b6877}
+.tot{padding:6px 10px;margin-top:7px;border:0;border-radius:6px}.tot strong{font-size:14px;color:#12355b}
+.ass{margin-top:34px;gap:20px;font-size:9.5px}.ass div{border-top-color:#8b97a5;padding-top:3px}#rec .rod{margin-top:9px!important;font-size:9px}
+.rota{display:flex;align-items:center;gap:12px;margin-bottom:11px;padding:11px 16px;border-radius:10px;background:linear-gradient(90deg,#f1f5fa,#e3f1ec)}
+.pt{display:flex;align-items:center;gap:9px}.pt svg{width:34px;height:34px;padding:7px;border-radius:50%;background:#12355b;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.pt small{display:block;font-size:9px;color:#5b6877}.pt b{font-size:14px;line-height:1.2;color:#12355b}
+.chega svg{background:#24755c}.chega b{color:#24755c}
+.cam{flex:1;display:flex;align-items:center;gap:8px}.cam i{flex:1;border-top:2px dotted #8fa3b8;position:relative}.cam .fim{border-color:#6fae98}.cam .fim:after{content:"";position:absolute;right:0;top:-5px;width:6px;height:6px;border:solid #24755c;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.cam span{background:#fff;border:1px solid #d3dde7;border-radius:20px;padding:3px 12px;font-weight:600;color:#12355b;white-space:nowrap}
+@media print{#rec{padding:0;max-width:none;border-radius:0}}
+</style></head><body>
+<header><h1>Recibo de taxa de eventos entre escolas</h1><span><button id="bEx">Ver exemplo</button> <button id="bNovo">Novo recibo</button></span></header>
+<div class="pag"><div class="form">
+<div class="cx"><h2>1. O aluno e as escolas</h2>
+<label>Aluno<input id="aluno"></label>
+<div class="dois"><label>RA<input id="ra"></label><label>Responsável<input id="resp"></label></div>
+<div class="dois"><label>Saiu de<select id="de"></select></label><label>Foi para<select id="para"></select></label></div>
+<label>Data da transferência<input type="date" id="dtTransf"></label></div>
+<div class="cx"><h2>2. O valor</h2>
+<div class="dois"><label>Taxa do ano (R$)<input id="taxa" inputmode="decimal" placeholder="350,00"></label>
+<label>Já pago na origem (R$)<input id="pago" inputmode="decimal" placeholder="igual à taxa"></label></div>
+<label>Meses que ficam com a escola de origem<select id="meses"></select><span class="dica">Sugerido pela data: meses antes da transferência. Pode mudar.</span></label></div>
+<div class="cx"><h2>3. Quem fez</h2>
+<label>Preenchido por (financeiro)<input id="quem"></label>
+<label>Observação<textarea id="obs" rows="2"></textarea></label>
+<p id="aviso" role="alert"></p><button class="p" id="bImp">Salvar e imprimir</button></div>
+<div class="cx"><h2>Recibos salvos neste computador</h2><div id="lista"></div></div>
+</div><div><div id="rec"></div></div></div>
+<script>
+const E={CAL:"3311001",CAM:"3312001",EAM:"3313001",EAC:"3314001",EAA:"3315001",CALGP:"3316001",CAME:"3317001"};
+const C=["aluno","ra","resp","de","para","dtTransf","taxa","pago","meses","quem","obs"];
+const CH="recibos_taxa_eventos_anp",$=i=>document.getElementById(i);let atual=null;
+const ler=()=>JSON.parse(localStorage.getItem(CH)||"[]");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cent=s=>{s=String(s).replace(/[^\d,.]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");return Math.round((parseFloat(s)||0)*100)};
+const br=c=>(c/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const dt=s=>s?s.split("-").reverse().join("/"):"";
+const hoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function extenso(c){const u=["","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"],d=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"],h=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+const t=n=>{if(n==100)return"cem";const p=[];if(n>99){p.push(h[n/100|0]);n%=100}if(n>19){p.push(d[n/10|0]);n%=10}if(n)p.push(u[n]);return p.join(" e ")};
+const r=c/100|0,k=c%100,m=r/1000|0,s=r%1000,p=[];let x=m?(m>1?t(m)+" mil":"mil"):"";if(s)x+=(x?(s<100||s%100==0?" e ":" "):"")+t(s);
+if(r)p.push(x+(r==1?" real":" reais"));if(k)p.push(t(k)+(k==1?" centavo":" centavos"));return p.join(" e ")}
+function proximo(){const a=new Date().getFullYear();return Math.max(0,...ler().filter(r=>r.ano==a).map(r=>r.n))+1}
+function dados(){const o={};C.forEach(i=>o[i]=$(i).value.trim());return o}
+function conta(o){const taxa=cent(o.taxa),pago=o.pago?cent(o.pago):taxa,m=+o.meses,fica=Math.round(taxa*m/12);return{taxa,pago,m,fica,passa:pago-fica}}
+const ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 3h4v2h-4M4 20v-8h4M20 20v-8h-4M8 20v-9l4-4 4 4v9M3 20h18M10.5 20v-4h3v4"/><circle cx="12" cy="12" r="1"/></svg>';
+function desenha(){const o=dados(),v=conta(o),n=atual||{n:proximo(),ano:new Date().getFullYear(),data:hoje()},f=x=>x?esc(x):"________",mes=q=>q+(q==1?" mês":" meses"),val=Math.max(0,v.passa);
+const T=["2161016","211","Taxa de Eventos Antecipados"];
+const hist="Taxa eventos proporcional "+(o.aluno||"____")+(o.ra?" ("+o.ra+")":"")+" "+(o.de||"__")+">"+(o.para||"__");
+const lin=(t,c,d)=>`<tr><td>${t}</td><td>${c[0]}</td><td>${c[1]}</td><td>${E[d]||"–"}</td><td>${c[2]}<br><small>${esc(hist)}</small></td><td class="v">${br(val)}</td></tr>`;
+$("rec").innerHTML=`<div class="topo"><div><h2>Recibo de repasse da taxa de eventos</h2><p>Associação Norte Paranaense - Educação</p><p>CNPJ 76.726.884/0119-10</p></div><div class="num"><b>Nº ${String(n.n).padStart(3,"0")}/${n.ano}</b><p>${dt(n.data)}</p></div></div>
+<div class="rota"><div class="pt">${ICO}<div><small>Sai de</small><b>${o.de?esc(o.de):"—"}</b></div></div><div class="cam"><i></i><span>R$ ${br(val)}</span><i class="fim"></i></div><div class="pt chega">${ICO}<div><small>Vai para</small><b>${o.para?esc(o.para):"—"}</b></div></div></div>
+<h3>O que aconteceu</h3><p>O aluno <b>${f(o.aluno)}</b>${o.ra?" (RA "+esc(o.ra)+")":""}, responsável <b>${f(o.resp)}</b>, foi transferido de <b>${f(o.de)}</b> para <b>${f(o.para)}</b> em <b>${f(dt(o.dtTransf))}</b>. A taxa de eventos do ano foi paga em ${f(o.de)}, e a parte dos meses restantes passa para ${f(o.para)}.</p>
+<h3>Como o valor foi calculado</h3><table><tr><td>Taxa de eventos do ano (12 meses)</td><td class="v">${br(v.taxa)}</td></tr><tr><td>Valor pago na escola de origem</td><td class="v">${br(v.pago)}</td></tr><tr><td>Parte da escola de origem: ${mes(v.m)} de 12</td><td class="v">− ${br(v.fica)}</td></tr></table>
+<div class="tot"><div>Valor repassado para ${f(o.para)}<small>${extenso(val)}</small></div><strong>R$ ${br(val)}</strong></div>
+${o.obs?`<h3>Observação</h3><p>${esc(o.obs)}</p>`:""}
+<h3>Para a contabilidade</h3><table><tr><th></th><th>Conta</th><th>Sub</th><th>Depto</th><th>Histórico</th><th class="v">Valor</th></tr>${lin("D",T,o.de)}${lin("C",T,o.para)}</table>
+<div class="ass"><div>Escola que repassa<br><b>${f(o.de)}</b></div><div>Escola que recebe<br><b>${f(o.para)}</b></div><div>Financeiro<br><b>${f(o.quem)}</b></div></div>
+<p class="rod">Movimento interno entre escolas da mesma entidade. Não há pagamento à família.</p>`}
+function falta(o){const v=conta(o),p=[];[["aluno","aluno"],["resp","responsável"],["de","escola de origem"],["para","escola de destino"],["dtTransf","data da transferência"],["taxa","taxa do ano"],["quem","quem preencheu"]].forEach(([i,t])=>{if(!o[i])p.push("Falta: "+t+".")});
+if(o.de&&o.de==o.para)p.push("As duas escolas são iguais.");
+if(v.taxa&&v.pago>v.taxa)p.push("O valor pago é maior que a taxa do ano.");if(v.taxa&&v.passa<=0)p.push("Não há valor a repassar: o que foi pago só cobre os meses da origem.");return p}
+function preenche(o){C.forEach(i=>$(i).value=o[i]??"");$("aviso").textContent="";desenha()}
+function limpo(){return{meses:"0"}}
+function lista(){const L=ler();$("lista").innerHTML=L.length?"":"Nenhum recibo salvo ainda.";[...L].reverse().forEach(r=>{const d=document.createElement("div");d.innerHTML=`<span>${String(r.n).padStart(3,"0")}/${r.ano} · ${esc(r.o.aluno)}<br>${r.o.de} → ${r.o.para} · R$ ${br(conta(r.o).passa)}</span>`;const b=document.createElement("button");b.textContent="Abrir";b.onclick=()=>{atual={n:r.n,ano:r.ano,data:r.data};preenche(r.o);scrollTo(0,0)};d.append(b);$("lista").append(d)})}
+["de","para"].forEach(i=>$(i).innerHTML='<option value="">Escolha</option>'+Object.keys(E).map(k=>`<option>${k}</option>`).join(""));
+$("meses").innerHTML=[...Array(12).keys()].map(m=>`<option value="${m}">${m==0?"Nenhum (repassa tudo)":m+(m==1?" mês":" meses")}</option>`).join("");
+C.forEach(i=>$(i).addEventListener("input",()=>{if(i=="dtTransf"&&$(i).value)$("meses").value=String(+$(i).value.split("-")[1]-1);desenha()}));
+$("bNovo").onclick=()=>{atual=null;preenche(limpo())};
+$("bEx").onclick=()=>{atual=null;preenche({aluno:"ALUNO DE EXEMPLO",ra:"000000",resp:"Responsável de Exemplo",de:"CAL",para:"EAM",dtTransf:new Date().getFullYear()+"-04-06",taxa:"350,00",pago:"",meses:"3",quem:"Nome do financeiro",obs:""})};
+$("bImp").onclick=()=>{const o=dados(),p=falta(o);$("aviso").textContent=p.join("\n");if(p.length)return;const L=ler();if(!atual)atual={n:proximo(),ano:new Date().getFullYear(),data:hoje()};const k=L.findIndex(r=>r.n==atual.n&&r.ano==atual.ano),r={...atual,o};k<0?L.push(r):L[k]=r;localStorage.setItem(CH,JSON.stringify(L));lista();desenha();print()};
+preenche(limpo());lista();
+</script></body></html>
