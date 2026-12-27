@@ -15,7 +15,7 @@ const BODY = [['Sun','Sol','#ffe9b0'],['Moon','Lua','#f1f0e6'],['Mercury','Merc�
 let stars = [], cons = [], mw = [], towns = [], index = [];
 const S = {t: Date.now(), lat: -23.55, lon: -46.64, place: 'São Paulo, SP', A: 180, h: 90, z: 1, sel: null, mag: 6,
   oLines: true, oNames: true, oMw: true, oEcl: false, oGrid: false};
-const KEEP = ['lat', 'lon', 'place', 'mag', 'oLines', 'oNames', 'oMw', 'oEcl', 'oGrid'], KEY = 'abobada-celeste';
+const KEEP = ['q', 'lat', 'lon', 'place', 'mag', 'oLines', 'oNames', 'oMw', 'oEcl', 'oGrid'], KEY = 'abobada-celeste';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(KEEP.map(k => [k, S[k]])))) } catch {} };
 
 /* ---------- tempo ---------- */
@@ -122,7 +122,7 @@ const same = (k, i) => S.sel && S.sel.k === k && S.sel.i === i;
 let ecl;
 
 function draw() {
-  if (!stars.length || !W) return;
+  if (!stars.length || !W || S.q?.on) return;
   compute(); camera(); boxes = [[0, 0, Math.min(W, 420), 62]];
   const [top, low] = skyColor(), h = Math.max(S.h, .5) * rad, hr = 2 / Math.sin(h) * sc, hy = cy() - 2 / Math.tan(h) * sc;
   const day = clamp((sunAlt + 10) / 14, 0, 1);
@@ -258,7 +258,7 @@ let slow = 0, raf = 0;
 const paint = () => { raf ||= requestAnimationFrame(() => { raf = 0; draw(); const all = S.h > 85 && S.z < 1.05; $('vAll').setAttribute('aria-pressed', all); document.querySelectorAll('[data-az]').forEach(b => b.setAttribute('aria-pressed', !all && S.h < 60 && Math.abs(mod(S.A - b.dataset.az + 180, 360) - 180) < 8)) }) };
 function details() { slow = 0; if (!stars.length) return; compute(); table(); card() }
 function refresh() {
-  S.t = clamp(S.t, T0, T1); compute(); clock(); paint();
+  S.t = clamp(S.t, T0, T1); compute(); clock(); paint(); window.onCeu?.();
   if (!slow) slow = setTimeout(details, playing ? 400 : 60);
 }
 function clock() {
@@ -387,7 +387,8 @@ ro.observe(cv); document.fonts?.ready.then(paint);
 /* ---------- início ---------- */
 const get = f => fetch(f + '.json').then(r => { if (!r.ok) throw Error(f); return r.json() });
 async function start(hot) {
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && isFinite(o.lat) && isFinite(o.lon)) for (const k of KEEP) if (k in o) S[k] = o[k] } catch {}
+  let kept = false;
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && isFinite(o.lat) && isFinite(o.lon)) for (const k of KEEP) if (k in o) S[k] = o[k]; if (S.q?.on && isFinite(S.q.t) && S.q.t) { S.t = S.q.t; kept = true } } catch {}
   const back = hot && isFinite(hot.t);
   if (back) Object.assign(S, hot);
   setZone();
@@ -404,13 +405,19 @@ async function start(hot) {
     ...cons.filter(c => c.la !== 'Serpens Cauda').map(c => ({t: c.name, d: 'Constelação', q: plain(c.name + '|' + c.la), s: {k: 'c', i: c.i}})),
     ...stars.filter(s => s.proper).map(s => ({t: s.name, d: 'Estrela em ' + (CON[s.con] || s.con), q: plain(s.name + '|' + s.proper), s: {k: 's', i: s.i}}))];
   skyKey = ''; compute();
-  if (!back && sunAlt > -12) { const p = parts(S.t); S.t = toUTC(p.year, p.month, p.day, 21 * 60) } // de dia, abre na noite de hoje
+  Ceu.restore?.();
+  if (!back && !kept && sunAlt > -12) { const p = parts(S.t); S.t = toUTC(p.year, p.month, p.day, 21 * 60) } // de dia, abre na noite de hoje
   $('load').hidden = true; refresh();
   const land = new Intl.DisplayNames('pt-BR', {type: 'region'});
   get('cidades').then(l => { towns = l.map(([n, uf, cc, lat, lon]) => { const pt = TOWN[n + ',' + cc] || n; return {t: uf ? `${n}, ${uf}` : pt, d: land.of(cc), q: plain(pt === n ? n : pt + '|' + n), lat, lon} }) })
     .catch(() => { $('city').placeholder = 'Lista de cidades indisponível; use as coordenadas' });
 }
+// Ponte para o ateliê de quadros (quadro.js)
+window.Ceu = {S, rad, fromAltaz, mix, save, paint, stop, ready: () => stars.length > 0, sun: () => sunAlt,
+  data: () => { compute(); return {stars, cons, mw, bodies} },
+  when: () => new Intl.DateTimeFormat('pt-BR', {timeZone: tz, day: 'numeric', month: 'long', year: 'numeric'}).format(S.t) + ', ' + hm(S.t).replace(':', 'h'),
+  iso: () => { const p = parts(S.t); return `${p.year}-${p2(p.month)}-${p2(p.day)}` }};
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => { const o = {}; for (const k in S) o[k] = S[k]; return o });
-hot?.ready ? hot.ready(start) : start(hot?.data);
+addEventListener('DOMContentLoaded', () => hot?.ready ? hot.ready(start) : start(hot?.data)); // depois de quadro.js
 }
