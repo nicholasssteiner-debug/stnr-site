@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abóbada celeste</title>
+<meta name="claude:search" content="Planetário interativo em português: mostra a posição das estrelas, constelações, planetas, Sol e Lua para qualquer cidade, data e hora. A pessoa escolhe o local e o momento, arrasta e aproxima o céu, busca um astro e vê quando ele nasce e se põe. Mapa do céu escuro em tons de verde-petróleo. Também: mapa estelar, carta celeste, simulador do céu noturno, parecido com Stellarium.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Spectral:ital,wght@0,500;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2329;--deep:#04121a;--ink:#ecf3ef;--soft:#a9c2c1;--rule:#21454c;--field:#113239;--hot:#ff8062}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:100%}
+#sky{position:relative;background:var(--deep);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+canvas:active{cursor:grabbing}
+aside{overflow-y:auto;padding:20px 20px 28px;display:grid;gap:20px;align-content:start}
+h1{font:500 32px/1.05 Spectral,Georgia,serif;margin:0}
+h2{font:500 20px/1.2 Spectral,Georgia,serif;margin:0 0 8px}
+p{margin:0}
+label,.lab{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--rule);background:var(--field);border-radius:8px;min-height:44px}
+input,select{width:100%;padding:0 12px}
+button{padding:0 14px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--soft)}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot);min-height:36px;display:block}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--hot);margin:0;flex:none}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.stack{display:grid;gap:10px}
+.checks{display:grid;grid-template-columns:1fr 1fr}
+.checks label{display:flex;gap:10px;align-items:center;min-height:44px;margin:0;color:var(--ink);font-size:15px}
+.combo{position:relative}
+.combo ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:#153c44;border:1px solid var(--soft);border-radius:8px;max-height:290px;overflow:auto}
+.combo li{padding:10px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}
+.combo li small{font-size:13px;color:var(--soft);text-align:right}
+.combo li[aria-selected=true],.combo li:hover{background:#24545d}
+.combo li.none{cursor:default;background:none;color:var(--soft)}
+summary{cursor:pointer;font-size:15px;color:var(--soft);min-height:32px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:13px;color:var(--soft);text-align:left}
+td,th{padding:0 4px 0 0;border-bottom:1px solid var(--rule)}
+th{padding-bottom:4px}
+td button{background:none;border:0;padding:0;text-align:left;width:100%;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+tr.off td:nth-child(2){color:var(--soft)}
+.fine{font-size:13px;color:var(--soft)}.fine a{color:inherit}
+#when{position:absolute;left:16px;top:14px;pointer-events:none;text-shadow:0 1px 4px var(--deep);right:16px}
+#when b{font:500 20px/1.2 Spectral,Georgia,serif;display:block}
+#when span{font-size:14px;color:#cfdfdc}
+#views{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#views button{min-width:44px;padding:0 12px;background:#0a2329e0}
+#views button[aria-pressed=true]{background:var(--ink)}
+#card{position:absolute;left:14px;bottom:70px;width:min(310px,calc(100% - 28px));background:#0a2329f2;border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+#card h2{margin:0 40px 2px 0;font-size:22px}
+#card button.x{position:absolute;right:4px;top:4px;border:0;background:none;width:44px;padding:0;font-size:22px}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:8px 0 0;font-size:15px}
+#card dt{color:var(--soft)}#card dd{margin:0;font-variant-numeric:tabular-nums}
+#go{margin-top:10px;width:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--deep)}
+@media(max-width:899px){
+html,body{height:auto}main{display:block;height:auto}
+#sky{height:64svh;min-height:400px}
+aside{max-width:640px;margin:auto;padding:20px 16px 32px;overflow:visible}
+}
+@media(max-width:559px){#views{left:14px;flex-wrap:nowrap;gap:5px}#views button{padding:0 4px;flex:1 1 44px}#vAll{font-size:14px;line-height:1.1}
+#card{bottom:66px;width:auto;right:14px;padding:8px 12px}#card dl{grid-template-columns:auto 1fr auto auto;gap:0 10px;font-size:14px;margin-top:4px}#card dd:nth-of-type(1){grid-column:2/-1}#card button.x{top:0;right:0}#go{margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+<section id="sky" aria-label="Mapa do céu">
+  <canvas id="cv" tabindex="0" role="img" aria-label="Mapa do céu. Setas movem, mais e menos aproximam."></canvas>
+  <div id="when"><b id="wPlace"></b><span id="wTime"></span></div>
+  <div id="card" hidden><h2 id="cName"></h2><button class="x" id="cX" aria-label="Fechar">×</button><p class="fine" id="cSub"></p><dl id="cDl"></dl><button id="go">Ir para a próxima passagem no alto</button></div>
+  <div id="views">
+    <button id="vAll">Céu inteiro</button><button data-az="0" aria-label="Olhar para o norte">N</button><button data-az="90" aria-label="Olhar para o leste">L</button><button data-az="180" aria-label="Olhar para o sul">S</button><button data-az="270" aria-label="Olhar para o oeste">O</button><button id="zo" aria-label="Afastar">−</button><button id="zi" aria-label="Aproximar">+</button>
+  </div>
+  <p id="load">Carregando o catálogo de estrelas…</p>
+</section>
+<aside>
+  <h1>Abóbada celeste</h1>
+  <section class="stack">
+    <div class="combo"><label for="city">Local</label><input id="city" autocomplete="off" placeholder="Digite uma cidade"></div>
+    <button id="gps" hidden>Usar minha localização</button>
+    <details><summary>Informar coordenadas</summary>
+      <div class="row"><div><label for="lat">Latitude (sul é negativo)</label><input id="lat" type="number" step="any" min="-90" max="90"></div><div><label for="lon">Longitude (oeste é negativo)</label><input id="lon" type="number" step="any" min="-180" max="180"></div></div>
+    </details>
+  </section>
+  <section class="stack">
+    <div class="row"><div style="flex:1.35"><label for="date">Data</label><input id="date" type="date" min="1900-01-01" max="2100-12-31"></div><div><label for="time">Hora local</label><input id="time" type="time"></div></div>
+    <input id="slide" type="range" min="0" max="1439" aria-label="Hora do dia">
+    <div class="row"><button id="dm">− 1 dia</button><button id="now">Agora</button><button id="dp">+ 1 dia</button></div>
+    <div class="row"><button id="play" style="flex:.55" aria-pressed="false">Animar</button><select id="speed" aria-label="Velocidade da animação"><option value="600">10 min por segundo</option><option value="3600">1 hora por segundo</option><option value="86164.0905">1 dia sideral por segundo</option></select></div>
+  </section>
+  <div class="combo"><label for="find">Encontrar no céu</label><input id="find" autocomplete="off" placeholder="Estrela, planeta ou constelação"></div>
+  <section><h2>Sol, Lua e planetas</h2>
+    <table><thead><tr><th>Astro</th><th>Posição</th><th>Nasce</th><th>Se põe</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="fine" style="margin-top:8px" id="moon"></p>
+  </section>
+  <section><h2>O que mostrar</h2>
+    <div class="checks">
+      <label><input type="checkbox" id="oLines">Constelações</label><label><input type="checkbox" id="oNames">Nomes</label>
+      <label><input type="checkbox" id="oMw">Via Láctea</label><label><input type="checkbox" id="oEcl">Eclíptica</label>
+      <label><input type="checkbox" id="oGrid">Grade de altura</label>
+    </div>
+    <label for="mag" style="margin-top:8px">Escuridão do céu</label>
+    <select id="mag"><option value="6">Campo, sem luzes</option><option value="4.8">Cidade pequena</option><option value="3.4">Cidade grande</option></select>
+  </section>
+  <p class="fine">As estrelas aparecem mesmo de dia, para você saber onde estão. Posições válidas de 1900 a 2100; montanhas e prédios não entram na conta. Dados: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>, <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a> e <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0).</p>
+</aside>
+</main>
+<script src="lib/astronomy.js"></script>
+<script src="lib/tz.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
