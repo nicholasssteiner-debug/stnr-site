@@ -241,7 +241,7 @@ export const buildFinalReportPdf = (rep, cfg, info) => {
         const cols = (f) => [{ t: 'IDEAL', r: 72, w: 11, f: r => r.ideal || '' },
             ...MONTHS.map((m, i) => ({ t: m.slice(0, 3), r: 83.4 + i * 10.6, w: 9.6, f: r => r.v[i] === null || r.v[i] === undefined ? '-' : (r.fmt || f)(r.v[i]) }))];
         const idx = (label, key, ideal, fmt) => ({ k: 'L', label, ideal, fmt, v: rep.months.map(m => m && m[key]) });
-        const opts = { size: 6.6, codeW: 0, min: 9, max: 4, labelW: 50, redNeg: true };
+        const opts = { size: 6.6, codeW: 0, min: 3.2, max: 4, labelW: 50, redNeg: true, limit: 278 };
         const strip = (rows) => rows.map(r => ({ ...r, code: '', ind: r.k === 'L' ? 0 : -.8, k: r.k === 'L' ? 'L' : 'H', label: r.k === 'L' ? r.label : r.label.replace('RESULTADO', 'RES.') }));
         table(cols(pct), [
             { k: 'S', label: '1 - INDICADORES FINANCEIROS' },
