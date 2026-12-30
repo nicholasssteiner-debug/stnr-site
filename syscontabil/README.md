@@ -31,6 +31,10 @@ syscontabil/
     closing.js            encerramento do exercício (lote automático)
     reports.js            período, Razão, Balancete, Balanço Patrimonial
     dre.js                configuração e demonstração da DRE
+    finalReport.js        tela Relatório Final: logo, assinaturas, seções, orçamento, pré-visualização
+    finalReportCalc.js    números do Relatório Final (sem tela nem PDF)
+    finalReportPdf.js     desenho do Relatório Final em PDF (jsPDF)
+    finalReportData.js    configuração gravada na atividade (state.finalReport), sem dependências
     rps.js                Emissor de RPS (Simples Nacional): ISS, recibo em PDF, lançamentos e acerto do DAS
     rpsData.js            dados do emissor gravados na atividade (state.rps), sem dependências
     prolabore.js          Pró-labore: INSS, IRRF, recibo em PDF, lançamentos, pagamentos e prazos (eSocial, DCTFWeb, DARF)
@@ -157,6 +161,23 @@ workspaces ─► firebase, state, utils, ui
   contas = configuração contábil PLANT_ASSET_ACCOUNTING); no padrão, `PADRAO_ASSET_CLASSES` em chartOfAccounts.js.
 
 Regerar as regras do religioso: `Projetos\Plano de Contas Religioso\extrair_regras_aasi.py`.
+
+## Relatório Final (`finalReport*.js`, menu Relatórios)
+
+PDF único por mês, no leiaute do Relatório Administrativo do AASI: capa com a logo da empresa e 13 demonstrativos.
+
+- **Por atividade** (`state.finalReport`): nome, título, logo, três assinaturas, seções desmarcadas, percentuais do capital
+  mínimo e orçamento. A logo é reduzida no navegador e gravada como data URL (até 260 mil caracteres, por causa do
+  limite de 1 MiB do documento). Valores removidos são gravados vazios/zero, porque o `setDoc` usa merge.
+- **Comparações:** contas patrimoniais × dezembro do ano anterior; resultado acumulado × mesmo período do ano anterior.
+- **Resultado do período ignora os lotes de encerramento; saldos os incluem.** Só entram lotes atualizados.
+- **Linhas do resultado:** no religioso, a estrutura do AASI (3.1.x, 4.1.x, subvenções 3.1.9 à parte, não operacional);
+  no padrão, os grupos da DRE (`dreConfig`). Conta fora da DRE aparece em linha própria, para o resultado bater com o Balanço.
+- **Capital operativo** = AC − PC − verbas disponíveis (2.3.2). **Despesas essenciais** = despesas operacionais de 12 meses;
+  com menos de 12 meses escriturados, projeta a média.
+- **Orçamento:** valor anual por linha ÷ 12. Sem orçamento no ano, as duas páginas de comparação não saem.
+- **Diferenças do AASI:** variação do orçamento é positiva quando favorável, inclusive no total das despesas; índices de liquidez
+  geral, endividamento e sustentação própria usam a fórmula escrita no rodapé da página.
 
 ## Emissor de RPS (`rps.js`, menu Fiscal)
 

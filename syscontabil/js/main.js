@@ -14,6 +14,7 @@ import { initRazao, renderRazaoContent, onRazaoContaChange, onRazaoSubChange, re
 import { openClosingModal, closeClosingModal, onClosingDateChange, onClosingDestChange, confirmClosing } from './closing.js';
 import { renderConfiguracaoDRE, toggleDreConfig, renderDRE } from './dre.js';
 import { initConciliacao, setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile, importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement } from './reconcile.js';
+import { initFinalReport, setReportMonth, setReportField, setReportPct, setReportSigner, toggleReportSection, importReportLogo, removeReportLogo, onReportBudgetInput, saveReportBudget, downloadFinalReport, previewFinalReport } from './finalReport.js';
 import { initRps } from './rps.js';
 import { initProlabore } from './prolabore.js';
 import { renderDracmaPanel, linkDracma, syncDracmaNow, openDracmaWorkspace, autoSyncDracma } from './dracma.js';
@@ -30,6 +31,7 @@ registerView('razao', initRazao);
 registerView('balancete', renderBalancete);
 registerView('balanco', renderBalanco);
 registerView('dre', renderDRE);
+registerView('relatorioFinal', initFinalReport);
 registerView('rps', initRps);
 registerView('prolabore', initProlabore);
 registerView('configuracao', () => { renderWorkspacesList(); renderConfiguracaoDRE(); renderCCConfig(); renderDracmaPanel(); });
@@ -71,6 +73,8 @@ Object.assign(window, {
     openClosingModal, closeClosingModal, onClosingDateChange, onClosingDestChange, confirmClosing,
     // DRE
     toggleDreConfig,
+    // relatório final
+    setReportMonth, setReportField, setReportPct, setReportSigner, toggleReportSection, importReportLogo, removeReportLogo, onReportBudgetInput, saveReportBudget, downloadFinalReport, previewFinalReport,
     // conciliação
     setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile,
     importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement,

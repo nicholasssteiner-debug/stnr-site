@@ -92,6 +92,7 @@
             <button onclick="navigate('balancete')" id="nav-balancete" class="nav-btn"><i data-lucide="file-spreadsheet" class="w-[18px] h-[18px]"></i> Balancete</button>
             <button onclick="navigate('balanco')" id="nav-balanco" class="nav-btn"><i data-lucide="scale" class="w-[18px] h-[18px]"></i> Balanço Patrimonial</button>
             <button onclick="navigate('dre')" id="nav-dre" class="nav-btn"><i data-lucide="pie-chart" class="w-[18px] h-[18px]"></i> DRE</button>
+            <button onclick="navigate('relatorioFinal')" id="nav-relatorioFinal" class="nav-btn"><i data-lucide="file-text" class="w-[18px] h-[18px]"></i> Relatório Final</button>
 
             <div class="nav-section">Sistema</div>
             <button onclick="navigate('configuracao')" id="nav-configuracao" class="nav-btn"><i data-lucide="settings" class="w-[18px] h-[18px]"></i> Configurações</button>
@@ -751,6 +752,77 @@
                         <p id="dre-period-label"></p>
                     </div>
                     <div id="dre-content"></div>
+                </div>
+            </section>
+
+            <!-- ---------- Relatório Final ---------- -->
+            <section id="view-relatorioFinal" class="view-section hidden">
+                <div class="max-w-6xl mx-auto flex flex-col gap-6">
+                    <div class="card">
+                        <div class="period-bar">
+                            <div><label class="lbl" for="fr-month">Mês do relatório</label><input type="month" id="fr-month" class="input" style="color-scheme: dark" onchange="setReportMonth(this.value)"></div>
+                            <div class="ml-auto flex flex-wrap gap-2">
+                                <button class="btn btn-ghost" onclick="previewFinalReport()"><i data-lucide="eye" class="w-4 h-4"></i> Pré-visualizar</button>
+                                <button class="btn btn-primary" onclick="downloadFinalReport()"><i data-lucide="file-down" class="w-4 h-4"></i> Gerar relatório final (PDF)</button>
+                            </div>
+                        </div>
+                        <ul id="fr-checks" class="p-5 text-sm flex flex-col gap-2"></ul>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card">
+                            <div class="card-head font-semibold">Empresa e capa</div>
+                            <div class="p-5 flex flex-col gap-4">
+                                <div>
+                                    <label class="lbl" for="fr-logo-file">Logo da empresa</label>
+                                    <div id="fr-logo-box" class="rounded-lg bg-white p-4 h-48 flex items-center justify-center text-center"></div>
+                                    <div class="flex flex-wrap gap-2 mt-2">
+                                        <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('fr-logo-file').click()"><i data-lucide="image-plus" class="w-4 h-4"></i> Escolher logo</button>
+                                        <button type="button" id="fr-logo-remove" class="btn btn-danger btn-sm" onclick="removeReportLogo()"><i data-lucide="trash-2" class="w-4 h-4"></i> Remover</button>
+                                        <input type="file" id="fr-logo-file" class="hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="importReportLogo(this)">
+                                    </div>
+                                    <p class="text-xs muted mt-2">PNG, JPG, WEBP ou SVG. Fica salva nesta atividade; cada empresa tem a sua.</p>
+                                </div>
+                                <div><label class="lbl" for="fr-company">Nome da empresa</label><input type="text" id="fr-company" class="input" onchange="setReportField('company', this.value)" autocomplete="off"></div>
+                                <div><label class="lbl" for="fr-title">Título do relatório</label><input type="text" id="fr-title" class="input" onchange="setReportField('title', this.value)" autocomplete="off"></div>
+                                <div>
+                                    <label class="lbl">Assinaturas (Balanço e Resultado)</label>
+                                    <div id="fr-signers" class="flex flex-col gap-2"></div>
+                                    <p class="text-xs muted mt-2">Só saem as que tiverem nome.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head font-semibold">Páginas do relatório</div>
+                            <div class="p-3" id="fr-sections"></div>
+                            <div class="p-5 border-t border-stnr-border flex flex-col gap-3">
+                                <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" id="fr-zeros" class="chk" onchange="setReportField('zeros', this.checked)"> Mostrar linhas zeradas nos demonstrativos</label>
+                                <label class="flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" id="fr-subs" class="chk" onchange="setReportField('subs', this.checked)"> Detalhar subcontas nas análises de contas (mostra nomes de pessoas)</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div><label class="lbl" for="fr-pct-cur">Capital mínimo, ano atual (%)</label><input type="number" id="fr-pct-cur" class="input" min="0" max="100" step="any" onchange="setReportPct('pctCur', this)"></div>
+                                    <div><label class="lbl" for="fr-pct-prev">Capital mínimo, ano anterior (%)</label><input type="number" id="fr-pct-prev" class="input" min="0" max="100" step="any" onchange="setReportPct('pctPrev', this)"></div>
+                                </div>
+                                <p class="text-xs muted">Percentual das despesas essenciais de 12 meses recomendado como capital operativo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <details class="card">
+                        <summary class="card-head font-semibold cursor-pointer">Orçamento de <span id="fr-budget-year"></span> (opcional)</summary>
+                        <p class="px-5 pt-4 text-sm muted">Informe o valor do ano por linha, sempre positivo. O relatório divide em 12 parcelas iguais para comparar o mês e o acumulado.</p>
+                        <div class="p-5 overflow-x-auto">
+                            <table class="tbl compact min-w-[520px]">
+                                <thead><tr><th class="w-28">Conta</th><th>Linha</th><th class="w-48 text-right">Orçado no ano (R$)</th></tr></thead>
+                                <tbody id="fr-budget-body"></tbody>
+                            </table>
+                        </div>
+                    </details>
+
+                    <div id="fr-preview-card" class="card overflow-hidden hidden">
+                        <div class="card-head font-semibold">Pré-visualização</div>
+                        <iframe id="fr-preview" title="Pré-visualização do relatório final" class="w-full bg-white" style="height: 80vh"></iframe>
+                    </div>
                 </div>
             </section>
 
