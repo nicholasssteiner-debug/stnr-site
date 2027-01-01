@@ -13,7 +13,7 @@ import { initImobilizado, imobTab, setImobFilter, toggleAssetCard, openAssetForm
 import { initRazao, renderRazaoContent, onRazaoContaChange, onRazaoSubChange, renderBalancete, renderBalanco, setPeriod, setCostCenter, clearPeriod } from './reports.js';
 import { openClosingModal, closeClosingModal, onClosingDateChange, onClosingDestChange, confirmClosing } from './closing.js';
 import { renderConfiguracaoDRE, toggleDreConfig, renderDRE } from './dre.js';
-import { initConciliacao, setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile, importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement } from './reconcile.js';
+import { initConciliacao, setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile, importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement, printConciliacaoRazao } from './reconcile.js';
 import { initFinalReport, setReportMonth, setReportField, setReportPct, setReportSigner, toggleReportSection, importReportLogo, removeReportLogo, onReportBudgetInput, saveReportBudget, downloadFinalReport, previewFinalReport } from './finalReport.js';
 import { initRps } from './rps.js';
 import { initProlabore } from './prolabore.js';
@@ -77,7 +77,7 @@ Object.assign(window, {
     setReportMonth, setReportField, setReportPct, setReportSigner, toggleReportSection, importReportLogo, removeReportLogo, onReportBudgetInput, saveReportBudget, downloadFinalReport, previewFinalReport,
     // conciliação
     setConciliacaoAccount, setConciliacaoSub, setConciliacaoFilter, toggleRecSelect, selectAllVisible, reconcileSelected, autoReconcile, undoRecSet, undoLegacyReconcile,
-    importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement,
+    importStatementFile, onManualStmtValue, addManualStatementItem, deleteStatementItem, deleteStatement, printConciliacaoRazao,
     // integração DRACMA
     renderDracmaPanel, linkDracma, syncDracmaNow, openDracmaWorkspace,
 });

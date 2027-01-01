@@ -364,3 +364,95 @@ export const deleteStatement = (id) => {
         showToast('Extrato excluído.');
     });
 };
+
+// ---------- Impressão: conciliação com razão ----------
+// Relatório no padrão do AASI: resumo (saldo contábil − pendências do razão + pendências do
+// extrato = saldo do extrato), o razão da conta no período com o conjunto de cada partida,
+// e as pendências dos dois lados. Monta um bloco só para impressão (#print-report) e
+// esconde o resto da tela enquanto imprime.
+export const printConciliacaoRazao = () => {
+    const code = targetCode();
+    const acc = getAccount(code);
+    if (!acc) { showToast('Escolha a conta (e a subconta, se houver) para imprimir a conciliação.', 'error'); return; }
+    collect();
+
+    const sum = (arr) => arr.reduce((s, x) => s + x.cents, 0);
+    const L = ledger.filter(x => untilEnd(x.date)), S = stmt.filter(x => untilEnd(x.date));
+    const book = sum(L), ext = sum(S);
+    const pendL = L.filter(x => !x.rec), pendS = S.filter(x => !x.rec);
+    const calc = book - sum(pendL) + sum(pendS);   // saldo do extrato calculado pelo razão
+    const diff = ext - calc;
+    const debitNature = isDebitNature(acc);
+    const bal = (cents) => withSuffix(cents);
+    const money = (cents) => formatCents(Math.abs(cents));
+    const dc = (x) => `<td class="num">${x.cents > 0 ? money(x.cents) : ''}</td><td class="num">${x.cents < 0 ? money(x.cents) : ''}</td>`;
+    const endLabel = period.to ? formatDateBR(period.to) : 'a data';
+    const situ = (rec, setId) => setId ? escapeHtml(setId) : rec ? 'marcada' : 'pendente';
+
+    // Razão do período com saldo acumulado
+    const opening = period.from ? sum(ledger.filter(x => x.date < period.from)) : 0;
+    let running = opening, tD = 0, tC = 0;
+    const razao = ledger.filter(x => inPeriod(x.date)).map(x => {
+        running += x.cents;
+        if (x.cents > 0) tD += x.cents; else tC -= x.cents;
+        const e = x.entry;
+        return `<tr><td>${formatDateBR(x.date)}</td><td class="mono">${escapeHtml(batchRef(x.batch))}</td>
+            <td>${escapeHtml(e.memo || x.batch.description)}${period.cc ? '' : ` (${escapeHtml(e.ccId)})`}</td>
+            ${dc(x)}<td class="num">${bal(running)}</td><td class="${x.rec ? '' : 'warn'}">${situ(x.rec, e.recSet)}</td></tr>`;
+    });
+
+    const pendRows = (arr, isLedger) => arr.length ? arr.map(x => `<tr><td>${formatDateBR(x.date)}</td>
+            <td class="mono">${isLedger ? escapeHtml(batchRef(x.batch)) : escapeHtml(x.item.doc || '')}</td>
+            <td>${escapeHtml(isLedger ? (x.entry.memo || x.batch.description) : x.item.history)}</td>${dc(x)}</tr>`).join('')
+        : '<tr><td colspan="5" class="empty">Nenhuma pendência.</td></tr>';
+    const pendFoot = (arr) => arr.length ? `<tfoot><tr><td colspan="3">Total (${arr.length})</td>
+            <td class="num">${money(arr.filter(x => x.cents > 0).reduce((s, x) => s + x.cents, 0))}</td>
+            <td class="num">${money(arr.filter(x => x.cents < 0).reduce((s, x) => s + x.cents, 0))}</td></tr></tfoot>` : '';
+    const head5 = (c2) => `<thead><tr><th>Data</th><th>${c2}</th><th>Histórico</th><th class="num">Débito (+)</th><th class="num">Crédito (−)</th></tr></thead>`;
+
+    const now = new Date();
+    const html = `
+        <div class="pr-head">
+            <div><b>${escapeHtml(state.workspaceName || '')}</b></div>
+            <h1>Conciliação de Conta com Razão</h1>
+            <div>${acc.sub ? `Subconta ${escapeHtml(acc.sub)} de ${escapeHtml(acc.parent)}` : `Conta ${escapeHtml(acc.code)}`} - ${escapeHtml(acc.name)} · Natureza ${debitNature ? 'devedora' : 'credora'}</div>
+            <div>${escapeHtml(periodLabel())}</div>
+            <div class="muted">Emitido em ${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
+        </div>
+
+        <h2>Resumo da conciliação em ${endLabel}</h2>
+        <table class="pr-sum">
+            <tr><td>Saldo contábil (razão)</td><td class="num">${bal(book)}</td></tr>
+            <tr><td>(−) Partidas do razão que não estão no extrato (${pendL.length})</td><td class="num">${bal(sum(pendL))}</td></tr>
+            <tr><td>(+) Itens do extrato que não foram lançados (${pendS.length})</td><td class="num">${bal(sum(pendS))}</td></tr>
+            <tr class="strong"><td>= Saldo do extrato calculado</td><td class="num">${bal(calc)}</td></tr>
+            <tr><td>Saldo do extrato ${S.length ? '' : '(sem extrato importado)'}</td><td class="num">${S.length ? bal(ext) : '--'}</td></tr>
+            <tr class="strong"><td>Diferença</td><td class="num ${S.length && diff === 0 ? 'ok' : 'bad'}">${!S.length ? '--' : diff === 0 ? 'Fecha ✓' : bal(diff)}</td></tr>
+        </table>
+
+        <h2>Razão da conta</h2>
+        <table class="pr-tbl">
+            <thead><tr><th>Data</th><th>Lote</th><th>Histórico</th><th class="num">Débito</th><th class="num">Crédito</th><th class="num">Saldo</th><th>Conjunto</th></tr></thead>
+            <tbody>
+                ${period.from ? `<tr class="strong"><td>${formatDateBR(period.from)}</td><td></td><td>Saldo anterior</td><td></td><td></td><td class="num">${bal(opening)}</td><td></td></tr>` : ''}
+                ${razao.join('') || '<tr><td colspan="7" class="empty">Nenhum movimento no período.</td></tr>'}
+            </tbody>
+            <tfoot><tr><td colspan="3">Totais do período</td><td class="num">${money(tD)}</td><td class="num">${money(tC)}</td><td class="num">${bal(running)}</td><td></td></tr></tfoot>
+        </table>
+
+        <h2>Pendências do razão (lançadas e não estão no extrato)</h2>
+        <table class="pr-tbl">${head5('Lote')}<tbody>${pendRows(pendL, true)}</tbody>${pendFoot(pendL)}</table>
+
+        <h2>Pendências do extrato (no extrato e não lançadas)</h2>
+        <table class="pr-tbl">${head5('Doc.')}<tbody>${pendRows(pendS, false)}</tbody>${pendFoot(pendS)}</table>
+
+        <div class="pr-sign"><div>Responsável pela conciliação</div><div>Conferido por</div></div>`;
+
+    let box = document.getElementById('print-report');
+    if (!box) { box = document.createElement('div'); box.id = 'print-report'; document.body.appendChild(box); }
+    box.innerHTML = html;
+    document.body.classList.add('print-report-mode');
+    const done = () => { document.body.classList.remove('print-report-mode'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+};

@@ -88,6 +88,9 @@ workspaces ─► firebase, state, utils, ui
   ganha `reconciled` + `recSet` e trava o lote. Conferência: (saldo contábil − pendente no razão) =
   (saldo do extrato − pendente no extrato). Importação repetida é ignorada (FITID ou data+valor+histórico).
   `reconciled` sem `recSet` é marcação da versão antiga e pode ser desmarcada.
+  "Imprimir com razão" (`printConciliacaoRazao`) imprime o resumo (contábil − pendências do razão +
+  pendências do extrato = saldo do extrato), o razão da conta no período com saldo e conjunto de cada
+  partida, e as pendências dos dois lados; o bloco `#print-report` só aparece na impressão.
 - Plano de contas padrão (`chartOfAccounts.js`): 4 níveis (1.1.01.001), 340 contas, cobre
   Ativo/Passivo/PL, receitas de vendas e de serviços, deduções, CMV, CSP, despesas por
   natureza, resultado financeiro e IRPJ/CSLL. `validateChart` garante pai existente, tipo
